@@ -28,12 +28,27 @@ int main(void)
 
     board_systick_init();               /* SysTick 1 ms */
     clock_init();
+    board_usart1_init(115200);
+    board_usart1_puts("AT32F413_UIP_DM9051\r\n");
     board_spi_init();
 
     /* 驗證第 1 步：先讀 ID，Watch 看 g_dm9051_id 是否為 0x90510A46。
        不是的話先查接腳（board_config.h）、CS、SPI mode，不要往下查 uIP。 */
     board_delay_ms(10);
     g_dm9051_id = dm9051_read_id();
+    {
+        /* 印出 ID（應為 90510A46），方便不用 debugger 也能驗證 SPI */
+        static const char hex[] = "0123456789ABCDEF";
+        char buf[24];
+        int n;
+        buf[0] = 'D'; buf[1] = 'M'; buf[2] = '9'; buf[3] = '0';
+        buf[4] = '5'; buf[5] = '1'; buf[6] = ' '; buf[7] = 'I';
+        buf[8] = 'D'; buf[9] = '=';
+        for (n = 0; n < 8; n++)
+            buf[10 + n] = hex[(g_dm9051_id >> (28 - 4 * n)) & 0xF];
+        buf[18] = '\r'; buf[19] = '\n'; buf[20] = '\0';
+        board_usart1_puts(buf);
+    }
 
     dm9051_init(mac);
     g_link_up = dm9051_link_up();
@@ -78,6 +93,7 @@ int main(void)
                     dm9051_tx(uip_buf, uip_len);
             }
         } else if (timer_expired(&periodic_timer)) {
+            static int tick_half_sec;
             timer_reset(&periodic_timer);
             g_link_up = dm9051_link_up();
             for (i = 0; i < UIP_CONNS; i++) {

@@ -1,5 +1,5 @@
 /*
- * at32f413_conf.h — BSP 模組設定（只開本專案用到的 CRM/GPIO/SPI/MISC）
+ * at32f413_conf.h — BSP 模組設定（只開本專案用到的 CRM/GPIO/SPI/MISC/USART）
  * 依 Artery AT32F413 Firmware Library V2.1.8 template 精簡。
  */
 #ifndef __AT32F413_CONF_H
@@ -20,6 +20,7 @@ extern "C" {
 #define GPIO_MODULE_ENABLED
 #define SPI_MODULE_ENABLED
 #define MISC_MODULE_ENABLED
+#define USART_MODULE_ENABLED
 
 #ifdef CRM_MODULE_ENABLED
 #include "at32f413_crm.h"
@@ -32,6 +33,9 @@ extern "C" {
 #endif
 #ifdef MISC_MODULE_ENABLED
 #include "at32f413_misc.h"
+#endif
+#ifdef USART_MODULE_ENABLED
+#include "at32f413_usart.h"
 #endif
 
 #ifdef __cplusplus

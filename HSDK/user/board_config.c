@@ -156,3 +156,23 @@ int board_dm9051_int_asserted(void)
 {
     return gpio_input_data_bit_read(BOARD_INT_PORT, BOARD_INT_PIN) == RESET;
 }
+
+void board_usart1_init(uint32_t baudrate)
+{
+    pin_mux(BOARD_USART1_TX_PORT, BOARD_USART1_TX_PIN, GPIO_PULL_NONE);
+    pin_input(BOARD_USART1_RX_PORT, BOARD_USART1_RX_PIN);
+    crm_periph_clock_enable(CRM_USART1_PERIPH_CLOCK, TRUE);
+    usart_init(USART1, baudrate, USART_DATA_8BITS, USART_STOP_1_BIT);
+    usart_transmitter_enable(USART1, TRUE);
+    usart_receiver_enable(USART1, TRUE);
+    usart_enable(USART1, TRUE);
+}
+
+void board_usart1_puts(const char *str)
+{
+    while (*str) {
+        while (usart_flag_get(USART1, USART_TDBE_FLAG) == RESET) {
+        }
+        usart_data_transmit(USART1, (uint16_t)*str++);
+    }
+}

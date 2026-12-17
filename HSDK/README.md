@@ -28,7 +28,8 @@ INT 目前不用（輪詢），先設為輸入預留。
 IP 預設 192.168.1.100，依你的網段改。
 
 ## 驗證順序
-1. Build 後下載，debugger Watch 看 `g_dm9051_id` 是否為 `0x90510A46`
+1. Build 後下載，USART1（TX=PA9、115200 8N1）先印 `AT32F413_UIP_DM9051`，
+   接著印 `DM9051 ID=90510A46`；也可 debugger Watch 看 `g_dm9051_id`
    → 不是就查接腳、CS、SPI mode，先不要查 uIP
 2. 插網路線，Watch 看 `g_link_up` 是否變 1
 3. 電腦 `ping 192.168.1.100`
@@ -40,7 +41,7 @@ IP 預設 192.168.1.100，依你的網段改。
 - `user/` — 主程式、DM9051 驅動、板級實作、uIP/BSP 設定
 - `uip/`、`apps/`、`lib/` — uIP 1.0 核心與全部範例（工程只編 hello-world）
 - `libraries/` — Artery AT32F413 Firmware Library V2.1.8 精簡版
-  （CMSIS、startup、CRM/GPIO/SPI/MISC driver；授權見 BSP-LICENSE.md）
+  （CMSIS、startup、CRM/GPIO/SPI/MISC/USART driver；授權見 BSP-LICENSE.md）
 
 注意：此工程已做路徑完整性與原始碼語法檢查，但尚未在你的板子上實測；
 DM9051 驅動與 uIP 的上板行為以第 1 步 ID 讀取結果為準。

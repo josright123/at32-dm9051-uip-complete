@@ -79,9 +79,9 @@
             <nStopB2X>0</nStopB2X>
           </BeforeMake>
           <AfterMake>
-            <RunUserProg1>1</RunUserProg1>
+            <RunUserProg1>0</RunUserProg1>
             <RunUserProg2>0</RunUserProg2>
-            <UserProg1Name>$K\ARM\BIN\ElfDwT.exe !L BASEADDRESS(0x1A000000)</UserProg1Name>
+            <UserProg1Name></UserProg1Name>
             <UserProg2Name></UserProg2Name>
             <UserProg1Dos16Mode>0</UserProg1Dos16Mode>
             <UserProg2Dos16Mode>0</UserProg2Dos16Mode>
@@ -337,9 +337,9 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>AT32F413C8T7</Define>
+              <Define>AT32F413RCT7,USE_STDPERIPH_DRIVER</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\..\user;..\..\..\uip;..\..\..\apps\hello-world;..\..\..\libraries\cmsis\cm4\core_support;..\..\..\libraries\cmsis\cm4\device_support;..\..\..\libraries\drivers\inc</IncludePath>
+              <IncludePath>..\..\..\user;..\..\..\uip;..\..\..\apps\hello-world;..\..\..\lib;..\..\..\libraries\drivers\inc;..\..\..\libraries\cmsis\cm4\core_support;..\..\..\libraries\cmsis\cm4\device_support</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -367,8 +367,8 @@
             <noStLib>0</noStLib>
             <RepFail>1</RepFail>
             <useFile>0</useFile>
-            <TextAddressRange>0x1A000000</TextAddressRange>
-            <DataAddressRange>0x10000000</DataAddressRange>
+            <TextAddressRange>0x08000000</TextAddressRange>
+            <DataAddressRange>0x20000000</DataAddressRange>
             <pXoBase></pXoBase>
             <ScatterFile></ScatterFile>
             <IncludeLibs></IncludeLibs>
@@ -389,6 +389,21 @@
               <FilePath>..\..\..\user\main_uip_example.c</FilePath>
             </File>
             <File>
+              <FileName>uart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\user\uart.c</FilePath>
+            </File>
+            <File>
+              <FileName>board_config.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\user\board_config.c</FilePath>
+            </File>
+            <File>
+              <FileName>board_config.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\user\board_config.h</FilePath>
+            </File>
+            <File>
               <FileName>dm9051.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\..\user\dm9051.c</FilePath>
@@ -398,10 +413,25 @@
               <FileType>1</FileType>
               <FilePath>..\..\..\user\clock-arch.c</FilePath>
             </File>
+            <File>
+              <FileName>at32f413_conf.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\user\at32f413_conf.h</FilePath>
+            </File>
+            <File>
+              <FileName>uip-conf.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\user\uip-conf.h</FilePath>
+            </File>
+            <File>
+              <FileName>at32f413_usart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\libraries\drivers\src\at32f413_usart.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
-          <GroupName>uIP stack and hello-world (add sources here)</GroupName>
+          <GroupName>uIP stack and hello-world</GroupName>
           <Files>
             <File>
               <FileName>uip.c</FileName>
@@ -412,6 +442,11 @@
               <FileName>uip_arp.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\..\uip\uip_arp.c</FilePath>
+            </File>
+            <File>
+              <FileName>psock.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\uip\psock.c</FilePath>
             </File>
             <File>
               <FileName>timer.c</FileName>
@@ -426,22 +461,42 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>AT32 startup and board support (add sources here)</GroupName>
+          <GroupName>AT32 BSP drivers</GroupName>
           <Files>
             <File>
-              <FileName>board_config.c</FileName>
+              <FileName>at32f413_crm.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\user\board_config.c</FilePath>
+              <FilePath>..\..\..\libraries\drivers\src\at32f413_crm.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f413_gpio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\libraries\drivers\src\at32f413_gpio.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f413_spi.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\libraries\drivers\src\at32f413_spi.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f413_misc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\libraries\drivers\src\at32f413_misc.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>CMSIS and startup</GroupName>
+          <Files>
+            <File>
+              <FileName>system_at32f413.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\libraries\cmsis\cm4\device_support\system_at32f413.c</FilePath>
             </File>
             <File>
               <FileName>startup_at32f413.s</FileName>
               <FileType>2</FileType>
               <FilePath>..\..\..\libraries\cmsis\cm4\device_support\startup\mdk\startup_at32f413.s</FilePath>
-            </File>
-            <File>
-              <FileName>system_at32f413.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\libraries\cmsis\cm4\device_support\system_at32f413.c</FilePath>
             </File>
           </Files>
         </Group>
