@@ -16,6 +16,8 @@
 
 #include <stdint.h>
 
+#define HTTP_SERVER_SUPPORT
+
 typedef uint8_t  u8_t;
 typedef uint16_t u16_t;
 typedef unsigned short uip_stats_t;

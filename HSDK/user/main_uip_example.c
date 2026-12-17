@@ -6,18 +6,78 @@
  *   g_dm9051_id  應為 0x90510A46，代表 SPI 通了
  *   g_link_up    插上網路線後應變 1
  */
+#include <stdio.h>
+#include <stdarg.h>
 #include "board_config.h"
 #include "dm9051.h"
+#include "uip-conf.h"
 #include "uip.h"
 #include "uip_arp.h"
 #include "timer.h"
-#include "hello-world.h"
+//#include "hello-world.h"
 #include "httpd.h"          /* webserver: httpd_init() 監聽 TCP port 80 */
 
 #define BUF ((struct uip_eth_hdr *)&uip_buf[0])
 
 volatile uint32_t g_dm9051_id;
 volatile int g_link_up;
+
+void hal_uart_at_trans_write_byte(uint8_t byte)
+{
+	while (usart_flag_get(USART1, USART_TDBE_FLAG) == RESET);
+	usart_data_transmit(USART1, byte);
+}
+
+void hhal_board_print(const uint8_t *src, uint16_t len)
+{
+	uint16_t k ;
+	
+	for (k = 0; k < len; k++) {
+		hal_uart_at_trans_write_byte((uint8_t)*src++);
+	}
+}
+
+void app_hal_print(const char *format, ...)
+{
+//	while (*s)
+//		hal_uart_at_trans_write_byte((uint8_t)*s++);
+	
+	char at_tmpstr[256];
+	va_list args;
+	uint16_t txlen;
+
+	va_start(args, format);
+	txlen = vsnprintf(at_tmpstr, sizeof(at_tmpstr), format, args);
+	va_end(args);
+
+	if (txlen > sizeof(at_tmpstr) - 1) {
+		txlen = sizeof(at_tmpstr) - 1;
+	}
+
+	hhal_board_print((const uint8_t *)at_tmpstr, txlen);
+}
+
+void probe_log(uint32_t pid)
+{
+	if (pid == 0x90510A46) { //DM9051_PID
+		app_hal_print("DM9051 found: %04x\r\n", pid);
+	} else {
+		app_hal_print("DM9051 not found: %04x\r\n", pid);
+		while (1)
+		  ; /* System halt — DM9051 not found */
+	}
+}
+
+void mac_log(const uint8_t *mac)
+{
+	app_hal_print("[DM9051] MAC %02X:%02X:%02X:%02X:%02X:%02X\r\n",
+		mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+}
+void ip_log(const uint8_t *ip)
+{
+	app_hal_print("[PING] IP %u.%u.%u.%u\r\n",
+		ip[0], ip[1], ip[2], ip[3]);
+}
 
 int main(void)
 {
@@ -37,21 +97,10 @@ int main(void)
        不是的話先查接腳（board_config.h）、CS、SPI mode，不要往下查 uIP。 */
     board_delay_ms(10);
     g_dm9051_id = dm9051_read_id();
-    {
-        /* 印出 ID（應為 90510A46），方便不用 debugger 也能驗證 SPI */
-        static const char hex[] = "0123456789ABCDEF";
-        char buf[24];
-        int n;
-        buf[0] = 'D'; buf[1] = 'M'; buf[2] = '9'; buf[3] = '0';
-        buf[4] = '5'; buf[5] = '1'; buf[6] = ' '; buf[7] = 'I';
-        buf[8] = 'D'; buf[9] = '=';
-        for (n = 0; n < 8; n++)
-            buf[10 + n] = hex[(g_dm9051_id >> (28 - 4 * n)) & 0xF];
-        buf[18] = '\r'; buf[19] = '\n'; buf[20] = '\0';
-        board_usart1_puts(buf);
-    }
+		probe_log(g_dm9051_id);
 
     dm9051_init(mac);
+	mac_log(mac);
     g_link_up = dm9051_link_up();
 
     timer_set(&periodic_timer, CLOCK_SECOND / 2);
@@ -74,10 +123,13 @@ int main(void)
         uip_setnetmask(ipaddr);
         uip_ipaddr(ipaddr, gw[0], gw[1], gw[2], gw[3]);
         uip_setdraddr(ipaddr);
+	ip_log(ip);
     }
 
     hello_world_init();                 /* 監聽 TCP port 1000 */
+#ifdef HTTP_SERVER_SUPPORT
     httpd_init();                       /* 監聽 TCP port 80，瀏覽器開 http://<BOARD_IP_ADDR>/ */
+#endif //HTTP_SERVER_SUPPORT
 
     for (;;) {
         uip_len = dm9051_rx(uip_buf, UIP_BUFSIZE);
