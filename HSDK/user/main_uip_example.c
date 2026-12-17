@@ -12,6 +12,7 @@
 #include "uip_arp.h"
 #include "timer.h"
 #include "hello-world.h"
+#include "httpd.h"          /* webserver: httpd_init() 監聽 TCP port 80 */
 
 #define BUF ((struct uip_eth_hdr *)&uip_buf[0])
 
@@ -76,6 +77,7 @@ int main(void)
     }
 
     hello_world_init();                 /* 監聽 TCP port 1000 */
+    httpd_init();                       /* 監聽 TCP port 80，瀏覽器開 http://<BOARD_IP_ADDR>/ */
 
     for (;;) {
         uip_len = dm9051_rx(uip_buf, UIP_BUFSIZE);
@@ -93,7 +95,6 @@ int main(void)
                     dm9051_tx(uip_buf, uip_len);
             }
         } else if (timer_expired(&periodic_timer)) {
-            static int tick_half_sec;
             timer_reset(&periodic_timer);
             g_link_up = dm9051_link_up();
             for (i = 0; i < UIP_CONNS; i++) {

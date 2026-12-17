@@ -2,7 +2,7 @@
 * board_config.h — AT32F413 + DM9051 板級設定
 *
 * 接腳已依 Chang 提供的實際接線填好：SPI1 SCK=PA5、MISO=PA6、
-* MOSI=PA7、CS=PA15、RST=PB8、INT=PC7。
+* MOSI=PA7、CS=PA4、RST=PB8、INT=PC7。
 * INT 目前不用（輪詢收封包），先設為輸入預留。
 */
 #ifndef BOARD_CONFIG_H

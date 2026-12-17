@@ -297,7 +297,8 @@ handle_connection(struct httpd_state *s)
 void
 httpd_appcall(void)
 {
-  struct httpd_state *s = (struct httpd_state *)&(uip_conn->appstate);
+  /* appstate 是 uip-conf.h 定義的 union，取 httpd 成員的位址 */
+  struct httpd_state *s = &(uip_conn->appstate.httpd);
 
   if(uip_closed() || uip_aborted() || uip_timedout()) {
   } else if(uip_connected()) {

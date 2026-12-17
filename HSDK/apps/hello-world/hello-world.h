@@ -33,11 +33,17 @@
    of our application, and the memory required for this state is
    allocated together with each TCP connection. One application state
    for each TCP connection. */
-typedef struct hello_world_state {
+struct hello_world_state {
   struct psock p;
   char inputbuffer[10];
   char name[40];
-} uip_tcp_appstate_t;
+};
+/* 本專案在 uip-conf.h 用 union 合併 hello-world 與 webserver 的
+   appstate，並先定義 UIP_APPSTATE_DEFINED_IN_CONF 讓這裡不要重複 typedef。
+   單獨使用 hello-world 時（未定義該巨集）行為與上游相同。 */
+#ifndef UIP_APPSTATE_DEFINED_IN_CONF
+typedef struct hello_world_state uip_tcp_appstate_t;
+#endif
 
 /* Finally we define the application function to be called by uIP. */
 void hello_world_appcall(void);

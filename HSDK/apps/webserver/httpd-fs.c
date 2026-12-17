@@ -33,6 +33,9 @@
  * $Id: httpd-fs.c,v 1.1 2006/06/07 09:13:08 adam Exp $
  */
 
+/* 先 include uip.h 完整定義 union appstate（見 hello-world.c 說明），
+   否則循環 include 會讓 struct httpd_state 變成 incomplete type。 */
+#include "uip.h"
 #include "httpd.h"
 #include "httpd-fs.h"
 #include "httpd-fsdata.h"

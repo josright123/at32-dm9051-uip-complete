@@ -37,7 +37,12 @@
 
 #include "httpd.h"
 
+/* 本專案在 uip-conf.h 用 union 合併 hello-world 與 webserver 的
+   appstate，並先定義 UIP_APPSTATE_DEFINED_IN_CONF 讓這裡不要重複 typedef。
+   單獨使用 webserver 時（未定義該巨集）行為與上游相同。 */
+#ifndef UIP_APPSTATE_DEFINED_IN_CONF
 typedef struct httpd_state uip_tcp_appstate_t;
+#endif
 /* UIP_APPCALL: the name of the application function. This function
    must return void and take no arguments (i.e., C type "void
    appfunc(void)"). */

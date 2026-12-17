@@ -22,8 +22,11 @@
  * uip.h (since this cannot be included in hello-world.h) and
  * <string.h>, since we use the memcpy() function in the code.
  */
-#include "hello-world.h"
+/* 本專案 uip-conf.h 用 union 合併兩種 appstate，必須先 include uip.h
+   （經 uipopt.h -> uip-conf.h 完整定義 appstate），再 include app header，
+   否則循環 include 會讓 struct hello_world_state 變成 incomplete type。 */
 #include "uip.h"
+#include "hello-world.h"
 #include <string.h>
 
 /*
@@ -59,7 +62,8 @@ hello_world_appcall(void)
    * the application state of the connection. We make a pointer to
    * this to access it easier.
    */
-  struct hello_world_state *s = &(uip_conn->appstate);
+  /* appstate 是 uip-conf.h 定義的 union，取 hello 成員的位址 */
+  struct hello_world_state *s = &(uip_conn->appstate.hello);
 
   /*
    * If a new connection was just established, we should initialize
