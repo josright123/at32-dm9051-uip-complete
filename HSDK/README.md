@@ -1,6 +1,6 @@
 # AT32F413 + DM9051 + uIP Keil 工程（可直接開啟編譯）
 
-解壓後用 Keil MDK 開啟根目錄的 `uip_dm9051.uvprojx` 即可，
+解壓後用 Keil MDK 開啟 `projects\keil\f413\uip_dm9051.uvprojx` 即可，
 所有路徑都是相對路徑，檔案都包在裡面，不用再抓 BSP 或 uIP。
 
 ## 相對你上傳的半成品修正了什麼
@@ -14,7 +14,7 @@
 4. Linker 位址由 `0x1A000000 / 0x10000000` 改回
    `0x08000000`（Flash）/ `0x20000000`（SRAM）
 5. 移除 AfterMake 的 ElfDwT 步驟（那是給 SPIM 的，與本專案無關）
-6. 路徑改為相對工程根目錄（原本的 `..\..\..\` 依賴特定目錄層級）
+6. 工程檔放在 `projects/keil/f413/`，路徑以 `..\..\..\` 回到根目錄
 
 另外 `user/board_config.c` 已從空範本改為真實實作：
 SPI1 主模式、8-bit、MSB first、mode 0、CS 軟體控制、SysTick 1 ms。
@@ -36,7 +36,7 @@ IP 預設 192.168.1.100，依你的網段改。
    輸入名字後回「Hello <名字>」即完成
 
 ## 內容
-- `uip_dm9051.uvprojx` — Keil 工程（ARMCC V5、AT32F413RCT7、產生 hex）
+- `projects/keil/f413/uip_dm9051.uvprojx` — Keil 工程（ARMCC V5、AT32F413RCT7、產生 hex；路徑以 `..\..\..\` 回到根目錄）
 - `user/` — 主程式、DM9051 驅動、板級實作、uIP/BSP 設定
 - `uip/`、`apps/`、`lib/` — uIP 1.0 核心與全部範例（工程只編 hello-world）
 - `libraries/` — Artery AT32F413 Firmware Library V2.1.8 精簡版

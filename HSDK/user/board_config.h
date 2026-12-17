@@ -1,9 +1,9 @@
 /*
 * board_config.h — AT32F413 + DM9051 板級設定
 *
-* 下面接腳是範例預設（SPI1：PA5/PA6/PA7、CS=PA4、
-* RST=PB0），請依你的電路圖改成實際接腳，否則讀不到 DM9051 ID。
-* INT 腳目前不用（輪詢收封包），可不接或先預留。
+* 接腳已依 Chang 提供的實際接線填好：SPI1 SCK=PA5、MISO=PA6、
+* MOSI=PA7、CS=PA4、RST=PB8、INT=PC7。
+* INT 目前不用（輪詢收封包），先設為輸入預留。
 */
 #ifndef BOARD_CONFIG_H
 #define BOARD_CONFIG_H
@@ -28,7 +28,7 @@
 #define BOARD_MOSI_PORT GPIOA
 #define BOARD_MOSI_PIN GPIO_PINS_7
 #define BOARD_CS_PORT GPIOA
-#define BOARD_CS_PIN GPIO_PINS_15
+#define BOARD_CS_PIN GPIO_PINS_4
 #define BOARD_RST_PORT GPIOB
 #define BOARD_RST_PIN GPIO_PINS_8
 #define BOARD_INT_PORT          GPIOC
