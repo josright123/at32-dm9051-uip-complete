@@ -1,7 +1,10 @@
 /*
- * main_uip_example.c — uIP 主迴圈範例
- * 把內容併入你工程的 main.c；board_* 函式在 board_config.h 宣告。
+ * main_uip_example.c — AT32F413 + DM9051 + uIP 主程式
  * 流程：收封包 -> ARP/IP 處理 -> 有回覆就送出；定時跑 periodic 與 ARP timer。
+ *
+ * 驗證用全域變數（debugger Watch 視窗看）：
+ *   g_dm9051_id  應為 0x90510A46，代表 SPI 通了
+ *   g_link_up    插上網路線後應變 1
  */
 #include "board_config.h"
 #include "dm9051.h"
@@ -12,6 +15,9 @@
 
 #define BUF ((struct uip_eth_hdr *)&uip_buf[0])
 
+volatile uint32_t g_dm9051_id;
+volatile int g_link_up;
+
 int main(void)
 {
     int i;
@@ -20,14 +26,18 @@ int main(void)
     static const uint8_t mac[6] = BOARD_MAC_ADDR;
     struct uip_eth_addr ethaddr;
 
-    /* TODO: 系統時鐘、SysTick 1ms（呼叫 clock_tick_1ms）初始化放這裡 */
+    board_systick_init();               /* SysTick 1 ms */
+    clock_init();
     board_spi_init();
 
-    /* 驗證第 1 步：dm9051_read_id() 應為 0x90510A46，
-       可先用 debugger watch 或 UART 印出來確認 SPI 通了再往下。 */
-    dm9051_init(mac);
+    /* 驗證第 1 步：先讀 ID，Watch 看 g_dm9051_id 是否為 0x90510A46。
+       不是的話先查接腳（board_config.h）、CS、SPI mode，不要往下查 uIP。 */
+    board_delay_ms(10);
+    g_dm9051_id = dm9051_read_id();
 
-    clock_init();
+    dm9051_init(mac);
+    g_link_up = dm9051_link_up();
+
     timer_set(&periodic_timer, CLOCK_SECOND / 2);
     timer_set(&arp_timer, CLOCK_SECOND * 10);
 
@@ -69,6 +79,7 @@ int main(void)
             }
         } else if (timer_expired(&periodic_timer)) {
             timer_reset(&periodic_timer);
+            g_link_up = dm9051_link_up();
             for (i = 0; i < UIP_CONNS; i++) {
                 uip_periodic(i);
                 if (uip_len > 0) {

@@ -1,53 +1,46 @@
-# AT32F413 + DM9051 + uIP 完整包（Keil MDK）
+# AT32F413 + DM9051 + uIP Keil 工程（可直接開啟編譯）
 
-上一版起始包只有 `user/` 膠水層，缺 uIP 核心與 hello-world 應用，
-所以找不到 `hello_world_init()`。這一包補齊了，解壓後不用再去別處抓檔案。
+解壓後用 Keil MDK 開啟根目錄的 `uip_dm9051.uvprojx` 即可，
+所有路徑都是相對路徑，檔案都包在裡面，不用再抓 BSP 或 uIP。
+
+## 相對你上傳的半成品修正了什麼
+1. 補上缺的 `uip/psock.c`（hello-world 靠它，缺了會 link 不過）
+2. 補上 BSP driver 原始碼：`at32f413_crm.c`、`at32f413_gpio.c`、
+   `at32f413_spi.c`、`at32f413_misc.c`，及 `user/at32f413_conf.h`
+3. Define 由 `AT32F413C8T7` 改為與 Device 一致的
+   `AT32F413RCT7,USE_STDPERIPH_DRIVER`
+   （RCT7 = 256 KB Flash / SRAM 預設 32 KB；若你的晶片不是 RCT7，
+   在 Keil 的 Device 選項與 Define 一起改）
+4. Linker 位址由 `0x1A000000 / 0x10000000` 改回
+   `0x08000000`（Flash）/ `0x20000000`（SRAM）
+5. 移除 AfterMake 的 ElfDwT 步驟（那是給 SPIM 的，與本專案無關）
+6. 路徑改為相對工程根目錄（原本的 `..\..\..\` 依賴特定目錄層級）
+
+另外 `user/board_config.c` 已從空範本改為真實實作：
+SPI1 主模式、8-bit、MSB first、mode 0、CS 軟體控制、SysTick 1 ms。
+系統時鐘維持上電預設 HICK 8 MHz（SPI 約 4 MHz），不依賴外部晶振，先求通。
+
+## 接腳（已依 Chang 提供填好）
+SPI1 SCK=PA5、MISO=PA6、MOSI=PA7、CS=PA15、RST=PB8、INT=PC7。
+INT 目前不用（輪詢），先設為輸入預留。
+注意：PA15 預設是 JTAG 的 JTDI，程式會關閉 JTAG、保留 SWD 釋放 PA15，
+燒錄/除錯請用 SWD。
+IP 預設 192.168.1.100，依你的網段改。
+
+## 驗證順序
+1. Build 後下載，debugger Watch 看 `g_dm9051_id` 是否為 `0x90510A46`
+   → 不是就查接腳、CS、SPI mode，先不要查 uIP
+2. 插網路線，Watch 看 `g_link_up` 是否變 1
+3. 電腦 `ping 192.168.1.100`
+4. `telnet 192.168.1.100 1000`，看到「Hello. What is your name?」，
+   輸入名字後回「Hello <名字>」即完成
 
 ## 內容
-- `user/` — 板級與驅動層
-  - `board_config.h` / `board_config.c` — 唯一要依接腳填的檔案（SPI 初始化、
-    CS/RST GPIO、毫秒延遲；.c 已附空範本，工程可先完整編譯連結）
-  - `dm9051.h` / `dm9051.c` — DM9051 輪詢式驅動（暫存器讀寫、初始化、收發封包）
-  - `uip-conf.h` — uIP 設定（4 條連線、buffer 1500、掛 hello-world 應用）
-  - `clock-arch.h` / `clock-arch.c` — uIP 計時，接 SysTick 毫秒計數
-  - `main_uip_example.c` — 主迴圈範例（收封包 → uip_input → 送出；
-    0.5 秒 periodic、10 秒 ARP；呼叫 `hello_world_init()` 監聽 port 1000）
-- `uip/` — uIP 1.0 核心完整原始碼（uip.c、uip_arp.c、psock.c、timer.c、
-  uiplib、uip-fw、uip-neighbor、uip-split 及全部標頭檔）
-- `apps/` — uIP 官方範例應用全部附上
-  - `apps/hello-world/` — 本專案用的最簡範例，`hello_world_init()` 在
-    `hello-world.c`，宣告在 `hello-world.h`
-  - 其餘 dhcpc、resolv、smtp、telnetd、webclient、webserver 為參考，
-    不要同時編譯進同一個工程（每個應用都定義自己的 UIP_APPCALL，
-    換應用時改 `user/uip-conf.h` 掛的標頭檔）
-- `lib/` — memb 記憶體區塊配置（部分應用會用到）
-- `doc-example-mainloop-with-arp.c` — 官方主迴圈範例（參考用）
-- `uIP-README.txt`、`uip-1.0-changelog.txt` — 上游說明與版本紀錄
-  （來源：https://github.com/adamdunkels/uip ，uIP 1.0 原始碼）
+- `uip_dm9051.uvprojx` — Keil 工程（ARMCC V5、AT32F413RCT7、產生 hex）
+- `user/` — 主程式、DM9051 驅動、板級實作、uIP/BSP 設定
+- `uip/`、`apps/`、`lib/` — uIP 1.0 核心與全部範例（工程只編 hello-world）
+- `libraries/` — Artery AT32F413 Firmware Library V2.1.8 精簡版
+  （CMSIS、startup、CRM/GPIO/SPI/MISC driver；授權見 BSP-LICENSE.md）
 
-## 放進 Keil 工程
-1. Include Paths 加上：`user`、`uip`、`apps/hello-world`、`lib`
-2. 加入編譯的 .c 檔：
-   - `user/board_config.c`、`user/dm9051.c`、`user/clock-arch.c`、
-     `user/main_uip_example.c`（或把內容併入你現有的 main.c）
-   - `uip/uip.c`、`uip/uip_arp.c`、`uip/psock.c`、`uip/timer.c`
-   - `apps/hello-world/hello-world.c`
-   （其餘 uip/*.c 與 apps/* 先不要加，需要時再加）
-3. 填 `user/board_config.c` 的 TODO：SPI 主模式（8-bit、MSB first、
-   mode 0、先 ≤10 MHz）、CS/RST GPIO、毫秒延遲。
-   IP / MAC 在 `user/board_config.h` 改。
-4. SysTick 每 1 ms 呼叫一次 `clock_tick_1ms()`。
-
-## 驗證順序（不要跳步）
-1. `dm9051_read_id()` 回傳 `0x90510A46` → SPI 通了。讀不到先查 CS、mode、接線。
-2. `dm9051_link_up()` 為真 → 網路線和 PHY 通了。
-3. 電腦 `ping 192.168.1.100`（或你填的 IP）有回應 → uIP + ARP 通了。
-4. `telnet <IP> 1000` 看到「Hello. What is your name?」→ 完成。
-
-## 注意
-- IP 先用固定 IP，且要跟電腦同網段、不跟其他裝置衝突；MAC 先用範例值，
-  同一網路不要有第二台用同一個。
-- uIP 1.0 原始碼較舊，apps 範例未必經過完整測試；學習與原型適合，
-  產品化需另外評估。
-- DM9051 驅動暫存器設定參考 aozima/dm9051 開源驅動（Apache-2.0），
-  已移除 RT-Thread 相依。
+注意：此工程已做路徑完整性與原始碼語法檢查，但尚未在你的板子上實測；
+DM9051 驅動與 uIP 的上板行為以第 1 步 ID 讀取結果為準。
