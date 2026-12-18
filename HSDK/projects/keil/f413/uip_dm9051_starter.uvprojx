@@ -10,13 +10,13 @@
       <TargetName>uip_dm9051</TargetName>
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
-      <pCCUsed>5060528::V5.06 update 5 (build 528)::.\ARMCC</pCCUsed>
+      <pCCUsed>5060528::V5.06 update 5 (build 528)::ARMCC</pCCUsed>
       <uAC6>0</uAC6>
       <TargetOption>
         <TargetCommonOption>
           <Device>-AT32F413RCT7</Device>
           <Vendor>ArteryTek</Vendor>
-          <PackID>ArteryTek.AT32F413_DFP.2.1.7</PackID>
+          <PackID>ArteryTek.AT32F413_DFP.2.1.8</PackID>
           <Cpu>IRAM(0x20000000,0x8000) IROM(0x08000000,0x40000) CPUTYPE("Cortex-M4") FPU2 CLOCK(12000000) ELITTLE</Cpu>
           <FlashUtilSpec></FlashUtilSpec>
           <StartupFile></StartupFile>
@@ -183,13 +183,10 @@
             <hadXRAM>0</hadXRAM>
             <uocXRam>0</uocXRam>
             <RvdsVP>2</RvdsVP>
-            <RvdsMve>0</RvdsMve>
-            <RvdsCdeCp>0</RvdsCdeCp>
-            <nBranchProt>0</nBranchProt>
             <hadIRAM2>0</hadIRAM2>
             <hadIROM2>0</hadIROM2>
             <StupSel>8</StupSel>
-            <useUlib>0</useUlib>
+            <useUlib>1</useUlib>
             <EndSel>0</EndSel>
             <uLtcg>0</uLtcg>
             <nSecure>0</nSecure>
@@ -326,7 +323,6 @@
             <uThumb>0</uThumb>
             <uSurpInc>0</uSurpInc>
             <uC99>1</uC99>
-            <uGnu>0</uGnu>
             <useXO>0</useXO>
             <v6Lang>3</v6Lang>
             <v6LangP>3</v6LangP>
@@ -339,7 +335,7 @@
               <MiscControls></MiscControls>
               <Define>AT32F413RCT7,USE_STDPERIPH_DRIVER</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\..\user;..\..\..\uip;..\..\..\apps\hello-world;..\..\..\lib;..\..\..\libraries\drivers\inc;..\..\..\libraries\cmsis\cm4\core_support;..\..\..\libraries\cmsis\cm4\device_support</IncludePath>
+              <IncludePath>..\..\..\user;..\..\..\uip;..\..\..\apps\hello-world;..\..\..\apps\webserver;..\..\..\lib;..\..\..\libraries\drivers\inc;..\..\..\libraries\cmsis\cm4\core_support;..\..\..\libraries\cmsis\cm4\device_support</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -352,7 +348,7 @@
             <NoWarn>0</NoWarn>
             <uSurpInc>0</uSurpInc>
             <useXO>0</useXO>
-            <ClangAsOpt>1</ClangAsOpt>
+            <uClangAs>0</uClangAs>
             <VariousControls>
               <MiscControls></MiscControls>
               <Define></Define>
@@ -389,9 +385,9 @@
               <FilePath>..\..\..\user\main_uip_example.c</FilePath>
             </File>
             <File>
-              <FileName>uart.c</FileName>
+              <FileName>app_dispatch.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\user\uart.c</FilePath>
+              <FilePath>..\..\..\user\app_dispatch.c</FilePath>
             </File>
             <File>
               <FileName>board_config.c</FileName>
@@ -402,11 +398,6 @@
               <FileName>board_config.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\..\user\board_config.h</FilePath>
-            </File>
-            <File>
-              <FileName>dm9051.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\user\dm9051.c</FilePath>
             </File>
             <File>
               <FileName>clock-arch.c</FileName>
@@ -423,10 +414,70 @@
               <FileType>5</FileType>
               <FilePath>..\..\..\user\uip-conf.h</FilePath>
             </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>dm9051_u2612</GroupName>
+          <Files>
             <File>
-              <FileName>at32f413_usart.c</FileName>
+              <FileName>dm9051.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\libraries\drivers\src\at32f413_usart.c</FilePath>
+              <FilePath>..\..\..\user\dm9051.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>2</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>1</IncludeInBuild>
+                  <AlwaysBuild>2</AlwaysBuild>
+                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
+                  <PublicsOnly>2</PublicsOnly>
+                  <StopOnExitCode>11</StopOnExitCode>
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+                <FileArmAds>
+                  <Cads>
+                    <interw>2</interw>
+                    <Optim>0</Optim>
+                    <oTime>2</oTime>
+                    <SplitLS>2</SplitLS>
+                    <OneElfS>2</OneElfS>
+                    <Strict>2</Strict>
+                    <EnumInt>2</EnumInt>
+                    <PlainCh>2</PlainCh>
+                    <Ropi>2</Ropi>
+                    <Rwpi>2</Rwpi>
+                    <wLevel>0</wLevel>
+                    <uThumb>2</uThumb>
+                    <uSurpInc>2</uSurpInc>
+                    <uC99>2</uC99>
+                    <useXO>2</useXO>
+                    <v6Lang>0</v6Lang>
+                    <v6LangP>0</v6LangP>
+                    <vShortEn>2</vShortEn>
+                    <vShortWch>2</vShortWch>
+                    <v6Lto>2</v6Lto>
+                    <v6WtE>2</v6WtE>
+                    <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls></MiscControls>
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
+                    </VariousControls>
+                  </Cads>
+                </FileArmAds>
+              </FileOption>
+            </File>
+            <File>
+              <FileName>spi1.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\user\spi1.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -461,6 +512,41 @@
           </Files>
         </Group>
         <Group>
+          <GroupName>uIP webserver</GroupName>
+          <Files>
+            <File>
+              <FileName>httpd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\apps\webserver\httpd.c</FilePath>
+            </File>
+            <File>
+              <FileName>http-strings.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\apps\webserver\http-strings.c</FilePath>
+            </File>
+            <File>
+              <FileName>httpd-fs.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\apps\webserver\httpd-fs.c</FilePath>
+            </File>
+            <File>
+              <FileName>httpd-cgi.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\apps\webserver\httpd-cgi.c</FilePath>
+            </File>
+            <File>
+              <FileName>httpd.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\apps\webserver\httpd.h</FilePath>
+            </File>
+            <File>
+              <FileName>webserver.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\apps\webserver\webserver.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
           <GroupName>AT32 BSP drivers</GroupName>
           <Files>
             <File>
@@ -482,6 +568,11 @@
               <FileName>at32f413_misc.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\..\libraries\drivers\src\at32f413_misc.c</FilePath>
+            </File>
+            <File>
+              <FileName>at32f413_usart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\libraries\drivers\src\at32f413_usart.c</FilePath>
             </File>
           </Files>
         </Group>

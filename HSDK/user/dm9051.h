@@ -7,11 +7,14 @@
 
 #include <stdint.h>
 
+/* 初始化：硬體 mcu */
+void dm9051_conf(void); //void board_spi_init(void);
+
 /* 初始化：硬體 reset、寫 MAC、啟動 PHY 與接收。mac 為 6 bytes。 */
 void dm9051_init(const uint8_t mac[6]);
 
 /* 讀晶片 ID，正常應為 0x90510A46。用來驗證 SPI 是否通。 */
-uint32_t dm9051_read_id(void);
+uint32_t dm9051_probe(void); //uint32_t dm9051_read_id(void);
 
 /* 網路線 link 是否建立（NSR link 位元） */
 int dm9051_link_up(void);

@@ -91,13 +91,13 @@ int main(void)
     clock_init();
     board_usart1_init(115200);
     board_usart1_puts("AT32F413_UIP_DM9051\r\n");
-    board_spi_init();
+    dm9051_conf();
 
     /* 驗證第 1 步：先讀 ID，Watch 看 g_dm9051_id 是否為 0x90510A46。
        不是的話先查接腳（board_config.h）、CS、SPI mode，不要往下查 uIP。 */
     board_delay_ms(10);
-    g_dm9051_id = dm9051_read_id();
-		probe_log(g_dm9051_id);
+    g_dm9051_id = dm9051_probe();
+	probe_log(g_dm9051_id);
 
     dm9051_init(mac);
 	mac_log(mac);

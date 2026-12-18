@@ -5,7 +5,7 @@
  * 該驅動在 RT-Thread + lwIP 下驗證過；這裡只換掉 SPI/GPIO/延遲介面。
  */
 #include "dm9051.h"
-#include "board_config.h"
+//#include "board_config.h"
 
 /* ---- 暫存器 ---- */
 #define REG_NCR     0x00
@@ -51,6 +51,20 @@
 #define NSR_RXRDY   (1 << 0)
 #define RCR_DEFAULT ((1 << 5) | (1 << 4) | (1 << 0)) /* DIS_LONG | DIS_CRC | RXEN */
 #define IMR_OFF     (1 << 7)                          /* PAR 位元，關閉中斷 */
+
+#if 1
+#endif
+void board_spi_init(void);
+void board_sw_delay_ms(uint32_t ms);
+void board_dm9051_rst(int high);
+void board_dm9051_cs(int high);
+uint8_t board_spi_transfer(uint8_t tx);
+
+/* 初始化：硬體 mcu */
+void dm9051_conf(void)
+{
+	board_spi_init();
+}
 
 /* ---- SPI 基本讀寫（CS 由 GPIO 手動控制） ---- */
 static uint8_t read_reg(uint8_t reg)
@@ -101,15 +115,15 @@ static void phy_write(uint8_t reg, uint16_t v)
     write_reg(REG_EPDRH, (v >> 8) & 0xFF);
     write_reg(REG_EPCR, 0x0A);
     while (read_reg(REG_EPCR) & 0x01)
-        board_delay_ms(1);
+        board_sw_delay_ms(1);
     write_reg(REG_EPCR, 0x00);
 }
 
 static void soft_reset(void)
 {
-    board_delay_ms(2);
+    board_sw_delay_ms(2);
     write_reg(REG_NCR, 0x01);           /* NCR reset */
-    board_delay_ms(2);
+    board_sw_delay_ms(2);
     write_reg(REG_NCR, 0x00);
 
     write_reg(REG_IMR, IMR_OFF);
@@ -134,17 +148,17 @@ void dm9051_init(const uint8_t mac[6])
 
     /* 硬體 reset */
     board_dm9051_rst(0);
-    board_delay_ms(2);
+    board_sw_delay_ms(2);
     board_dm9051_rst(1);
-    board_delay_ms(2);
+    board_sw_delay_ms(2);
 
     write_reg(REG_NCR, 0x01);
-    board_delay_ms(2);
+    board_sw_delay_ms(2);
     write_reg(REG_NCR, 0x00);
 
     write_reg(REG_GPCR, 0x01);
     write_reg(REG_GPR, 0x00);           /* PHY 上電 */
-    board_delay_ms(100);
+    board_sw_delay_ms(100);
 
     /* PHY：關 NWAY 省電、宣告 10/100 全/半雙工、重啟 auto-negotiation */
     phy_write(20, 0x0200);
@@ -159,7 +173,7 @@ void dm9051_init(const uint8_t mac[6])
     soft_reset();
 }
 
-uint32_t dm9051_read_id(void)
+uint32_t dm9051_probe(void)
 {
     uint32_t id;
     id  = read_reg(REG_VIDL);
@@ -220,7 +234,7 @@ void dm9051_tx(const uint8_t *buf, uint16_t len)
     for (retry = 0; retry < 100; retry++) {
         if (read_reg(REG_NSR) & (NSR_TX1END | NSR_TX2END))
             break;
-        board_delay_ms(1);
+        board_sw_delay_ms(1);
     }
     if ((read_reg(REG_NSR) & (NSR_TX1END | NSR_TX2END)) ==
         (NSR_TX1END | NSR_TX2END))
