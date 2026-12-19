@@ -335,7 +335,7 @@
               <MiscControls></MiscControls>
               <Define>AT32F413RCT7,USE_STDPERIPH_DRIVER,AT_START_F413_V1</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core;..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port;..\..\..\drivers\ethernet\dm9051_u2611_if;..\..\..\..\SSDK\libraries\Libraries_f413\drivers\inc;..\..\..\..\SSDK\libraries\Libraries_f413\cmsis\cm4\core_support;..\..\..\..\SSDK\libraries\Libraries_f413\cmsis\cm4\device_support;..\..\..\..\SSDK\stacks\uip;..\..\..\..\SSDK\stacks\uip\inc;..\..\..\..\SSDK\stacks\uip_f413\src;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_r_12_2p\core;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_r_12_2p\port;..\..\..\..\SSDK\app\eth_app\etherbridge;..\..\..\..\SSDK\app\eth_app\resolv;..\..\..\..\SSDK\app\eth_app\udp_echo;..\..\..\..\SSDK\app\eth_app\udp_log;..\..\..\..\SSDK\app\services;..\..\..\..\SSDK\app\web;..\..\..\..\SSDK\app\common;..\..\..\..\SSDK\app\keepalive;..\..\..\..\SSDK\app\eth_app\AT_Command;..\..\..\..\SSDK\app\eth_app\APP_Command;..\..\..\..\SSDK\app\eth_app\dhcpc;..\..\..\..\SSDK\projects\keil;..\..\..\..\SSDK\boards\core;..\..\..\..\SSDK\boards\f413\bsp;..\..\..\..\SSDK\boards\f413\clock;..\..\..\..\SSDK\config\common;..\..\..\config\variant;..\..\..\..\SSDK\config\variant;..\..\..\..\SSDK\src\config;..\..\..\..\SSDK\projects\keil\f413_uip\header;..\..\..\..\SSDK\app\keepalive_uip_close;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_if;..\..\..\..\SSDK\src\dm9051_u2606_if;..\..\..\app\services;..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\ahb1_header</IncludePath>
+              <IncludePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core;..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port;..\..\..\drivers\ethernet\dm9051_u2611_if;..\..\..\libraries\Libraries_f413\cmsis\cm4\core_support;..\..\..\libraries\Libraries_f413\drivers\inc;..\..\..\libraries\Libraries_f413\cmsis\cm4\core_support;..\..\..\..\SSDK\stacks\uip;..\..\..\..\SSDK\stacks\uip\inc;..\..\..\..\SSDK\stacks\uip_f413\src;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_r_12_2p\core;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_r_12_2p\port;..\..\..\..\SSDK\app\eth_app\etherbridge;..\..\..\..\SSDK\app\eth_app\resolv;..\..\..\..\SSDK\app\eth_app\udp_echo;..\..\..\..\SSDK\app\eth_app\udp_log;..\..\..\..\SSDK\app\services;..\..\..\..\SSDK\app\web;..\..\..\..\SSDK\app\common;..\..\..\..\SSDK\app\keepalive;..\..\..\..\SSDK\app\eth_app\AT_Command;..\..\..\..\SSDK\app\eth_app\APP_Command;..\..\..\..\SSDK\app\eth_app\dhcpc;..\..\..\..\SSDK\projects\keil;..\..\..\..\SSDK\boards\core;..\..\..\..\SSDK\boards\f413\bsp;..\..\..\..\SSDK\boards\f413\clock;..\..\..\..\SSDK\config\common;..\..\..\config\variant;..\..\..\..\SSDK\config\variant;..\..\..\..\SSDK\src\config;..\..\..\..\SSDK\projects\keil\f413_uip\header;..\..\..\..\SSDK\app\keepalive_uip_close;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_if;..\..\..\..\SSDK\src\dm9051_u2606_if;..\..\..\app\services;..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\ahb1_header;..\..\..\boards\core;..\..\..\stacks\uip;..\..\..\..\..\sdk0814_lab1\TSDK\app\common</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -376,6 +376,21 @@
         </TargetArmAds>
       </TargetOption>
       <Groups>
+        <Group>
+          <GroupName>CMSIS and startup</GroupName>
+          <Files>
+            <File>
+              <FileName>system_at32f413.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\libraries\Libraries_f413\cmsis\cm4\device_support\system_at32f413.c</FilePath>
+            </File>
+            <File>
+              <FileName>startup_at32f413.s</FileName>
+              <FileType>2</FileType>
+              <FilePath>..\..\..\libraries\Libraries_f413\cmsis\cm4\device_support\startup\mdk\startup_at32f413.s</FilePath>
+            </File>
+          </Files>
+        </Group>
         <Group>
           <GroupName>app_entry_board_support</GroupName>
           <Files>
@@ -490,9 +505,9 @@
               </FileOption>
             </File>
             <File>
-              <FileName>main_test _addping.c</FileName>
+              <FileName>hal_f413_system.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\app\services\main_test _addping.c</FilePath>
+              <FilePath>..\..\..\..\SSDK\boards\port\cortex_m\hal_f413_system.c</FilePath>
               <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
@@ -501,61 +516,6 @@
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
                   <IncludeInBuild>0</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
-              <FileName>system_at32f413.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\libraries\Libraries_f413\cmsis\cm4\device_support\system_at32f413.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
                   <AlwaysBuild>2</AlwaysBuild>
                   <GenerateAssemblyFile>2</GenerateAssemblyFile>
                   <AssembleAssemblyFile>2</AssembleAssemblyFile>
@@ -608,576 +568,6 @@
               <FileName>uip-conf.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\..\config\variant\uip-conf.h</FilePath>
-            </File>
-            <File>
-              <FileName>hal_f413_system.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\port\cortex_m\hal_f413_system.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f413_int.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\f413\bsp\at32f413_int.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
-              <FileName>at32f413_clock.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\f413\bsp\at32f413_clock.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
-              <FileName>usart_control_core.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\usart_control_core.c</FilePath>
-            </File>
-            <File>
-              <FileName>boards_common.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\boards_common.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
-              <FileName>clock_boards_common.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\boards\clock_boards_common.c</FilePath>
-            </File>
-            <File>
-              <FileName>usart_boards_common.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\boards\usart_boards_common.c</FilePath>
-            </File>
-            <File>
-              <FileName>at32f413_board.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\f413\bsp\at32f413_board.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
-              <FileName>hal_f413_board_uart_std.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\port\ahb1\hal_f413_board_uart_std.c</FilePath>
-            </File>
-            <File>
-              <FileName>hal_f413_board_uart_dma.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\port\ahb1\hal_f413_board_uart_dma.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
-              <FileName>etherbridge_usart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\etherbridge_usart.c</FilePath>
-            </File>
-            <File>
-              <FileName>hal_f413_ticks.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\port\cortex_m\hal_f413_ticks.c</FilePath>
-            </File>
-            <File>
-              <FileName>hal_f413_delay.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\port\cortex_m\hal_f413_delay.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
-              <FileName>hal_f413_dataflash_auto.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\port\ahb1\hal_f413_dataflash_auto.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
-              <FileName>dataflashdrv.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\boards\core\dataflashdrv.c</FilePath>
-            </File>
-            <File>
-              <FileName>dataflashif.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\core\dataflashif.c</FilePath>
-            </File>
-            <File>
-              <FileName>app_call.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\app_call.c</FilePath>
-            </File>
-            <File>
-              <FileName>udp_log.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\udp_log.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
-              <FileName>udp_echo.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\udp_echo.c</FilePath>
-            </File>
-            <File>
-              <FileName>_dataflash_f413.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\projects\keil\f413_uip\source\_dataflash_f413.c</FilePath>
-            </File>
-            <File>
-              <FileName>trans_strings.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\trans_strings.c</FilePath>
-            </File>
-            <File>
-              <FileName>trans_model.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\trans_model.c</FilePath>
-            </File>
-            <File>
-              <FileName>trans_dataflash.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\trans_dataflash.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>2</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
-              <FileName>trans_show.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\trans_show.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1256,16 +646,6 @@
               <FileName>main_control.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\..\stacks\uip\main_control.c</FilePath>
-            </File>
-            <File>
-              <FileName>netconf_uip.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\stacks\uip\netconf_uip.c</FilePath>
-            </File>
-            <File>
-              <FileName>main_test_main_only_stuff.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\app\services\main_test_main_only_stuff.c</FilePath>
               <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
@@ -1318,54 +698,9 @@
               </FileOption>
             </File>
             <File>
-              <FileName>net_state_machine.c</FileName>
+              <FileName>netconf_uip.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\stacks\uip\net_state_machine.c</FilePath>
-            </File>
-            <File>
-              <FileName>net_runtime_loop.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\stacks\uip\net_runtime_loop.c</FilePath>
-            </File>
-            <File>
-              <FileName>net_port_uip_runtime.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\stacks\uip\net_port_uip_runtime.c</FilePath>
-            </File>
-            <File>
-              <FileName>atcommand_core.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\atcommand_core.c</FilePath>
-            </File>
-            <File>
-              <FileName>atcommand_table.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\atcommand_table.c</FilePath>
-            </File>
-            <File>
-              <FileName>at_base_cmd.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\at_base_cmd.c</FilePath>
-            </File>
-            <File>
-              <FileName>at_tcpip_cmd.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\at_tcpip_cmd.c</FilePath>
-            </File>
-            <File>
-              <FileName>trans_level.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\trans_level.c</FilePath>
-            </File>
-            <File>
-              <FileName>trans_level_conn.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\trans_level_conn.c</FilePath>
-            </File>
-            <File>
-              <FileName>etherbridge_core.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\etherbridge_core.c</FilePath>
+              <FilePath>..\..\..\stacks\uip\netconf_uip.c</FilePath>
               <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
@@ -1373,7 +708,7 @@
                   <RVCTZI>0</RVCTZI>
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
+                  <IncludeInBuild>0</IncludeInBuild>
                   <AlwaysBuild>2</AlwaysBuild>
                   <GenerateAssemblyFile>2</GenerateAssemblyFile>
                   <AssembleAssemblyFile>2</AssembleAssemblyFile>
@@ -1395,7 +730,7 @@
                     <PlainCh>2</PlainCh>
                     <Ropi>2</Ropi>
                     <Rwpi>2</Rwpi>
-                    <wLevel>2</wLevel>
+                    <wLevel>0</wLevel>
                     <uThumb>2</uThumb>
                     <uSurpInc>2</uSurpInc>
                     <uC99>2</uC99>
@@ -1416,26 +751,6 @@
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File>
-            <File>
-              <FileName>etherbridge_u2eth_reformatted.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\etherbridge_u2eth_reformatted.c</FilePath>
-            </File>
-            <File>
-              <FileName>etherbridge_u2eth_send.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\etherbridge_u2eth_send.c</FilePath>
-            </File>
-            <File>
-              <FileName>uip_keepalive_code.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\keepalive\uip_keepalive_code.c</FilePath>
-            </File>
-            <File>
-              <FileName>uip_keepalive_uip_close.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\keepalive_uip_close\uip_keepalive_uip_close.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1702,61 +1017,6 @@
               </FileOption>
             </File>
             <File>
-              <FileName>dm9051_diag_o.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_if\dm9051_diag_o.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
               <FileName>hex_dump.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\..\..\SSDK\src\dm9051_u2606_if\nosys\hex_dump.c</FilePath>
@@ -1815,21 +1075,6 @@
               <FileName>dm9051_net_link.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\..\boards\core\dm9051_net_link.c</FilePath>
-            </File>
-            <File>
-              <FileName>random_number.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\app\services\random_number.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>CORE</GroupName>
-          <Files>
-            <File>
-              <FileName>startup_at32f413.s</FileName>
-              <FileType>2</FileType>
-              <FilePath>..\..\..\..\SSDK\libraries\Libraries_f413\cmsis\cm4\device_support\startup\mdk\startup_at32f413.s</FilePath>
               <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
@@ -1837,7 +1082,7 @@
                   <RVCTZI>0</RVCTZI>
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
+                  <IncludeInBuild>0</IncludeInBuild>
                   <AlwaysBuild>2</AlwaysBuild>
                   <GenerateAssemblyFile>2</GenerateAssemblyFile>
                   <AssembleAssemblyFile>2</AssembleAssemblyFile>
@@ -1848,28 +1093,98 @@
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
                 <FileArmAds>
-                  <Aads>
+                  <Cads>
                     <interw>2</interw>
+                    <Optim>0</Optim>
+                    <oTime>2</oTime>
+                    <SplitLS>2</SplitLS>
+                    <OneElfS>2</OneElfS>
+                    <Strict>2</Strict>
+                    <EnumInt>2</EnumInt>
+                    <PlainCh>2</PlainCh>
                     <Ropi>2</Ropi>
                     <Rwpi>2</Rwpi>
-                    <thumb>2</thumb>
-                    <SplitLS>2</SplitLS>
-                    <SwStkChk>2</SwStkChk>
-                    <NoWarn>2</NoWarn>
+                    <wLevel>0</wLevel>
+                    <uThumb>2</uThumb>
                     <uSurpInc>2</uSurpInc>
+                    <uC99>2</uC99>
                     <useXO>2</useXO>
-                    <uClangAs>2</uClangAs>
+                    <v6Lang>0</v6Lang>
+                    <v6LangP>0</v6LangP>
+                    <vShortEn>2</vShortEn>
+                    <vShortWch>2</vShortWch>
+                    <v6Lto>2</v6Lto>
+                    <v6WtE>2</v6WtE>
+                    <v6Rtti>2</v6Rtti>
                     <VariousControls>
                       <MiscControls></MiscControls>
                       <Define></Define>
                       <Undefine></Undefine>
                       <IncludePath></IncludePath>
                     </VariousControls>
-                  </Aads>
+                  </Cads>
+                </FileArmAds>
+              </FileOption>
+            </File>
+            <File>
+              <FileName>random_number.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\app\services\random_number.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>2</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>2</AlwaysBuild>
+                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
+                  <PublicsOnly>2</PublicsOnly>
+                  <StopOnExitCode>11</StopOnExitCode>
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+                <FileArmAds>
+                  <Cads>
+                    <interw>2</interw>
+                    <Optim>0</Optim>
+                    <oTime>2</oTime>
+                    <SplitLS>2</SplitLS>
+                    <OneElfS>2</OneElfS>
+                    <Strict>2</Strict>
+                    <EnumInt>2</EnumInt>
+                    <PlainCh>2</PlainCh>
+                    <Ropi>2</Ropi>
+                    <Rwpi>2</Rwpi>
+                    <wLevel>0</wLevel>
+                    <uThumb>2</uThumb>
+                    <uSurpInc>2</uSurpInc>
+                    <uC99>2</uC99>
+                    <useXO>2</useXO>
+                    <v6Lang>0</v6Lang>
+                    <v6LangP>0</v6LangP>
+                    <vShortEn>2</vShortEn>
+                    <vShortWch>2</vShortWch>
+                    <v6Lto>2</v6Lto>
+                    <v6WtE>2</v6WtE>
+                    <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls></MiscControls>
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
+                    </VariousControls>
+                  </Cads>
                 </FileArmAds>
               </FileOption>
             </File>
           </Files>
+        </Group>
+        <Group>
+          <GroupName>CORE</GroupName>
         </Group>
         <Group>
           <GroupName>FWLib</GroupName>
@@ -1945,47 +1260,47 @@
             <File>
               <FileName>at32f413_misc.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\libraries\Libraries_f413\drivers\src\at32f413_misc.c</FilePath>
+              <FilePath>..\..\..\libraries\Libraries_f413\drivers\src\at32f413_misc.c</FilePath>
             </File>
             <File>
               <FileName>at32f413_crm.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\libraries\Libraries_f413\drivers\src\at32f413_crm.c</FilePath>
+              <FilePath>..\..\..\libraries\Libraries_f413\drivers\src\at32f413_crm.c</FilePath>
             </File>
             <File>
               <FileName>at32f413_dma.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\libraries\Libraries_f413\drivers\src\at32f413_dma.c</FilePath>
+              <FilePath>..\..\..\libraries\Libraries_f413\drivers\src\at32f413_dma.c</FilePath>
             </File>
             <File>
               <FileName>at32f413_gpio.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\libraries\Libraries_f413\drivers\src\at32f413_gpio.c</FilePath>
+              <FilePath>..\..\..\libraries\Libraries_f413\drivers\src\at32f413_gpio.c</FilePath>
             </File>
             <File>
               <FileName>at32f413_usart.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\libraries\Libraries_f413\drivers\src\at32f413_usart.c</FilePath>
+              <FilePath>..\..\..\libraries\Libraries_f413\drivers\src\at32f413_usart.c</FilePath>
             </File>
             <File>
               <FileName>at32f413_spi.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\libraries\Libraries_f413\drivers\src\at32f413_spi.c</FilePath>
+              <FilePath>..\..\..\libraries\Libraries_f413\drivers\src\at32f413_spi.c</FilePath>
             </File>
             <File>
               <FileName>at32f413_flash.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\libraries\Libraries_f413\drivers\src\at32f413_flash.c</FilePath>
+              <FilePath>..\..\..\libraries\Libraries_f413\drivers\src\at32f413_flash.c</FilePath>
             </File>
             <File>
               <FileName>at32f413_tmr.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\libraries\Libraries_f413\drivers\src\at32f413_tmr.c</FilePath>
+              <FilePath>..\..\..\libraries\Libraries_f413\drivers\src\at32f413_tmr.c</FilePath>
             </File>
             <File>
               <FileName>at32f413_exint.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\libraries\Libraries_f413\drivers\src\at32f413_exint.c</FilePath>
+              <FilePath>..\..\..\libraries\Libraries_f413\drivers\src\at32f413_exint.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -2059,148 +1374,9 @@
               </Aads>
             </GroupArmAds>
           </GroupOption>
-          <Files>
-            <File>
-              <FileName>uip-conf.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\config\common\uip-conf.c</FilePath>
-            </File>
-            <File>
-              <FileName>debug_app.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\debug_app.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-            <File>
-              <FileName>resolv.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\resolv.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>2</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>1</IncludeInBuild>
-                  <AlwaysBuild>2</AlwaysBuild>
-                  <GenerateAssemblyFile>2</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>2</AssembleAssemblyFile>
-                  <PublicsOnly>2</PublicsOnly>
-                  <StopOnExitCode>11</StopOnExitCode>
-                  <CustomArgument></CustomArgument>
-                  <IncludeLibraryModules></IncludeLibraryModules>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-                <FileArmAds>
-                  <Cads>
-                    <interw>2</interw>
-                    <Optim>0</Optim>
-                    <oTime>2</oTime>
-                    <SplitLS>2</SplitLS>
-                    <OneElfS>2</OneElfS>
-                    <Strict>2</Strict>
-                    <EnumInt>2</EnumInt>
-                    <PlainCh>2</PlainCh>
-                    <Ropi>2</Ropi>
-                    <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
-                    <uThumb>2</uThumb>
-                    <uSurpInc>2</uSurpInc>
-                    <uC99>2</uC99>
-                    <useXO>2</useXO>
-                    <v6Lang>0</v6Lang>
-                    <v6LangP>0</v6LangP>
-                    <vShortEn>2</vShortEn>
-                    <vShortWch>2</vShortWch>
-                    <v6Lto>2</v6Lto>
-                    <v6WtE>2</v6WtE>
-                    <v6Rtti>2</v6Rtti>
-                    <VariousControls>
-                      <MiscControls></MiscControls>
-                      <Define></Define>
-                      <Undefine></Undefine>
-                      <IncludePath></IncludePath>
-                    </VariousControls>
-                  </Cads>
-                </FileArmAds>
-              </FileOption>
-            </File>
-          </Files>
         </Group>
         <Group>
           <GroupName>web_app2</GroupName>
-          <Files>
-            <File>
-              <FileName>httpd.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\web\httpd.c</FilePath>
-            </File>
-            <File>
-              <FileName>httpd-fs.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\web\httpd-fs.c</FilePath>
-            </File>
-            <File>
-              <FileName>http-strings.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\web\http-strings.c</FilePath>
-            </File>
-            <File>
-              <FileName>httpd-cgi.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\web\httpd-cgi.c</FilePath>
-            </File>
-          </Files>
         </Group>
         <Group>
           <GroupName>uip</GroupName>
@@ -2274,24 +1450,14 @@
           </GroupOption>
           <Files>
             <File>
-              <FileName>uip_origin.c.txt</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\..\..\SSDK\stacks\uip\uip_origin.c.txt</FilePath>
-            </File>
-            <File>
-              <FileName>dhcpc.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\services\dhcpc.c</FilePath>
-            </File>
-            <File>
               <FileName>uip_arp.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\stacks\uip\uip_arp.c</FilePath>
+              <FilePath>..\..\..\stacks\uip\uip_arp.c</FilePath>
             </File>
             <File>
               <FileName>timer.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\stacks\uip\timer.c</FilePath>
+              <FilePath>..\..\..\stacks\uip\timer.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -2301,7 +1467,72 @@
             <File>
               <FileName>uip.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\stacks\uip_f413\src\uip.c</FilePath>
+              <FilePath>..\..\..\stacks\uip_f413\src\uip.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>2</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>2</PublicsOnly>
+                  <StopOnExitCode>11</StopOnExitCode>
+                  <CustomArgument></CustomArgument>
+                  <IncludeLibraryModules></IncludeLibraryModules>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+                <FileArmAds>
+                  <Cads>
+                    <interw>2</interw>
+                    <Optim>0</Optim>
+                    <oTime>2</oTime>
+                    <SplitLS>2</SplitLS>
+                    <OneElfS>2</OneElfS>
+                    <Strict>2</Strict>
+                    <EnumInt>2</EnumInt>
+                    <PlainCh>2</PlainCh>
+                    <Ropi>2</Ropi>
+                    <Rwpi>2</Rwpi>
+                    <wLevel>0</wLevel>
+                    <uThumb>2</uThumb>
+                    <uSurpInc>2</uSurpInc>
+                    <uC99>2</uC99>
+                    <useXO>2</useXO>
+                    <v6Lang>0</v6Lang>
+                    <v6LangP>0</v6LangP>
+                    <vShortEn>2</vShortEn>
+                    <vShortWch>2</vShortWch>
+                    <v6Lto>2</v6Lto>
+                    <v6WtE>2</v6WtE>
+                    <v6Rtti>2</v6Rtti>
+                    <VariousControls>
+                      <MiscControls></MiscControls>
+                      <Define></Define>
+                      <Undefine></Undefine>
+                      <IncludePath></IncludePath>
+                    </VariousControls>
+                  </Cads>
+                </FileArmAds>
+              </FileOption>
+            </File>
+            <File>
+              <FileName>psock.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\stacks\uip_f413\src\psock.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>uip_org_2_uip_org</GroupName>
+          <Files>
+            <File>
+              <FileName>uip.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\stacks\uip2org\uip.c</FilePath>
               <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
@@ -2353,11 +1584,6 @@
                 </FileArmAds>
               </FileOption>
             </File>
-            <File>
-              <FileName>psock.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\stacks\uip_f413\src\psock.c</FilePath>
-            </File>
           </Files>
         </Group>
         <Group>
@@ -2366,7 +1592,7 @@
             <File>
               <FileName>clock-arch.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\app\common\clock-arch.c</FilePath>
+              <FilePath>..\..\..\app\common\clock-arch.c</FilePath>
             </File>
           </Files>
         </Group>
