@@ -962,7 +962,7 @@ uip_add_rcv_nxt(u16_t n)
 }
 
 /*---------------------------------------------------------------------------*/
-extern char at_tmpstr[AT_TMPSTR_LEN];
+//extern char at_tmpstr[AT_TMPSTR_LEN];
 u8_t flag_current;
 u8_t fin_ack_flow = 0; //..
 
@@ -1127,17 +1127,18 @@ int cci; //test
 //	}
 //	return peer_conn;
 //}
+
 //more well condition for new uip udp conn (JOSEPH)
-struct uip_udp_conn *Temp_udp_conn_exist(const u8_t *srcipaddr, u16_t srcport, u16_t destport) {
-	uint8_t c;
-	for (c = 0; c < UIP_UDP_CONNS; c++) {
-		if (uip_ipaddr_cmp(uip_udp_conns[c].ripaddr, srcipaddr) &&
-			uip_udp_conns[c].rport == srcport &&
-			uip_udp_conns[c].lport == destport)
-			return &uip_udp_conns[c];
-	}
-	return NULL;
-}
+//struct uip_udp_conn *Temp_udp_conn_exist(const u8_t *srcipaddr, u16_t srcport, u16_t destport) {
+//	uint8_t c;
+//	for (c = 0; c < UIP_UDP_CONNS; c++) {
+//		if (uip_ipaddr_cmp(uip_udp_conns[c].ripaddr, srcipaddr) &&
+//			uip_udp_conns[c].rport == srcport &&
+//			uip_udp_conns[c].lport == destport)
+//			return &uip_udp_conns[c];
+//	}
+//	return NULL;
+//}
 
 //uint8_t original_udp_found(void) { //original_udp_found(struct uip_udp_conn *conn)
 //	//more well condition (JOSEPH)
@@ -1941,14 +1942,14 @@ flag_current = flag;  //(1)dbg
   uip_ipaddr_copy(uip_connr->ripaddr, BUF->srcipaddr);
   uip_connr->tcpstateflags = UIP_SYN_RCVD;
   uip_debug_tcp_connections("SYN-STATE-SET");
-#if 1
-sprintf(at_tmpstr, "[TCP CONNECT rport=%u] lport=%u "
-				"/ip=%u.%u.%u.%u",
-				HTONS(uip_connr->rport), HTONS(uip_connr->lport),
-				uip_ipaddr1(uip_connr->ripaddr), uip_ipaddr2(uip_connr->ripaddr), 
-				uip_ipaddr3(uip_connr->ripaddr), uip_ipaddr4(uip_connr->ripaddr));
-atcmd_resp_cmd(at_tmpstr);
-#endif
+//#if 1
+//sprintf(at_tmpstr, "[TCP CONNECT rport=%u] lport=%u "
+//				"/ip=%u.%u.%u.%u",
+//				HTONS(uip_connr->rport), HTONS(uip_connr->lport),
+//				uip_ipaddr1(uip_connr->ripaddr), uip_ipaddr2(uip_connr->ripaddr), 
+//				uip_ipaddr3(uip_connr->ripaddr), uip_ipaddr4(uip_connr->ripaddr));
+//atcmd_resp_cmd(at_tmpstr);
+//#endif
   atm_print("[TCPDBG][SYN-ALLOC] slot=%u peer=%u.%u.%u.%u:%u " //udp_print
             "local-port=%u state=0x%02x\r\n",
             (u8_t)(uip_connr - &uip_conns[0]),
@@ -2159,12 +2160,12 @@ atcmd_resp_cmd(at_tmpstr);
   atm_print("uip_flags = UIP_CONNECTED, tcp conn count= %d\r\n", get_tcp_conn());
   #endif
 
-#if 1
-if (get_tcp_conn() > 1) {
-  sprintf(at_tmpstr, "[CONNECTED %d]", get_tcp_conn());
-  atcmd_resp_cmd(at_tmpstr);
-}
-#endif
+//#if 1
+//if (get_tcp_conn() > 1) {
+//  sprintf(at_tmpstr, "[CONNECTED %d]", get_tcp_conn());
+//  atcmd_resp_cmd(at_tmpstr);
+//}
+//#endif
 
       uip_flags = UIP_CONNECTED;
       uip_connr->len = 0;
@@ -2544,39 +2545,38 @@ tcp_send:
   BUF->seqno[2] = uip_connr->snd_nxt[2];
   BUF->seqno[3] = uip_connr->snd_nxt[3];
 
-#if 0
-	if (uip_slen == 0x46e) printf("*** uip_flags %x \r\n", uip_flags);
-	if (uip_slen == 0x5b4) printf("*** uip_flags %x ***\r\n", uip_flags);
-#endif
+//#if 0
+//	if (uip_slen == 0x46e) printf("*** uip_flags %x \r\n", uip_flags);
+//	if (uip_slen == 0x5b4) printf("*** uip_flags %x ***\r\n", uip_flags);
+//#endif
 
   if ((uip_flags == UIP_POLL) || (uip_flags == UIP_REXMIT) ){
-		  if(uip_slen >0){
-#if 0				
-         printf("2-1.0 appsend %x uip_connr->snd_nxt[3] %x \r\n", uip_slen, uip_connr->snd_nxt[3]);	   				
-#endif				
-				 uip_add_snd_nxt(uip_slen);
+		if(uip_slen >0){
+//#if 0				
+//			printf("2-1.0 appsend %x uip_connr->snd_nxt[3] %x \r\n", uip_slen, uip_connr->snd_nxt[3]);	   				
+//#endif				
+			uip_add_snd_nxt(uip_slen);
+//#if 0				
+//			printf("uip_add_snd_nxt %x \r\n", uip_slen);				
+//			printf("2-1. appsend %x uip_connr->snd_nxt[3] %x \r\n", uip_slen, uip_connr->snd_nxt[3]);	 
+//#endif
 				
-#if 0				
-         printf("uip_add_snd_nxt %x \r\n", uip_slen);				
-				 printf("2-1. appsend %x uip_connr->snd_nxt[3] %x \r\n", uip_slen, uip_connr->snd_nxt[3]);	 
-#endif
-				
-			}
-	}
+		}
+  }
 
-#if 0	
-  if (uip_flags == UIP_REXMIT){
-		uip_flags = 0;
-		uip_connr->nrtx = 0;
-		uip_connr->tcpstateflags = UIP_SYN_RCVD;
-		//uip_connr->len = 0;
-		printf("uip_flags %x uip_connr->len %x \r\n", uip_flags, uip_connr->len);
-	}
-#endif	
-		
-#if 0	
-	keepalive_update_send_seq(); // jerry add update uip send ACK sequence
-#endif
+//#if 0	
+//  if (uip_flags == UIP_REXMIT){
+//		uip_flags = 0;
+//		uip_connr->nrtx = 0;
+//		uip_connr->tcpstateflags = UIP_SYN_RCVD;
+//		//uip_connr->len = 0;
+//		printf("uip_flags %x uip_connr->len %x \r\n", uip_flags, uip_connr->len);
+//	}
+//#endif	
+//		
+//#if 0	
+//	keepalive_update_send_seq(); // jerry add update uip send ACK sequence
+//#endif
 
 	BUF->proto = UIP_PROTO_TCP;
   
@@ -2595,25 +2595,21 @@ tcp_send:
     BUF->wnd[1] = ((UIP_RECEIVE_WINDOW) & 0xff);
   }
   
-#if 1 //Joseph.observe
+  #if 1 //Joseph.observe
   if (uip_flags == UIP_CLOSE) {
-//	.atm_print("9.goto tcp_send_ack.done.tcp_current_clear(uip_conn)\r\n");
-//	.tcp_quit_ok_clear(uip_conn);
 	if (!fin_ack_flow) {
 		#if UIP_CLOSE_DEBUG
 		if (!tcp_connected_closed)
 			atm_print(" 9.goto tcp_send_ack.done.<NOT>.tcp_current_clear(conn) - tcp_conn()= %u\r\n", get_tcp_conn());
 		#endif
-		if (tcp_connected_closed) {
-//atm_print("if (tcp_connected_closed), get_tcp_close_pending_conn() == 0\r\n");
-			tcp_quit_ok_clear(0, uip_conn);
-			fin_ack_flow = 0; //..
-			#if UIP_CLOSE_DEBUG
-			atm_print(" 9.goto tcp_send_ack.done.<Do.close_pending>.tcp_current_clear(conn) - tcp_conn()= %u\r\n", get_tcp_conn());
-			#endif
-		}
+//		if (tcp_connected_closed) {
+//			tcp_quit_ok_clear(0, uip_conn);
+//			fin_ack_flow = 0; //..
+//			#if UIP_CLOSE_DEBUG
+//			atm_print(" 9.goto tcp_send_ack.done.<Do.close_pending>.tcp_current_clear(conn) - tcp_conn()= %u\r\n", get_tcp_conn());
+//			#endif
+//		}
 	} else {
-//atm_print("WAIT2- DIRECT as- tcp_connected_closed = TRUE, get_tcp_close_pending_conn() == 0\r\n");
 		tcp_quit_ok_clear(0, uip_conn);
 		fin_ack_flow = 0; //..
 		#if UIP_CLOSE_DEBUG
@@ -2621,7 +2617,7 @@ tcp_send:
 		#endif
 	}
   }
-#endif
+  #endif
 
 tcp_send_noconn:
   BUF->ttl = UIP_TTL;

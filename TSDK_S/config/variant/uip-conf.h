@@ -126,7 +126,7 @@ typedef unsigned short uip_stats_t;
  *
  * \hideinitializer
  */
-#define UIP_CONF_UDP             1	//default: 0
+#define UIP_CONF_UDP             0		//1	//default: 0
 
 /**
  * UDP checksums on or off
@@ -156,8 +156,13 @@ typedef union {
 //	const char *udp_conn_name;
 } uip_udp_appstate_t;
 
+#ifndef UIP_APPCALL
+#define UIP_APPCALL	tcp_appcall
+#endif
+void tcp_appcall(void);
+
 //... 20261031 WHILE Different DHCP-Server, The Offer packet different, So need this macro define
-#define UIP_CONF_BROADCAST	1
+#define UIP_CONF_BROADCAST	0 //1
 
 #if TCP_APP_EN
  //Functions already put into uip.c, jj. Here declaration!
