@@ -7,18 +7,18 @@
   **************************************************************************
   */
 #include <string.h>
-#include "developer_conf.h"
+//#include "developer_conf.h"
 #include "hal_system.h"
-#include "atcommand.h"
-#include "net_port_uip_boundary.h"
+#include "board_def.h" //#include "atcommand.h" ...
+//#include "net_port_uip_boundary.h"
 #include "net_control_config.h"
 #include "uip.h"
-#include "eth_packet_if.h"
+//#include "eth_packet_if.h"
 #include "dm9051.h"
 
-boolean boot_start = TRUE;
-struct uip_conn *active_tcp_tcpconn;
-struct uip_udp_conn *active_udp_tcpconn;
+//boolean boot_start = TRUE;
+//struct uip_conn *active_tcp_tcpconn;
+//struct uip_udp_conn *active_udp_tcpconn;
 
 void main_log(char *head)
 {
@@ -69,6 +69,7 @@ void mac_log(const uint8_t *mac)
 		mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 }
 
+#if 0
 void ip_log(const uip_ipaddr_t ip)
 {
 	hal_print("[PING] IP %u.%u.%u.%u\r\n",
@@ -348,4 +349,4 @@ void netdev_process_input(void) //main
 		nRx++;
 	}
 }
-
+#endif

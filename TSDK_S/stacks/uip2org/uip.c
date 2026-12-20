@@ -2464,7 +2464,7 @@ apprexmit:
       uip_add_rcv_nxt(uip_len);
     }
     if(BUF->flags & TCP_FIN) {
-      null_log("9.[uip_connr->tcpstateflags & UIP_TS_MASK == UIP_FIN_WAIT_1]: tcp_send_ack. ED.");
+//      null_log("9.[uip_connr->tcpstateflags & UIP_TS_MASK == UIP_FIN_WAIT_1]: tcp_send_ack. ED.");
       if(uip_flags & UIP_ACKDATA) {
 				uip_connr->tcpstateflags = UIP_TIME_WAIT;
 				uip_connr->timer = 0;
@@ -2610,7 +2610,7 @@ tcp_send:
 //			#endif
 //		}
 	} else {
-		tcp_quit_ok_clear(0, uip_conn);
+//		tcp_quit_ok_clear(0, uip_conn);
 		fin_ack_flow = 0; //..
 		#if UIP_CLOSE_DEBUG
 		atm_print(" 9.goto tcp_send_ack.done.<Do>.tcp_current_clear(conn) - tcp_conn()= %u\r\n", get_tcp_conn());
@@ -2839,115 +2839,115 @@ void uip_recombine_tcpheader(void)
 * EntryParameter : None
 * ReturnValue    : None
 ********************************************************************************/
-void uip_fast_send(void)
-{
-	u8_t alen_count = 0, i;
-	u16_t len1, len2;
-	
-	//printf("uip_fast_send uip_mss() = %d\r\n", uip_mss());
-	if( BUF->proto == UIP_PROTO_TCP && 
-				(uip_len > (uip_mss() + UIP_TCPIP_HLEN)))
-	{
-		alen_count = ((uip_len - UIP_TCPIP_HLEN) / uip_mss());
-		len2 = ((uip_len - UIP_TCPIP_HLEN) % uip_mss());
+//void uip_fast_send(void)
+//{
+//	u8_t alen_count = 0, i;
+//	u16_t len1, len2;
+//	
+//	//printf("uip_fast_send uip_mss() = %d\r\n", uip_mss());
+//	if( BUF->proto == UIP_PROTO_TCP && 
+//				(uip_len > (uip_mss() + UIP_TCPIP_HLEN)))
+//	{
+//		alen_count = ((uip_len - UIP_TCPIP_HLEN) / uip_mss());
+//		len2 = ((uip_len - UIP_TCPIP_HLEN) % uip_mss());
 
-		if(len2 == 0){
-			alen_count -= 1;
-			len2 = uip_mss();
-		}
-					
-		for(i = 0; i < alen_count; i++){
-			len1 = uip_mss();
-		
-			uip_len = len1 + UIP_TCPIP_HLEN;
-#if UIP_CONF_IPV6
-			/* For IPv6, the IP length field does not include the IPv6 IP header
-				length. */
-			BUF->len[0] = ((uip_len - UIP_IPH_LEN) >> 8);
-			BUF->len[1] = ((uip_len - UIP_IPH_LEN) & 0xff);
-#else /* UIP_CONF_IPV6 */
-			BUF->len[0] = uip_len >> 8;
-			BUF->len[1] = uip_len & 0xff;
-#endif /* UIP_CONF_IPV6 */
-		
-			if(i > 0 && i < alen_count){
-#ifdef SPI_DMA
-				uip_recombine_tcpheader();
-#endif //SPI_DMA
+//		if(len2 == 0){
+//			alen_count -= 1;
+//			len2 = uip_mss();
+//		}
+//					
+//		for(i = 0; i < alen_count; i++){
+//			len1 = uip_mss();
+//		
+//			uip_len = len1 + UIP_TCPIP_HLEN;
+//#if UIP_CONF_IPV6
+//			/* For IPv6, the IP length field does not include the IPv6 IP header
+//				length. */
+//			BUF->len[0] = ((uip_len - UIP_IPH_LEN) >> 8);
+//			BUF->len[1] = ((uip_len - UIP_IPH_LEN) & 0xff);
+//#else /* UIP_CONF_IPV6 */
+//			BUF->len[0] = uip_len >> 8;
+//			BUF->len[1] = uip_len & 0xff;
+//#endif /* UIP_CONF_IPV6 */
+//		
+//			if(i > 0 && i < alen_count){
+//#ifdef SPI_DMA
+//				uip_recombine_tcpheader();
+//#endif //SPI_DMA
 
-				/*    uip_appdata += len1;*/
-				memcpy(uip_appdata, (u8_t *)uip_appdata + (len1 * i), len1);
+//				/*    uip_appdata += len1;*/
+//				memcpy(uip_appdata, (u8_t *)uip_appdata + (len1 * i), len1);
 
-				uip_add32(BUF->seqno, len1 * i);
-				BUF->seqno[0] = uip_acc32[0];
-				BUF->seqno[1] = uip_acc32[1];
-				BUF->seqno[2] = uip_acc32[2];
-				BUF->seqno[3] = uip_acc32[3];
-			}
-			
-			/* Recalculate the TCP checksum. */
-			BUF->tcpchksum = 0;
-			BUF->tcpchksum = ~(uip_tcpchksum());
-		
-#if !UIP_CONF_IPV6
-			/* Recalculate the IP checksum. */
-			BUF->ipchksum = 0;
-			BUF->ipchksum = ~(uip_ipchksum());
-#endif /* UIP_CONF_IPV6 */    
-			
-			/* Transmit the first packet. */
-			uip_arp_out();
-			tapdev_send();
-			printf("7. _send\r\n");
-		}
-		
-		if(len2 != 0){
-			uip_len = len2 + UIP_TCPIP_HLEN;	
-#ifdef SPI_DMA
-			/* Recombin TCP Header */
-			uip_recombine_tcpheader();
-#endif //SPI_DMA
-			
-#if UIP_CONF_IPV6
-			/* For IPv6, the IP length field does not include the IPv6 IP header
-				 length. */
-			BUF->len[0] = ((uip_len - UIP_IPH_LEN) >> 8);
-			BUF->len[1] = ((uip_len - UIP_IPH_LEN) & 0xff);
-#else /* UIP_CONF_IPV6 */
-			BUF->len[0] = uip_len >> 8;
-			BUF->len[1] = uip_len & 0xff;
-#endif /* UIP_CONF_IPV6 */
-			
-			/*    uip_appdata += len1;*/
-			memcpy(uip_appdata, (u8_t *)uip_appdata + (len1 * alen_count), len2);
+//				uip_add32(BUF->seqno, len1 * i);
+//				BUF->seqno[0] = uip_acc32[0];
+//				BUF->seqno[1] = uip_acc32[1];
+//				BUF->seqno[2] = uip_acc32[2];
+//				BUF->seqno[3] = uip_acc32[3];
+//			}
+//			
+//			/* Recalculate the TCP checksum. */
+//			BUF->tcpchksum = 0;
+//			BUF->tcpchksum = ~(uip_tcpchksum());
+//		
+//#if !UIP_CONF_IPV6
+//			/* Recalculate the IP checksum. */
+//			BUF->ipchksum = 0;
+//			BUF->ipchksum = ~(uip_ipchksum());
+//#endif /* UIP_CONF_IPV6 */    
+//			
+//			/* Transmit the first packet. */
+//			uip_arp_out();
+//			tapdev_send();
+//			printf("7. _send\r\n");
+//		}
+//		
+//		if(len2 != 0){
+//			uip_len = len2 + UIP_TCPIP_HLEN;	
+//#ifdef SPI_DMA
+//			/* Recombin TCP Header */
+//			uip_recombine_tcpheader();
+//#endif //SPI_DMA
+//			
+//#if UIP_CONF_IPV6
+//			/* For IPv6, the IP length field does not include the IPv6 IP header
+//				 length. */
+//			BUF->len[0] = ((uip_len - UIP_IPH_LEN) >> 8);
+//			BUF->len[1] = ((uip_len - UIP_IPH_LEN) & 0xff);
+//#else /* UIP_CONF_IPV6 */
+//			BUF->len[0] = uip_len >> 8;
+//			BUF->len[1] = uip_len & 0xff;
+//#endif /* UIP_CONF_IPV6 */
+//			
+//			/*    uip_appdata += len1;*/
+//			memcpy(uip_appdata, (u8_t *)uip_appdata + (len1 * alen_count), len2);
 
-			uip_add32(BUF->seqno, (len1 * alen_count));
-			BUF->seqno[0] = uip_acc32[0];
-			BUF->seqno[1] = uip_acc32[1];
-			BUF->seqno[2] = uip_acc32[2];
-			BUF->seqno[3] = uip_acc32[3];
-			
-			/* Recalculate the TCP checksum. */
-			BUF->tcpchksum = 0;
-			BUF->tcpchksum = ~(uip_tcpchksum());
-			
-#if !UIP_CONF_IPV6
-			/* Recalculate the IP checksum. */
-			BUF->ipchksum = 0;
-			BUF->ipchksum = ~(uip_ipchksum());
-#endif /* UIP_CONF_IPV6 */
+//			uip_add32(BUF->seqno, (len1 * alen_count));
+//			BUF->seqno[0] = uip_acc32[0];
+//			BUF->seqno[1] = uip_acc32[1];
+//			BUF->seqno[2] = uip_acc32[2];
+//			BUF->seqno[3] = uip_acc32[3];
+//			
+//			/* Recalculate the TCP checksum. */
+//			BUF->tcpchksum = 0;
+//			BUF->tcpchksum = ~(uip_tcpchksum());
+//			
+//#if !UIP_CONF_IPV6
+//			/* Recalculate the IP checksum. */
+//			BUF->ipchksum = 0;
+//			BUF->ipchksum = ~(uip_ipchksum());
+//#endif /* UIP_CONF_IPV6 */
 
-			/* Transmit the second packet. */
-			uip_arp_out();
-			tapdev_send();
-			printf("8. _send\r\n");
-		}
-	}else{
-		uip_arp_out();
-		tapdev_send();
-		printf("9. _send\r\n");
-	}
-}
+//			/* Transmit the second packet. */
+//			uip_arp_out();
+//			tapdev_send();
+//			printf("8. _send\r\n");
+//		}
+//	}else{
+//		uip_arp_out();
+//		tapdev_send();
+//		printf("9. _send\r\n");
+//	}
+//}
 //#endif //UIP_USE_BIGDATA_SIZE
 /*-----------------------------------------------------------------------------*/
 

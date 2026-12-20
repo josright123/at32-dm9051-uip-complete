@@ -12,6 +12,6 @@ void conf_log(void);
 void probe_log(uint16_t pid);
 void mac_log(const uint8_t *mac);
 void random_addr(uint8_t *randmac);
-void ip_log(const uip_ipaddr_t ip);
+//void ip_log(const uip_ipaddr_t ip);
 
 #endif /* __NET_CONTROL_CONFIG_H__ */
