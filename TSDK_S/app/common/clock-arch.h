@@ -4,6 +4,7 @@
  */
 #ifndef __CLOCK_ARCH_H__
 #define __CLOCK_ARCH_H__
+#include <stdint.h>
 
 typedef int clock_time_t;
 
@@ -12,4 +13,7 @@ typedef int clock_time_t;
 #endif
 
 #define CLOCK_CONF_SECOND	1000
+
+uint32_t atp_mstick(void);
+
 #endif /* __CLOCK_ARCH_H__ */

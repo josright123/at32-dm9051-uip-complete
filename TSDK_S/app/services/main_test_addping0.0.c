@@ -1,12 +1,14 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include "uip_arp.h"
 
 #include "dm9051.h"
 #include "hal_system.h"
 
-#include "uip_arp.h"
 #include "net_control_config.h"
+#include "clock-arch.h"
+#include "dm9051_diag_n.h"
 
 #define BUF ((struct uip_eth_hdr *)&uip_buf[0])
 
@@ -25,7 +27,7 @@ int main(void)
 	//hal_mcu_delay_ms(30);
 	usart_at_command_trans_setup();
 	//hal_mcu_delay_ms(30);
-	project_delay_init();
+	hal_system_delay_init(); //project_delay_init();
 
 	dm9051_conf();
 	conf_log();

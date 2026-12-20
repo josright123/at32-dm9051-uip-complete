@@ -15,7 +15,7 @@
 #define Soft_init_start	1
 
 #include "at_port.h" // for 'bollean'
-uint32_t atp_mstick(void);
+//uint32_t atp_mstick(void);
 /**
   * @brief confirm state
   */

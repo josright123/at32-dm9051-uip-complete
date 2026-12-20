@@ -42,4 +42,6 @@
 #define USE_UIP                      1
 #endif
 
+#define UDP_LOG_EN					0 //1
+
 #endif /* __SDK_BUILD_CONFIG_H__ */

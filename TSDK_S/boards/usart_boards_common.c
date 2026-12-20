@@ -11,7 +11,7 @@ int SER_PutChar(int ch);
 #endif
 
 #if UART_PUTCHAR_UDP_LOG_EN
-#include "main_control.h"
+#include "main_control.h" //..............mnknkn..............
 #include "udp_log.h"
 #endif
 

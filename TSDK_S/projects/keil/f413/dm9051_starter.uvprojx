@@ -368,7 +368,7 @@
               <MiscControls></MiscControls>
               <Define>AT32F413RCT7,USE_STDPERIPH_DRIVER,AT_START_F413_V1</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core;..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port;..\..\..\drivers\ethernet\dm9051_u2611_if;..\..\..\libraries\Libraries_f413\cmsis\cm4\core_support;..\..\..\libraries\Libraries_f413\drivers\inc;..\..\..\libraries\Libraries_f413\cmsis\cm4\core_support;..\..\..\..\SSDK\stacks\uip;..\..\..\..\SSDK\stacks\uip\inc;..\..\..\..\SSDK\stacks\uip_f413\src;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_r_12_2p\core;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_r_12_2p\port;..\..\..\..\SSDK\app\eth_app\etherbridge;..\..\..\..\SSDK\app\eth_app\resolv;..\..\..\..\SSDK\app\eth_app\udp_echo;..\..\..\..\SSDK\app\eth_app\udp_log;..\..\..\..\SSDK\app\services;..\..\..\..\SSDK\app\web;..\..\..\..\SSDK\app\common;..\..\..\..\SSDK\app\keepalive;..\..\..\..\SSDK\app\eth_app\AT_Command;..\..\..\..\SSDK\app\eth_app\APP_Command;..\..\..\..\SSDK\app\eth_app\dhcpc;..\..\..\..\SSDK\projects\keil;..\..\..\..\SSDK\boards\core;..\..\..\..\SSDK\boards\f413\bsp;..\..\..\..\SSDK\boards\f413\clock;..\..\..\..\SSDK\config\common;..\..\..\config\variant;..\..\..\..\SSDK\config\variant;..\..\..\..\SSDK\src\config;..\..\..\..\SSDK\projects\keil\f413_uip\header;..\..\..\..\SSDK\app\keepalive_uip_close;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_if;..\..\..\..\SSDK\src\dm9051_u2606_if;..\..\..\app\services;..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\ahb1_header;..\..\..\boards\core;..\..\..\stacks\uip;..\..\..\app\common</IncludePath>
+              <IncludePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core;..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port;..\..\..\drivers\ethernet\dm9051_u2611_if;..\..\..\libraries\Libraries_f413\cmsis\cm4\core_support;..\..\..\libraries\Libraries_f413\drivers\inc;..\..\..\libraries\Libraries_f413\cmsis\cm4\core_support;..\..\..\..\SSDK\stacks\uip;..\..\..\..\SSDK\stacks\uip\inc;..\..\..\..\SSDK\stacks\uip_f413\src;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_r_12_2p\core;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_r_12_2p\port;..\..\..\..\SSDK\app\eth_app\etherbridge;..\..\..\..\SSDK\app\eth_app\resolv;..\..\..\..\SSDK\app\eth_app\udp_echo;..\..\..\..\SSDK\app\eth_app\udp_log;..\..\..\..\SSDK\app\services;..\..\..\..\SSDK\app\web;..\..\..\..\SSDK\app\common;..\..\..\..\SSDK\app\keepalive;..\..\..\..\SSDK\app\eth_app\AT_Command;..\..\..\..\SSDK\app\eth_app\APP_Command;..\..\..\..\SSDK\app\eth_app\dhcpc;..\..\..\..\SSDK\projects\keil;..\..\..\..\SSDK\boards\core;..\..\..\..\SSDK\boards\f413\bsp;..\..\..\..\SSDK\boards\f413\clock;..\..\..\..\SSDK\config\common;..\..\..\config\variant;..\..\..\..\SSDK\config\variant;..\..\..\..\SSDK\src\config;..\..\..\..\SSDK\projects\keil\f413_uip\header;..\..\..\..\SSDK\app\keepalive_uip_close;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_if;..\..\..\..\SSDK\src\dm9051_u2606_if;..\..\..\app\services;..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\ahb1_header;..\..\..\boards\core;..\..\..\stacks\uip;..\..\..\app\common;..\..\..\boards\f413\bsp;.\header</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -527,9 +527,24 @@
               </FileOption>
             </File>
             <File>
+              <FileName>usart_boards_common.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\boards\usart_boards_common.c</FilePath>
+            </File>
+            <File>
               <FileName>hal_f413_system.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\SSDK\boards\port\cortex_m\hal_f413_system.c</FilePath>
+              <FilePath>..\..\..\boards\port\cortex_m\hal_f413_system.c</FilePath>
+            </File>
+            <File>
+              <FileName>hal_f413_ticks.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\boards\port\cortex_m\hal_f413_ticks.c</FilePath>
+            </File>
+            <File>
+              <FileName>hal_f413_delay.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\boards\port\cortex_m\hal_f413_delay.c</FilePath>
               <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
@@ -559,7 +574,7 @@
                     <PlainCh>2</PlainCh>
                     <Ropi>2</Ropi>
                     <Rwpi>2</Rwpi>
-                    <wLevel>0</wLevel>
+                    <wLevel>2</wLevel>
                     <uThumb>2</uThumb>
                     <uSurpInc>2</uSurpInc>
                     <uC99>2</uC99>
@@ -590,6 +605,11 @@
               <FileName>app_call.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\..\app\services\app_call.c</FilePath>
+            </File>
+            <File>
+              <FileName>hal_f413_board_uart_std.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\boards\port\ahb1\hal_f413_board_uart_std.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -669,7 +689,7 @@
                   <RVCTZI>0</RVCTZI>
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
+                  <IncludeInBuild>1</IncludeInBuild>
                   <AlwaysBuild>2</AlwaysBuild>
                   <GenerateAssemblyFile>2</GenerateAssemblyFile>
                   <AssembleAssemblyFile>2</AssembleAssemblyFile>
