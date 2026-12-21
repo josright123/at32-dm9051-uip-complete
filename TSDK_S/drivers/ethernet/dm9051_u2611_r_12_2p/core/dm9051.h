@@ -20,7 +20,6 @@ extern "C" {
 
 /* Device identity and configuration. */
 char *dm9051_info(void);
-int dm9051_is_dm9051a(void);
 const char *dm9051_transport_info(void);
 void dm9051_spi_speed_conf(void);
 int dm9051_conf(void);

@@ -117,3 +117,36 @@ PUTCHAR_PROTOTYPE
 
   return SER_PutChar(ch);
 }
+
+#if defined(__CC_ARM)
+/* No-semihosting retarget (ARMCC 5 / Keil MDK).
+ * Without this, the full C library runs _initio() before main(), which
+ * calls _sys_open() to open the semihosting console ":tt" and stops at
+ * BKPT 0xAB when no semihosting host handles it, so main() never runs.
+ * Providing __stdout/__stdin/__stderr plus fputc (above) keeps printf()
+ * on the board UART and keeps _initio/_sys_open out of the image. */
+#pragma import(__use_no_semihosting_swi)
+
+struct __FILE { int handle; };
+FILE __stdout;
+FILE __stdin;
+FILE __stderr;
+
+int ferror(FILE *f)
+{
+  (void)f;
+  return EOF;
+}
+
+void _ttywrch(int ch)
+{
+  SER_PutChar(ch);
+}
+
+void _sys_exit(int return_code)
+{
+  (void)return_code;
+  while (1) {
+  }
+}
+#endif /* defined(__CC_ARM) */

@@ -77,11 +77,6 @@ char *dm9051_info(void)
   return str; //NULL;
 }
 
-int dm9051_is_dm9051a(void)
-{
-  return tapdev == DM9051A_REV;
-}
-
 const char *dm9051_transport_info(void)
 {
   return hal_transport_info(HAL_TRANSPORT_INFO_INSTANCE);
@@ -99,7 +94,7 @@ int dm9051_conf(void)
   hal_platform_initialize();
 
   hal_active_interrupt_info();
-  return hal_active_interrupt_mode();
+  return internal_active_interrupt_mode();
 }
 
 uint16_t dm9051_probe(void)

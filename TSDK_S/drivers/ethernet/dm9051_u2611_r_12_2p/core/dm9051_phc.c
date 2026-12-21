@@ -3,6 +3,7 @@
 
 #include "dm9051_internal.h"
 //#include "developer_conf.h" //NOT need as //"main_control.h"/"developer_conf.h"
+#include "dm9051.h"
 #include "dm9051_phc.h"
 //#include "atcommand.h"
 //#include "etherbridge.h"
@@ -39,7 +40,7 @@ void phc_start_clock(void)
 	#define TIMER_SEC_COUNT		1000 //CLOCK_SECOND
 	#define TIMER_MINISEC_COUNT	(TIMER_SEC_COUNT/1000)
 	
-	if (tapdev == DM9051A_REV) {
+	if (dm9051_is_dm9051a()) {
 
 		/* dm9051a_init_ptp()= PTP restart sequence */
 		hal_write_register(0x60, 0x01); /* PTP restart bit */

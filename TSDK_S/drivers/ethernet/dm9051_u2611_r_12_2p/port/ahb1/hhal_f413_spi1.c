@@ -1,7 +1,7 @@
 //#include "at32f413_board.h"
 //#include "at32f413_clock.h"
 #include "at32f413.h"
-#include "hhhal_f413_spi_speed_print.h"
+//#include "hhhal_f413_spi_speed_print.h"
 
 #define DM9051_SPI_TIMEOUT       1000000u
 
@@ -62,6 +62,33 @@ void hhal_transport_configure_speed(void)
 	dm9051_spi_mclk_div = SPI_MCLK_DIV_4;
 }
 
+static uint32_t hhhal_f413_spi_speed_apb2(void)
+{
+//	RCC_ClocksTypeDef clocks;
+
+//	RCC_GetClocksFreq(&clocks);
+//	return clocks.PCLK2_Frequency;
+	crm_clocks_freq_type clocks = {0};
+
+	crm_clocks_freq_get(&clocks);
+	return clocks.apb2_freq;
+}
+
+/* ret: n spi_clkdiv, 
+ *      0 NO spi used, it's bitbang.
+ */
+static uint32_t hhhal_f413_spi_speed_clkdiv(void)
+{
+//	if (spi_x) {
+//		return 2U << ((spi_x->CR1 & SPI_CR1_BR) >> 3);
+//	}
+//	return 0;
+	if (master_spi_x)
+		return 2U << (master_spi_x->ctrl1_bit.mdiv_l |
+				(master_spi_x->ctrl2_bit.mdiv_h << 3));
+	return 0;
+}
+
 const char *hhal_transport_info(int index)
 {
 	if (index == 0)
@@ -87,7 +114,7 @@ uint32_t hhal_busclk(void)
 
 uint32_t hhal_divclk(void)
 {
-	return hhhal_f413_spi_speed_clkdiv(master_spi_x);
+	return hhhal_f413_spi_speed_clkdiv();
 }
 
 void hhal_transport_print_speed(void)

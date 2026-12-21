@@ -16,9 +16,6 @@ typedef enum {
 	HAL_TRANSPORT_INFO_LABEL
 } hal_transport_info_idx_t;
 
-char *hal_get_dm9051_date(void);
-char *hal_get_dm9051_release_num(void);
-
 /* Platform lifecycle and register/data access. */
 void hal_platform_initialize(void);
 void hal_platform_reset(void);
@@ -37,8 +34,6 @@ void hal_transport_print_speed(void);
 
 /* Interrupt and timing services. */
 void hal_active_interrupt_info(void);
-int hal_active_interrupt_mode(void);
-const char *hal_active_interrupt_desc(void);
 int hal_interrupt_event_take(void);
 void hal_interrupt_event_clear(void);
 void hal_interrupt_service_complete(void);

@@ -27,8 +27,37 @@ static const char *spi_info[] = {
 	"SPI BIT-BANG",
 };
 
+static spi_type* master_spi_x = NULL;
+
 void hhal_transport_configure_speed(void)
 {
+}
+
+static uint32_t hhhal_f413_spi_speed_apb2(void)
+{
+//	RCC_ClocksTypeDef clocks;
+
+//	RCC_GetClocksFreq(&clocks);
+//	return clocks.PCLK2_Frequency;
+	crm_clocks_freq_type clocks = {0};
+
+	crm_clocks_freq_get(&clocks);
+	return clocks.apb2_freq;
+}
+
+/* ret: n spi_clkdiv, 
+ *      0 NO spi used, it's bitbang.
+ */
+static uint32_t hhhal_f413_spi_speed_clkdiv(void)
+{
+//	if (spi_x) {
+//		return 2U << ((spi_x->CR1 & SPI_CR1_BR) >> 3);
+//	}
+//	return 0;
+	if (master_spi_x)
+		return 2U << (master_spi_x->ctrl1_bit.mdiv_l |
+				(master_spi_x->ctrl2_bit.mdiv_h << 3));
+	return 0;
 }
 
 const char *hhal_transport_info(int index)

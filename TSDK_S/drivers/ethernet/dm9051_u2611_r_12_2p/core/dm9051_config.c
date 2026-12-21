@@ -3,6 +3,12 @@
 #include "dm9051_internal.h"
 #include "dm9051.h"
 
+//#define tapdev DM9051_REV
+typedef enum {
+	DM9051_REV = 0,
+	DM9051A_REV = 1
+} Rev_Type;
+
 static const instance_data_t dm9051_def_inf = {
 	DEFAULT_TX_CHECKSUM_ON,
 	DEFAULT_RX_CHECKSUM_OFF,
@@ -10,9 +16,56 @@ static const instance_data_t dm9051_def_inf = {
 	FORCE_FLOW_CONTROL_ON,
 	FORCE_RCR_ALL_OFF,
 	FORCE_STOP_IF_DM9051_NOT_FOUND_ON,
+	DM9051_REV,
 };
 
 const struct instance_data *dm9051_inf = &dm9051_def_inf;
+
+/* ver.c */
+char *internal_get_dm9051_date(void)
+{
+	return dm9051_support_date;
+}
+
+char *internal_get_dm9051_release_num(void)
+{
+	return dm9051_release_num;
+}
+
+int dm9051_is_dm9051a(void)
+{
+	#if defined(DMPLUG_DM9051A)
+	return 1;
+	#else
+  return dm9051_inf->tapdev == DM9051A_REV;
+	#endif
+}
+
+const char *internal_active_interrupt_desc(void)
+{
+#if defined(DMPLUG_INT)
+	#if defined(INT_CLKOUT)
+	return "INT CLKOUT";
+	#else
+	return "INT";
+	#endif
+#else
+	return "POL";
+#endif
+}
+
+int internal_active_interrupt_mode(void)
+{
+#if defined(DMPLUG_INT)
+	#if defined(INT_CLKOUT)
+	return INPUT_MODE_INTERRUPT_CLKOUT;
+	#else
+	return INPUT_MODE_INTERRUPT;
+	#endif
+#else
+	return INPUT_MODE_POLL;
+#endif
+}
 
 void dm9051_spi_speed_conf(void)
 {
@@ -62,7 +115,7 @@ void dm9051_imr_disab(void)
 
 void dm9051_imr_enab(void)
 {
-  hal_write_register(DM9051_IMR, hal_active_interrupt_mode() == INPUT_MODE_POLL ? IMR_POL_DEFAULT : IMR_INT_DEFAULT);
+  hal_write_register(DM9051_IMR, internal_active_interrupt_mode() == INPUT_MODE_POLL ? IMR_POL_DEFAULT : IMR_INT_DEFAULT);
 }
 
 void dm9051_cspi_disble_irq(void)

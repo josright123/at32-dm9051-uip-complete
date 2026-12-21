@@ -29,17 +29,6 @@ struct intl_hal
 	0xffffffff,
 };
 
-/* ver.c */
-char *hal_get_dm9051_date(void)
-{
-	return dm9051_support_date;
-}
-
-char *hal_get_dm9051_release_num(void)
-{
-	return dm9051_release_num;
-}
-
 /**
  * @brief  Query transport configuration info by index.
  * @param  index  One of hal_transport_info_idx_t values
@@ -97,56 +86,42 @@ void hal_active_interrupt_info(void)
 {
 }
 
-int hal_active_interrupt_mode(void)
-{
-#if defined(DMPLUG_INT)
-	#if defined(INT_CLKOUT)
-	return INPUT_MODE_INTERRUPT_CLKOUT;
-	#else
-	return INPUT_MODE_INTERRUPT;
-	#endif
-#else
-	return INPUT_MODE_POLL;
-#endif
-}
-
-const char *hal_active_interrupt_desc(void)
-{
-#if defined(DMPLUG_INT)
-	#if defined(INT_CLKOUT)
-	return "INT CLKOUT";
-	#else
-	return "INT";
-	#endif
-#else
-	return "POL";
-#endif
-}
-
 void hal_platform_initialize(void)
 {
+#if defined(DMPLUG_GPIO_RESET)
 	hhal_rst_initialize();
 	hhal_rst_hi();
+#endif
 	hhal_transport_initialize();
+#if defined(DMPLUG_INT)
 	hal_data.ext_line = hhal_interrupt_initialize(); //hal_interrupt_initialize();
+#endif
 }
 
 void hal_platform_reset(void)
 {
+#if defined(DMPLUG_GPIO_RESET)
 	hhal_rst_lo();
 	hal_delay_us(500);
 	hhal_rst_hi();
 	hal_delay_us(250);
+#endif
 }
 
 int hal_interrupt_event_take(void)
 {
+#if defined(DMPLUG_INT)
 	return hhal_interrupt_event_take(hal_data.ext_line);
+#else
+	return 1;
+#endif
 }
 
 void hal_interrupt_service_complete(void)
 {
+#if defined(DMPLUG_INT)
 	hhal_interrupt_service_complete(hal_data.ext_line);
+#endif
 }
 
 void hal_interrupt_event_clear(void)

@@ -14,12 +14,10 @@
 
 int main(void)
 {
-    //int i;
 	uint16_t pid;
 	const uint8_t *mac;
 	struct uip_eth_addr ethaddr;
 	uip_ipaddr_t ip, mask, gateway;
-	//struct timer periodic_timer, arp_timer;
 
 	hal_system_clock_config();
 	//hal_mcu_delay_init();
@@ -33,13 +31,8 @@ int main(void)
 	conf_log();
 	pid = dm9051_probe();
 	probe_log(pid);
-	printf("MOT - End of Test\r\n");
-	//while (1);
+
 	mac = dm9051_init(NULL);
-	#if 0
-	timer_set(&periodic_timer, CLOCK_SECOND / 2);
-	timer_set(&arp_timer, CLOCK_SECOND * 10);
-	#endif
 	uip_ipaddr(&ip, 192, 168, 6, 100);
 	uip_ipaddr(&mask, 255, 255, 255, 0);
 	uip_ipaddr(&gateway, 192, 168, 6, 254);
@@ -93,34 +86,5 @@ int main(void)
 				}
 			}
 		}
-		#if 0
-		else if (timer_expired(&periodic_timer)) {
-			timer_reset(&periodic_timer);
-			#if 0
-			for (i = 0; i < UIP_CONNS; ++i) {
-					uip_periodic(i);
-					if (uip_len > 0) {
-						uip_arp_out();
-						dm9051_tx(&uip_buf[0], uip_len); //=ethernetif_output();
-					}
-				}
-			#endif
-			#if 0
-			#if UIP_UDP
-			for (i = 0; i < UIP_UDP_CONNS; ++i) {
-				uip_udp_periodic(i);
-				if (uip_len > 0) {
-					uip_arp_out();
-					dm9051_tx(&uip_buf[0], uip_len); //=ethernetif_output();
-				}
-			}
-			#endif
-			#endif
-			if (timer_expired(&arp_timer)) {
-				timer_reset(&arp_timer);
-				uip_arp_timer();
-			}
-		}
-		#endif
 	}
 }
