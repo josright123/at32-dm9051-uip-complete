@@ -69,12 +69,12 @@ void hal_transport_configure_speed(void)
 
 uint32_t hal_transport_busclk(void)
 {
-	return hhal_busclk();
+	return hhal_transport_busclk();
 }
 
 uint32_t hal_transport_divclk(void)
 {
-	return hhal_divclk();
+	return hhal_transport_divclk();
 }
 
 void hal_transport_print_speed(void)
@@ -246,12 +246,12 @@ void hal_system_delay_ms(uint16_t nms)
 
 void hal_sw_count_delay_preset(void)
 {
-	HHAL_SW_DELAY_PRESET(); //=hhal_sw_delay_preset
+	hhal_sw_delay_preset(); //HHAL_SW_DELAY_PRESET(); //=hhal_sw_delay_preset
 }
 
 void hal_sw_count_delay_init(void)
 {
-	HHAL_SW_DELAY_SETUP(); //=hhal_sw_delay_setup
+	hhal_sw_delay_setup(); //HHAL_SW_DELAY_SETUP(); //=hhal_sw_delay_setup
 //	HHAL_SW_DELAY_SETUP(); //repeat 1, is ok
 //	HHAL_SW_DELAY_SETUP(); //repeat 2, is ok
 	
@@ -292,7 +292,7 @@ void hal_print(const char *format, ...)
 	hhal_board_print((const uint8_t *)at_tmpstr, txlen);
 }
 
-void null_hal_print(const char *format, ...)
+void hal_null_print(const char *format, ...)
 {
 //	char at_tmpstr[256];
 //	va_list args;

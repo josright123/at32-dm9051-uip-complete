@@ -1,7 +1,7 @@
 #include <stdio.h>
 //void Delay_Init(void); 
 //void delay_init(void); //#include "delay/delay.h"          /* MCU-specific — replace when porting */
-#include "dm9051_hal.h" //for hal_print, null_hal_print
+#include "dm9051_hal.h" //for hal_print, hal_null_print
 #include "dm9051_port.h"
 
 /* -----------------------------------------------------------------------
@@ -86,8 +86,8 @@ void hhal_sw_delay_ms(uint16_t nms) //davicom_delay_ms
 //void _hhal_sw_delay_init(void) Should Top pos
 //- - - - - - - - - - - - - - - - - - - - - - - - - -
 
-/* Using null_hal_print, or hal_print
- * Relaese: null_hal_print (no print)
+/* Using hal_null_print, or hal_print
+ * Relaese: hal_null_print (no print)
  * Research: hal_print (print for understanding check)
  */
 //extern uint32_t driver_increase_cardonality;
@@ -114,7 +114,7 @@ static uint32_t dm9051_ticks_candi_generation(void)
 
   n = HHAL_SW_TICK_COUNT() - heartbeat_start_stamp;
   if (n == 0) {
-    null_hal_print("[[[%s: %u%s, inc cardi %lu (almost)]]]\r\n",
+    hal_null_print("[[[%s: %u%s, inc cardi %lu (almost)]]]\r\n",
            "[HEARTBEAT INFO]",
            n,
            " !",
@@ -128,21 +128,21 @@ static uint32_t dm9051_ticks_candi_generation(void)
     }
 
     g_History_check_state = 1;
-    null_hal_print("n=%lu, cardinality %lu gives N=1, verify once\r\n",
+    hal_null_print("n=%lu, cardinality %lu gives N=1, verify once\r\n",
         n, driver_increase_cardonality);
     return 0UL;
   }
 
   g_History_check_state = 0;
   if (n == 0) {
-    null_hal_print("n=%lu, near hit... descrease cardinality: %lu too large, put it %lu\r\n",
+    hal_null_print("n=%lu, near hit... descrease cardinality: %lu too large, put it %lu\r\n",
         n, driver_increase_cardonality,
         driver_increase_cardonality - (driver_increase_cardonality / 10));
     driver_increase_cardonality -= driver_increase_cardonality / 10;
     return 0UL;
   }
 
-  null_hal_print("n=%lu, increase cardinality: %lu large enough, make it larger %lu\r\n",
+  hal_null_print("n=%lu, increase cardinality: %lu large enough, make it larger %lu\r\n",
       n, driver_increase_cardonality,
       driver_increase_cardonality * n);
   driver_increase_cardonality *= n;

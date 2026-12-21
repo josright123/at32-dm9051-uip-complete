@@ -7,8 +7,8 @@
 /* Transport, reset, and interrupt control. */
 const char *hhal_transport_info(int index);
 void hhal_transport_configure_speed(void);
-uint32_t hhal_busclk(void);
-uint32_t hhal_divclk(void);
+uint32_t hhal_transport_busclk(void);
+uint32_t hhal_transport_divclk(void);
 void hhal_transport_print_speed(void);
 void hhal_transport_initialize(void);
 void hhal_rst_initialize(void);
@@ -40,10 +40,10 @@ void hhal_hw_delay_ms(uint16_t nms);
 
 #define HHAL_SW_TICK_COUNT hhal_sw_tickcount
 uint32_t hhal_sw_tickcount(void);
-#define HHAL_SW_DELAY_PRESET	hhal_sw_delay_preset
-#define HHAL_SW_DELAY_SETUP		hhal_sw_delay_setup
-#define HHAL_SW_DELAY_US		hhal_sw_delay_us
-#define HHAL_SW_DELAY_MS		hhal_sw_delay_ms
+//#define HHAL_SW_DELAY_PRESET	hhal_sw_delay_preset
+//#define HHAL_SW_DELAY_SETUP		hhal_sw_delay_setup
+//#define HHAL_SW_DELAY_US		hhal_sw_delay_us
+//#define HHAL_SW_DELAY_MS		hhal_sw_delay_ms
 void hhal_sw_delay_preset(void);
 void hhal_sw_delay_setup(void);
 void hhal_sw_delay_us(uint32_t nus);

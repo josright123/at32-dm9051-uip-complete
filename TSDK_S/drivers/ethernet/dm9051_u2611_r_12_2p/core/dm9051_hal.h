@@ -58,7 +58,7 @@ uint32_t hal_board_mstick(void);
 
 /* Shared logging services currently provided by the HAL implementation. */
 void hal_print(const char *format, ...);
-void null_hal_print(const char *format, ...);
+void hal_null_print(const char *format, ...);
 void DM9051_LOG(const char *format, ...);
 
 #endif
