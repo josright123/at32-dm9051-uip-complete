@@ -49,14 +49,6 @@ typedef uint32_t  u32_t;
 /* Timer update dispatcher (migrated from netconf_main.c) */
 
 //#include "developer_conf.h" of
-/* System Timer Source Options */
-#define PRIMARY_TIMER_SRC_TMR5            	0  /* 0: TMR5 */
-#define PRIMARY_TIMER_SRC_SYSTICK         	1  /* 1: SYSTICK */
-/* Timer identity */
-typedef enum {
-    TIMER_SRC_TMR5    = PRIMARY_TIMER_SRC_TMR5,
-    TIMER_SRC_SYSTICK = PRIMARY_TIMER_SRC_SYSTICK
-} sys_timer_id_t;
 
 //#include "hal_system.h"
 
@@ -68,8 +60,8 @@ volatile uint32_t all_local_time = 0;
 volatile u32_t g_RunTime = 0;
 
 u32_t lwip_sys_now = 0; //extern uint32_t lwip_sys_now;
-extern volatile uint32_t all_local_time;
-extern volatile uint32_t g_RunTime; //JJ-Comp
+//extern volatile uint32_t all_local_time;
+//extern volatile uint32_t g_RunTime; //JJ-Comp
 
 void clock_time_update(uint32_t period_ms);  /* forward declaration */
 //static sys_timer_id_t primary_timer_id_cached = (sys_timer_id_t)CFG_PRIMARY_TIMER_SRC;
@@ -89,7 +81,7 @@ void clock_time_update(uint32_t period_ms)
 {
         all_local_time += period_ms;
         lwip_sys_now += period_ms; //SYSTEMTICK_PERIOD_MS10;
-        g_RunTime++;
+        //g_RunTime++;
 }
 
 /* Tobe called by main-loop!!

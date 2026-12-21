@@ -1,25 +1,21 @@
 //#include "at32f413_clock.h"
 #include "board_def.h"
 #include "hal_system.h"
+#include "clock-arch.h"
 //#include "developer_conf.h"
 
-//void hw_systick_10ms_init(void)
-//{
-//	NVIC_InitTypeDef NVIC_InitStructure;
-//	
-//    SysTick_CLKSourceConfig(SysTick_CLKSource_HCLK);//֎հʱדѡձFCLKطΪʱדԴ
-//    if (SysTick_Config(SystemCoreClock / 32000))
-//    {
-//        while (1);
-//    }
-//    NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
-//	
-//    NVIC_InitStructure.NVIC_IRQChannel = USART1_IRQn;
-//    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 2;
-//    NVIC_InitStructure.NVIC_IRQChannelSubPriority = 2;
-//    NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
-//    NVIC_Init(&NVIC_InitStructure);		
-//}
+/**
+  * @brief  this function handles systick handler.
+  * @param  none
+  * @retval none
+  */
+/*#define CFG_PRIMARY_TIMER_SRC PRIMARY_TIMER_SRC_SYSTICK*/  /* 0: TMR5, 1: SYSTICK */
+void SysTick_Handler(void)
+{
+  //dbg_systick_cnt++;
+  time_update(TIMER_SRC_SYSTICK);
+}
+
 void hw_systick_10ms_init(void)
 {
     uint32_t systick_ticks;
