@@ -48,7 +48,7 @@ void phc_start_clock(void)
 		//delay_ms(1);= 
 		//	now = clock_time();
 		//	while ((clock_time() - now) < (CLOCK_SECOND/1000)) ;
-		hal_delay_ms(TIMER_MINISEC_COUNT);
+		hal_sw_delay_ms(TIMER_MINISEC_COUNT);
 
 		hal_write_register(0x60, 0x00);
 

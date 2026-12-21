@@ -44,6 +44,7 @@ uint32_t hhal_sw_tickcount(void);
 //#define HHAL_SW_DELAY_SETUP		hhal_sw_delay_setup
 //#define HHAL_SW_DELAY_US		hhal_sw_delay_us
 //#define HHAL_SW_DELAY_MS		hhal_sw_delay_ms
+void hhal_sw_delay_init(void);
 void hhal_sw_delay_preset(void);
 void hhal_sw_delay_setup(void);
 void hhal_sw_delay_us(uint32_t nus);
@@ -52,8 +53,5 @@ void hhal_sw_delay_ms(uint16_t nms);
 /* Board tick and output services. */
 void hhal_board_mstick_handler(uint32_t period_ms);
 uint32_t hhal_board_mstick(void);
-
-//void hhal_board_print(const char *format, ...);
-void hhal_board_print(const uint8_t *src, uint16_t len);
 
 #endif

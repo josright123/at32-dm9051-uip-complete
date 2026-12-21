@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 /* Build-time HAL policy shared with platform implementations. */
-#define APP_MCU_HW_DELAY	0	//0/1	//optional, for if MCU not support!
+//#define APP_MCU_HW_DELAY	0	//0/1	//optional, for if MCU not support!
 #define APP_HHAL_SW_TICKS	1	//definitely, backup solution support. (don't eliminate)
 
 typedef enum {
@@ -38,8 +38,9 @@ int hal_interrupt_event_take(void);
 void hal_interrupt_event_clear(void);
 void hal_interrupt_service_complete(void);
 void hal_interrupt_enable(void);
-void hal_delay_us(uint32_t nus);
-void hal_delay_ms(uint16_t nms);
+void hal_sw_delay_init(void);
+void hal_sw_delay_us(uint32_t nus);
+void hal_sw_delay_ms(uint16_t nms);
 uint32_t hal_sw_tickcount(void);
 
 #define HAL_MCU_DELAY_INIT()	hal_mcu_delay_init()  //hw_delay_init() //Delay_Init()
@@ -48,16 +49,16 @@ void hal_mcu_delay_init(void);
 void hal_mcu_delay_us(uint32_t nus);
 void hal_mcu_delay_ms(uint16_t nms);
 
-#define HAL_SW_COUNT_DELAY_PRESET()	hal_sw_count_delay_preset()
-#define HAL_SW_COUNT_DELAY_INIT()	hal_sw_count_delay_init()
-void hal_sw_count_delay_preset(void);
-void hal_sw_count_delay_init(void);
+//#define HAL_SW_COUNT_DELAY_PRESET()	hal_sw_count_delay_preset()
+//#define HAL_SW_COUNT_DELAY_INIT()	hal_sw_count_delay_init()
+//void hal_sw_count_delay_preset(void);
+//void hal_sw_count_delay_init(void);
 
 void hal_board_mstick_handler(uint32_t period_ms);
 uint32_t hal_board_mstick(void);
 
 /* Shared logging services currently provided by the HAL implementation. */
-void hal_print(const char *format, ...);
+void hal_drv_print(const char *format, ...);
 void hal_null_print(const char *format, ...);
 void DM9051_LOG(const char *format, ...);
 

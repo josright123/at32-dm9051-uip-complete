@@ -72,11 +72,11 @@ uint16_t dm9051_cspi_phy_read(uint16_t uReg)
 
   hal_write_register(DM9051_EPAR, DM9051_PHY | uReg);
   hal_write_register(DM9051_EPCR, 0xc);
-  hal_delay_us(1);
+  hal_sw_delay_us(1);
 
   while (hal_read_register(DM9051_EPCR) & 0x1)
   {
-    hal_delay_us(1);
+    hal_sw_delay_us(1);
     if (++w >= 500)
       break; // Timeout
   }
@@ -94,11 +94,11 @@ void dm9051_cspi_phy_write(uint16_t reg, uint16_t value)
   hal_write_register(DM9051_EPDRL, (value & 0xff));
   hal_write_register(DM9051_EPDRH, ((value >> 8) & 0xff));
   hal_write_register(DM9051_EPCR, 0xa);
-  hal_delay_us(1);
+  hal_sw_delay_us(1);
 
   while (hal_read_register(DM9051_EPCR) & 0x1)
   {
-    hal_delay_us(1);
+    hal_sw_delay_us(1);
     if (++w >= 500)
       break; // Timeout
   }

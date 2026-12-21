@@ -1,4 +1,5 @@
-#include "stdio.h"
+#include <stdio.h>
+#include <stdarg.h>
 #include "at32f413.h"
 
 /**
@@ -37,4 +38,22 @@ void hhal_board_print(const uint8_t *src, uint16_t len)
 		usart_data_transmit(PINS_UART, src[k]);
 	//}
 	}
+}
+
+void hal_print(const char *format, ...)
+{
+	//hhal_print(format, ...);=
+	char at_tmpstr[256];
+	va_list args;
+	uint16_t txlen;
+
+	va_start(args, format);
+	txlen = vsnprintf(at_tmpstr, sizeof(at_tmpstr), format, args);
+	va_end(args);
+
+	if (txlen > sizeof(at_tmpstr) - 1) {
+		txlen = sizeof(at_tmpstr) - 1;
+	}
+
+	hhal_board_print((const uint8_t *)at_tmpstr, txlen);
 }

@@ -34,7 +34,7 @@ void conf_log(void)
 	hal_print("\r\n");
 	hal_print("+$\r\n");
 	main_log("uip");
-	hal_print("+$ [%s]\r\n", dm9051_transport_info());
+	//hal_print("+$ [%s]\r\n", dm9051_transport_info());
 	if (spi_div) {
 		uint32_t spi_hz = apb2clk / spi_div;
 		hal_print("+$ [%s MCU] SPI CLK: PCLK2_Frequency %lu MHz / %lu = SPI %lu.%03lu MHz\r\n",
@@ -96,7 +96,7 @@ void project_clock_init(void)
 
 void project_delay_init(void)
 {
-	hal_system_delay_init();
+	hal_system_delay_init(); // .. or+ hal_sw_delay_init()
 }
 
 //void project_board_init(uint32_t baudrate, uint8_t wordlen, uint8_t parity, uint8_t stop)
@@ -122,7 +122,7 @@ void project_low_level_init1(void)
 	pid = dm9051_probe(); //= netdev_low_level_probe();
 	probe_log(pid);
 
-	//HAL_SW_COUNT_DELAY_INIT(); //hal_sw_delay_init();hal_sw_count_delay_init();
+	//HAL_SW_COUNT_DELAY_INIT(); hal_sw_count_delay_init();
 
 	//=const uint8_t *mac = netdev_low_level_init(eeprom_show.macaddr, randmac);
 	//=const uint8_t *mac = netdev_low_level_init(NULL, randmac);

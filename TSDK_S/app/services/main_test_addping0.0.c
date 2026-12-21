@@ -20,12 +20,9 @@ int main(void)
 	uip_ipaddr_t ip, mask, gateway;
 
 	hal_system_clock_config();
-	//hal_mcu_delay_init();
 	usart_debug_udp_print_setup();
-	//hal_mcu_delay_ms(30);
 	usart_at_command_trans_setup();
-	//hal_mcu_delay_ms(30);
-	hal_system_delay_init(); //project_delay_init();
+	//.hal_system_delay_init(); //project_delay_init(); //or +=hal_sw_delay_init()
 
 	dm9051_conf();
 	conf_log();
@@ -53,20 +50,20 @@ int main(void)
 	hw_systick_10ms_init();
 	
   //#if APP_DM9006_RAW_CAPTURE//#endif
-	dm9006_asked_current_duration(); //stage latch
-	printf("NEXT - Ping the ICMP Test\r\n");
+//.1	dm9006_asked_current_duration(); //stage latch
+// 	printf("NEXT - Ping the ICMP Test\r\n");
 	
 	while (1) {
 		uip_len = dm9051_rx(uip_buf);
 
 //#if APP_DM9006_RAW_CAPTURE//#endif
-		if (dm9006_capture_matches(uip_buf, uip_len, uip_len)) { //dummy now, no check now
-		  dm_reserve_input_hexdump(uip_buf, uip_len); //'uip_buf'
-		}
+//.2		if (dm9006_capture_matches(uip_buf, uip_len, uip_len)) { //dummy now, no check now
+//		  dm_reserve_input_hexdump(uip_buf, uip_len); //'uip_buf'
+//		}
 //#if APP_DM9006_RAW_CAPTURE//#endif
-		if (dm9006_capture_poll(atp_mstick())) {
-			ip_log(ip);
-		}
+//.3		if (dm9006_capture_poll(atp_mstick())) {
+//			ip_log(ip);
+//		}
 			
 		if (uip_len > 0) {
 	//		rx_log_acc(0, 1); //recv 1 packet //monitoring...

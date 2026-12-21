@@ -1,7 +1,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include "dm9051_hal.h"
+#include "hal_system.h" //#include "dm9051_hal.h"
 #include "clock-arch.h"
 //#include "developer_conf.h"
 //#include "atcommand.h"

@@ -315,3 +315,7 @@ void dm9051_igmp_ctrl(const uint32_t group, int op_action)
 		break;
 	}
 }
+
+void DM9051_LOG(const char *format, ...)
+{
+}

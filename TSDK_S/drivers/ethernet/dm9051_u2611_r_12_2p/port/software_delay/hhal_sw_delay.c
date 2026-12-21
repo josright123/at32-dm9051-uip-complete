@@ -1,15 +1,15 @@
 #include <stdio.h>
 //void Delay_Init(void); 
 //void delay_init(void); //#include "delay/delay.h"          /* MCU-specific — replace when porting */
-#include "dm9051_hal.h" //for hal_print, hal_null_print
+#include "dm9051_hal.h" //for hal_drv_print, hal_null_print
 #include "dm9051_port.h"
 
 /* -----------------------------------------------------------------------
  * Delay layer for MH2203 (MH22xx).
  *
  * To port to another MCU, replace this file only:
- *   hal_delay_init() — call your platform's delay init (e.g. SysTick config)
- *   hal_delay_ms()   — call your platform's millisecond delay
+ *   hhal_delay_init() — call your platform's delay init (e.g. SysTick config)
+ *   hhal_delay_ms()   — call your platform's millisecond delay
  * ----------------------------------------------------------------------- */
 
 /* -----------------------------------------------------------------------
@@ -18,8 +18,8 @@
 /* -----------------------------------------------------------------------
  * Millisecond blocking delay.
  * ----------------------------------------------------------------------- */
-//#define HAL_delay_init			 hal_delay_init
-//#define HAL_delay_ms(ms)		 hal_delay_ms(ms)
+//#define HAL_delay_init			 hhal_delay_init
+//#define HAL_delay_ms(ms)		 hhal_delay_ms(ms)
 //void hal_delay_init(void);
 //void hal_delay_ms(uint32_t ms);
 
@@ -86,9 +86,9 @@ void hhal_sw_delay_ms(uint16_t nms) //davicom_delay_ms
 //void _hhal_sw_delay_init(void) Should Top pos
 //- - - - - - - - - - - - - - - - - - - - - - - - - -
 
-/* Using hal_null_print, or hal_print
+/* Using hal_null_print, or hal_drv_print
  * Relaese: hal_null_print (no print)
- * Research: hal_print (print for understanding check)
+ * Research: hal_drv_print (print for understanding check)
  */
 //extern uint32_t driver_increase_cardonality;
 
@@ -160,16 +160,16 @@ void hhal_sw_delay_setup(void)
 	uint32_t startHALTicks, endHALTicks;
 	startHALTicks = dm9051_ticks_reset_init();
 #if 0
-	hal_print("\r\n");
-	hal_print("POWER-ON - System...\r\n");
-	hal_print("[POWER-ON].start HALTicks\r\n");
-	hal_print("[reset init cardinality: start HALTicks %lu] (only grow from power-on, for reference)\r\n",
+	hal_drv_print("\r\n");
+	hal_drv_print("POWER-ON - System...\r\n");
+	hal_drv_print("[POWER-ON].start HALTicks\r\n");
+	hal_drv_print("[reset init cardinality: start HALTicks %lu] (only grow from power-on, for reference)\r\n",
 					startHALTicks);
 #else
-	printf("\r\n");
-	printf("POWER-ON - System...\r\n");
-	printf("[POWER-ON].start HALTicks\r\n");
-	printf("[reset init cardinality: start HALTicks %lu] (only grow from power-on, for reference)\r\n",
+	//printf("\r\n");
+	//printf("POWER-ON - System...\r\n");
+	printf("_sw_delay_setup [POWER-ON - System...].start HALTicks\r\n");
+	printf("_sw_delay_setup [reset init cardinality: start HALTicks %lu] (only grow from power-on, for reference)\r\n",
 					startHALTicks);
 #endif
 	//while (!(endHALTicks = dm9051_ticks_candi_generation())) ; //here repeat until it return true!
@@ -177,11 +177,41 @@ void hhal_sw_delay_setup(void)
 		endHALTicks = dm9051_ticks_candi_generation();
 	} while(!endHALTicks); //here repeat until it return true!
 #if 0
-	hal_print("[generate cardinality: end HALTicks %lu] (stepping cardinality: complete, accept %lu)\r\n",
+	hal_drv_print("[generate cardinality: end HALTicks %lu] (stepping cardinality: complete, accept %lu)\r\n",
 	  endHALTicks, driver_increase_cardonality);
 #else
-	printf("[generate cardinality: end HALTicks %lu] (stepping cardinality: complete, accept %lu)\r\n",
+	printf("_sw_delay_setup [generate cardinality: end HALTicks %lu] (stepping cardinality: complete, accept %lu)\r\n",
 	  endHALTicks, driver_increase_cardonality);
 #endif
 }
 
+void hhal_sw_delay_init(void)
+{
+	hhal_sw_delay_preset(); //hal_sw_count_delay_preset();
+	hhal_sw_delay_ms(300);
+	hhal_sw_delay_setup(); //hal_sw_count_delay_init();
+}
+
+void hal_drv_print(const char *format, ...)
+{
+	void hal_print(const char *format, ...); //#include "hal_system.h" function of "hhal_board_print_f413.c", ...
+	hal_print(format); //The function outside DM9051 driver, used as to MCU dependent implement source code, ...
+}
+
+void hal_null_print(const char *format, ...)
+{
+//	char at_tmpstr[256];
+//	va_list args;
+//	uint16_t txlen;
+
+//	va_start(args, format);
+//	txlen = vsnprintf(at_tmpstr, sizeof(at_tmpstr), format, args);
+//	va_end(args);
+
+//	if (txlen > sizeof(at_tmpstr) - 1) {
+//		txlen = sizeof(at_tmpstr) - 1;
+//	}
+
+//	hhal_board_print((const uint8_t *)"TMP: ", 5);
+//	hhal_board_print((const uint8_t *)at_tmpstr, txlen);
+}

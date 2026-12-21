@@ -10,10 +10,8 @@ extern "C" {
 void hal_systick_handler(void);
 void hal_system_clock_config(void);
 void hal_atcmd_rst(void);
-void hal_system_delay_init(void);
 void hal_system_delay_ms(uint16_t nms);
 void hal_board_mstick_handler(uint32_t period_ms);
-void hal_print(const char *format, ...);
 
 void hw_systick_10ms_init(void);
 void hw_tmr_10ms_init(void);
@@ -57,6 +55,10 @@ void hal_flash_update_word_pair(uint32_t erase, uint32_t sect_addr,
 				uint32_t word_addr, uint32_t next_data);
 
 int SER_PutChar(int ch);
+
+//void hhal_board_print(const char *format, ...);
+void hhal_board_print(const uint8_t *src, uint16_t len);
+void hal_print(const char *format, ...);
 
 #ifdef __cplusplus
 }

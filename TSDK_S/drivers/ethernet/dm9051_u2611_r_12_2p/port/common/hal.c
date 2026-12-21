@@ -12,7 +12,6 @@
  *******************************************************************************
  */
 #include <stddef.h>
-#include <stdarg.h>
 #include <stdio.h>
 #include "dm9051_config.h"
 #include "dm9051_hal.h"
@@ -102,9 +101,9 @@ void hal_platform_reset(void)
 {
 #if defined(DMPLUG_GPIO_RESET)
 	hhal_rst_lo();
-	hal_delay_us(500);
+	hal_sw_delay_us(500);
 	hhal_rst_hi();
-	hal_delay_us(250);
+	hal_sw_delay_us(250);
 #endif
 }
 
@@ -188,39 +187,48 @@ void      hal_write_data(uint8_t *buf, uint16_t len)
 	hhal_spi_cs_high();
 }
 
-#if APP_MCU_HW_DELAY
-void hal_mcu_delay_init(void)
+//#if APP_MCU_HW_DELAY
+//void hal_mcu_delay_init(void)
+//{
+//	hhal_hw_delay_init();
+//}
+
+//void hal_mcu_delay_us(uint32_t nus)
+//{
+//	hhal_hw_delay_us(nus);
+//}
+
+//void hal_mcu_delay_ms(uint16_t nms)
+//{
+//	hhal_hw_delay_ms(nms);
+//}
+//#endif
+
+void hal_sw_delay_init(void)
 {
-	hhal_hw_delay_init();
+//#if APP_MCU_HW_DELAY
+//	hal_mcu_delay_init();
+//	hal_mcu_delay_ms(300);
+//#endif
+	hhal_sw_delay_init();
 }
 
-void hal_mcu_delay_us(uint32_t nus)
+void hal_sw_delay_us(uint32_t nus) //hal_delay_us
 {
-	hhal_hw_delay_us(nus);
-}
-
-void hal_mcu_delay_ms(uint16_t nms)
-{
-	hhal_hw_delay_ms(nms);
-}
-#endif
-
-void hal_delay_us(uint32_t nus)
-{
-#if APP_MCU_HW_DELAY
-	hhal_hw_delay_us(nus);
-#else
+//#if APP_MCU_HW_DELAY
+//	hhal_hw_delay_us(nus);
+//#else
 	hhal_sw_delay_us(nus);
-#endif
+//#endif
 }
 
-void hal_delay_ms(uint16_t nms)
+void hal_sw_delay_ms(uint16_t nms) //hal_delay_ms
 {
-#if APP_MCU_HW_DELAY
-	hhal_hw_delay_ms(nms);
-#else
+//#if APP_MCU_HW_DELAY
+//	hhal_hw_delay_ms(nms);
+//#else
 	hhal_sw_delay_ms(nms);
-#endif
+//#endif
 }
 
 uint32_t hal_sw_tickcount(void)
@@ -228,36 +236,25 @@ uint32_t hal_sw_tickcount(void)
 	return hhal_sw_tickcount();
 }
 
-void hal_system_delay_init(void)
-{
-#if APP_MCU_HW_DELAY
-	hal_mcu_delay_init();
-	hal_mcu_delay_ms(300);
-#endif
-	hal_sw_count_delay_preset();
-	hhal_sw_delay_ms(300);
-	hal_sw_count_delay_init();
-}
-
 void hal_system_delay_ms(uint16_t nms)
 {
-	hal_delay_ms(nms);
+	hal_sw_delay_ms(nms);
 }
 
-void hal_sw_count_delay_preset(void)
-{
-	hhal_sw_delay_preset(); //HHAL_SW_DELAY_PRESET(); //=hhal_sw_delay_preset
-}
+//void hal_sw_count_delay_preset(void)
+//{
+//	hhal_sw_delay_preset(); //HHAL_SW_DELAY_PRESET(); //=hhal_sw_delay_preset
+//}
 
-void hal_sw_count_delay_init(void)
-{
-	hhal_sw_delay_setup(); //HHAL_SW_DELAY_SETUP(); //=hhal_sw_delay_setup
-//	HHAL_SW_DELAY_SETUP(); //repeat 1, is ok
-//	HHAL_SW_DELAY_SETUP(); //repeat 2, is ok
-	
-//	hal_print("[TEST END]\r\n");
-//	while (1) ;
-}
+//void hal_sw_count_delay_init(void)
+//{
+//	hhal_sw_delay_setup(); //HHAL_SW_DELAY_SETUP(); //=hhal_sw_delay_setup
+////	HHAL_SW_DELAY_SETUP(); //repeat 1, is ok
+////	HHAL_SW_DELAY_SETUP(); //repeat 2, is ok
+//	
+////	hal_drv_print("[TEST END]\r\n");
+////	while (1) ;
+//}
 
 #if 0
 /* Called by
@@ -273,43 +270,3 @@ uint32_t hal_board_mstick(void)
 	return hhal_board_mstick();
 }
 #endif
-
-void hal_print(const char *format, ...)
-{
-	//hhal_print(format, ...);=
-	char at_tmpstr[256];
-	va_list args;
-	uint16_t txlen;
-
-	va_start(args, format);
-	txlen = vsnprintf(at_tmpstr, sizeof(at_tmpstr), format, args);
-	va_end(args);
-
-	if (txlen > sizeof(at_tmpstr) - 1) {
-		txlen = sizeof(at_tmpstr) - 1;
-	}
-
-	hhal_board_print((const uint8_t *)at_tmpstr, txlen);
-}
-
-void hal_null_print(const char *format, ...)
-{
-//	char at_tmpstr[256];
-//	va_list args;
-//	uint16_t txlen;
-
-//	va_start(args, format);
-//	txlen = vsnprintf(at_tmpstr, sizeof(at_tmpstr), format, args);
-//	va_end(args);
-
-//	if (txlen > sizeof(at_tmpstr) - 1) {
-//		txlen = sizeof(at_tmpstr) - 1;
-//	}
-
-//	hhal_board_print((const uint8_t *)"TMP: ", 5);
-//	hhal_board_print((const uint8_t *)at_tmpstr, txlen);
-}
-
-void DM9051_LOG(const char *format, ...)
-{
-}

@@ -99,11 +99,15 @@ int dm9051_conf(void)
 
 uint16_t dm9051_probe(void)
 {
+	hal_sw_delay_init(); //hal_delay_init() //hal_sw_delay_init() //hal_system_delay_init()
 	hal_platform_reset();
 	
 	do {
 		//uint8_t rev = hal_read_register(0x5c);
 		uint16_t pid = dm9051_cspi_get_chipid();
+//hal_drv_print("[dm9051_probe] Test.1. hal_sw_delay_init()\r\n");
+//hal_drv_print("[dm9051_probe] Test.2. hal_platform_reset()\r\n");
+//hal_drv_print("[dm9051_probe] Test.3. dm9051_cspi_get_chipid() %04x\r\n", pid);
 		
 		if (pid == 0x9051)
 			dm9051_dev_found = DMS_NETCARD_FOUND;

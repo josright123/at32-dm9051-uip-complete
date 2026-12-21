@@ -110,7 +110,7 @@ void check_force_stop(void)
 void dm9051_cspi_phycore_on(uint16_t nms)
 {
   hal_write_register(DM9051_GPR, 0x00); /* Power on PHY */
-  hal_delay_ms(nms);
+  hal_sw_delay_ms(nms);
 }
 
 static void ncr_compl_timeout(uint32_t timeout_ms)
@@ -118,7 +118,7 @@ static void ncr_compl_timeout(uint32_t timeout_ms)
 	while (timeout_ms)
 	{
 		timeout_ms--;
-		hal_delay_ms(1);
+		hal_sw_delay_ms(1);
 		if (!(hal_read_register(DM9051_NCR) & DM9051_NCR_RESET))
 			return;
 		if (!timeout_ms)

@@ -25,7 +25,7 @@ void tx_pointer_timeout(uint32_t timeout_us)
 	hal_write_register(0x55, 0x02);
 	while (timeout_us) {
 		timeout_us--;
-		hal_delay_us(1);
+		hal_sw_delay_us(1);
 		if (!(hal_read_register(0x55) & 0x02))
 			return;
 		if (!timeout_us)
@@ -38,7 +38,7 @@ void tx_compl_timeout(uint8_t tcr_wr, uint32_t timeout_us)
 	hal_write_register(DM9051_TCR, tcr_wr);
 	while (timeout_us) {
 		timeout_us--;
-		hal_delay_us(1);
+		hal_sw_delay_us(1);
 		if (!(hal_read_register(DM9051_TCR) & TCR_TXREQ))
 			return;
 		if (!timeout_us)
