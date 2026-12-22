@@ -26,7 +26,7 @@ void hal_read_data(uint8_t *buffer, uint16_t length);
 void hal_write_data(uint8_t *buffer, uint16_t length);
 
 /* Transport information and configuration. */
-const char *hal_transport_info(hal_transport_info_idx_t index);
+const char *hal_transport_info(uint8_t index);
 void hal_transport_configure_speed(void);
 uint32_t hal_transport_busclk(void);
 uint32_t hal_transport_divclk(void);
@@ -56,10 +56,5 @@ void hal_mcu_delay_ms(uint16_t nms);
 
 void hal_board_mstick_handler(uint32_t period_ms);
 uint32_t hal_board_mstick(void);
-
-/* Shared logging services currently provided by the HAL implementation. */
-void hal_drv_print(const char *format, ...);
-void hal_null_print(const char *format, ...);
-void DM9051_LOG(const char *format, ...);
 
 #endif

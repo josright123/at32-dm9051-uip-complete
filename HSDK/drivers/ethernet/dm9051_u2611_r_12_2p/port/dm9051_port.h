@@ -54,4 +54,8 @@ void hhal_sw_delay_ms(uint16_t nms);
 void hhal_board_mstick_handler(uint32_t period_ms);
 uint32_t hhal_board_mstick(void);
 
+/* Shared logging services currently provided by the HAL implementation. */
+void hal_drv_print(const char *format, ...);
+void hal_null_print(const char *format, ...);
+
 #endif

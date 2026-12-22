@@ -6,7 +6,7 @@
 #include "dm9051_phc.h"
 //#include "main_control.h"
 //#include "trans_level.h"
-#include "dm9051_diag_n.h"
+//#include "dm9051_diag_n.h"
 
 
 int dm9051_dev_found = DMS_NETCARD_NOT_YET;

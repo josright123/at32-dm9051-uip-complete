@@ -1,8 +1,6 @@
 #include <stdio.h>
-//void Delay_Init(void); 
-//void delay_init(void); //#include "delay/delay.h"          /* MCU-specific — replace when porting */
-#include "dm9051_hal.h" //for hal_drv_print, hal_null_print
-#include "dm9051_port.h"
+//#include "dm9051_hal.h" //for hal_drv_print, hal_null_print
+#include "../dm9051_port.h"
 
 /* -----------------------------------------------------------------------
  * Delay layer for MH2203 (MH22xx).

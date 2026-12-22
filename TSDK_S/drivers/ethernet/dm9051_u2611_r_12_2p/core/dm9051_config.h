@@ -85,4 +85,7 @@ int dm9051_is_dm9051a(void);
 const char *internal_active_interrupt_desc(void);
 int internal_active_interrupt_mode(void);
 
+/* Shared logging services currently provided by the Config implementation. */
+void DM9051_LOG(const char *format, ...);
+
 #endif

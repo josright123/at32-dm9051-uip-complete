@@ -13,8 +13,8 @@
  */
 #include <stddef.h>
 #include <stdio.h>
-#include "dm9051_config.h"
-#include "dm9051_hal.h"
+//#include "dm9051_config.h"
+#include "../core/dm9051_hal.h"
 #include "dm9051_port.h"
 
 //#define udp_print printf //self declaration!!
@@ -33,7 +33,7 @@ struct intl_hal
  * @param  index  One of hal_transport_info_idx_t values
  * @return Descriptive string for the requested info
  */
-const char *hal_transport_info(hal_transport_info_idx_t index)
+const char *hal_transport_info(uint8_t index)
 {
 	if (index == HAL_TRANSPORT_INFO_INSTANCE) {
 //#if defined(DMPLUG_INT)

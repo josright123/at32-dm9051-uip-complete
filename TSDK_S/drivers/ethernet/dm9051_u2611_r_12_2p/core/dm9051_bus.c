@@ -5,7 +5,7 @@
 #include "dm9051_phc.h"
 //#include "main_control.h"
 //#include "trans_level.h"
-#include "dm9051_diag_n.h"
+//#include "dm9051_diag_n.h"
 
 void dm9051_cspi_write_regs(uint8_t reg, const uint8_t *buf, uint16_t len)
 {

@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include "board_config.h"
-#include "dm9051.h"
+#include "../drivers/ethernet/dm9051_u2611_r_12_2p/core/dm9051.h" //#include "dm9051.h"
 #include "uip-conf.h"
 #include "uip.h"
 #include "uip_arp.h"
@@ -39,9 +39,23 @@ void hhal_board_print(const uint8_t *src, uint16_t len)
 
 void app_hal_print(const char *format, ...)
 {
-//	while (*s)
-//		hal_uart_at_trans_write_byte((uint8_t)*s++);
-	
+	char at_tmpstr[256];
+	va_list args;
+	uint16_t txlen;
+
+	va_start(args, format);
+	txlen = vsnprintf(at_tmpstr, sizeof(at_tmpstr), format, args);
+	va_end(args);
+
+	if (txlen > sizeof(at_tmpstr) - 1) {
+		txlen = sizeof(at_tmpstr) - 1;
+	}
+
+	hhal_board_print((const uint8_t *)at_tmpstr, txlen);
+}
+
+void hal_print(const char *format, ...)
+{
 	char at_tmpstr[256];
 	va_list args;
 	uint16_t txlen;
@@ -77,6 +91,12 @@ void ip_log(const uint8_t *ip)
 {
 	app_hal_print("[PING] IP %u.%u.%u.%u\r\n",
 		ip[0], ip[1], ip[2], ip[3]);
+}
+
+int dm9051_link_up(void)
+{
+	uint16_t cs = dm9051_status();
+	return cs & 0x4000 ? 1 : 0;
 }
 
 int main(void)
@@ -132,7 +152,7 @@ int main(void)
 #endif //HTTP_SERVER_SUPPORT
 
     for (;;) {
-        uip_len = dm9051_rx(uip_buf, UIP_BUFSIZE);
+        uip_len = dm9051_rx(uip_buf); //dm9051_rx(uip_buf, UIP_BUFSIZE);
         if (uip_len > 0) {
             if (BUF->type == HTONS(UIP_ETHTYPE_IP)) {
                 uip_arp_ipin();

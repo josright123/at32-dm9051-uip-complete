@@ -5,7 +5,7 @@
 #include "dm9051_phc.h"
 //#include "main_control.h"
 //#include "trans_level.h"
-#include "dm9051_diag_n.h"
+//#include "dm9051_diag_n.h"
 
 static struct dm9051_rx_error rx_error;
 static uint8_t tier1_rst;
@@ -112,7 +112,7 @@ uint16_t dm9051_cspi_rx_head(void)
 
 //.
 //  memcpy(rx_header, receivedata, 4); //#if APP_DM9006_RAW_CAPTURE//#endif
-dm_reserve_input_head_and_time(receivedata);
+//dm_reserve_input_head_and_time(receivedata);
 
   return rx_head_takelen(receivedata);
 }

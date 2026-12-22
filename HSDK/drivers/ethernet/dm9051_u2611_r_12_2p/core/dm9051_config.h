@@ -6,7 +6,7 @@
 #define DMPLUG_DM9051A
 #endif
 
-//#define PLUG_GPIO_RESET
+#define PLUG_GPIO_RESET
 #ifdef PLUG_GPIO_RESET
 #define DMPLUG_GPIO_RESET
 #endif
@@ -84,5 +84,8 @@ char *internal_get_dm9051_release_num(void);
 int dm9051_is_dm9051a(void);
 const char *internal_active_interrupt_desc(void);
 int internal_active_interrupt_mode(void);
+
+/* Shared logging services currently provided by the Config implementation. */
+void DM9051_LOG(const char *format, ...);
 
 #endif
