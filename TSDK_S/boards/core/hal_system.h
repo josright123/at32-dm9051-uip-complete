@@ -10,8 +10,8 @@ extern "C" {
 void hal_systick_handler(void);
 void hal_system_clock_config(void);
 void hal_atcmd_rst(void);
-void hal_system_delay_ms(uint16_t nms);
-void hal_board_mstick_handler(uint32_t period_ms);
+//void hal_system_delay_ms(uint16_t nms);
+//void hal_board_mstick_handler(uint32_t period_ms);
 
 void hw_systick_10ms_init(void);
 void hw_tmr_10ms_init(void);

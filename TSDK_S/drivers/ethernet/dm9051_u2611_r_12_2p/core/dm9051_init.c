@@ -259,3 +259,104 @@ const uint8_t *init_setup_mac(const uint8_t *adr)
   dm9051_cspi_core_start1();
   return identified_eth_mac();
 }
+
+void phc_ptptime_gettime(struct ptptime_t *timestamp)
+{
+	int i;
+	uint8_t g_time_buf[8];
+  // 1. Write MAC register 0x61 to reset index (bit.7=1), Reset Register 68H Index.
+  // dm9051_cspi_write_reg(0x61, 0x80);
+  // Setup register 0x61 to 0x84, Read PTP Clock Time(bit.2=1)
+  // buf[0] = 0x84;
+  hal_write_register(0x61, 0x84);
+
+  // Read register 0x68, PTP Clock read data (index 0x0 - index 0x7)
+  // for loop 8 times to read 8 bytes
+  for(i = 0; i < 8; i++)
+  {
+    g_time_buf[i] = hal_read_register(0x68);
+  }
+  timestamp->tv_nsec = (uint32_t)g_time_buf[0] | (uint32_t)g_time_buf[1] << 8 | (uint32_t)g_time_buf[2] << 16 | (uint32_t)g_time_buf[3] << 24;
+  timestamp->tv_sec = (uint32_t)g_time_buf[4] | (uint32_t)g_time_buf[5] << 8 | (uint32_t)g_time_buf[6] << 16 | (uint32_t)g_time_buf[7] << 24;
+
+}
+
+void phc_start_clock(void)
+{
+	#define TIMER_SEC_COUNT		1000 //CLOCK_SECOND
+	#define TIMER_MINISEC_COUNT	(TIMER_SEC_COUNT/1000)
+	
+	if (dm9051_is_dm9051a()) {
+
+		/* dm9051a_init_ptp()= PTP restart sequence */
+		hal_write_register(0x60, 0x01); /* PTP restart bit */
+
+		//delay_ms(1);= 
+		//	now = clock_time();
+		//	while ((clock_time() - now) < (CLOCK_SECOND/1000)) ;
+		hal_sw_delay_ms(TIMER_MINISEC_COUNT);
+
+		hal_write_register(0x60, 0x00);
+
+		/* Enable PTP functionality */
+		hal_write_register(0x61, 0x01); /* PTP Enable */
+	}
+}
+
+static void dm9051_cspi_write_regs(uint8_t reg, const uint8_t *buf, uint16_t len)
+{
+  uint16_t i;
+
+  for (i = 0; i < len; i++, reg++)
+  {
+    hal_write_register(reg, buf[i]);
+  }
+}
+
+static void dm9051_cspi_read_regs(uint8_t reg, uint8_t *buf, uint16_t len)
+{
+  uint16_t i;
+
+  for (i = 0; i < len; i++, reg++)
+  {
+    buf[i] = hal_read_register(reg);
+  }
+}
+
+uint16_t dm9051_cspi_get_chipid(void)
+{
+  uint8_t buff[2];
+
+  dm9051_cspi_read_regs(DM9051_PIDL, buff, 2);
+  return buff[0] | buff[1] << 8;
+}
+
+void dm9051_cspi_phy_write(uint16_t reg, uint16_t value)
+{
+  int w = 0;
+
+  hal_write_register(DM9051_EPAR, DM9051_PHY | reg);
+  hal_write_register(DM9051_EPDRL, (value & 0xff));
+  hal_write_register(DM9051_EPDRH, ((value >> 8) & 0xff));
+  hal_write_register(DM9051_EPCR, 0xa);
+  hal_sw_delay_us(1);
+
+  while (hal_read_register(DM9051_EPCR) & 0x1)
+  {
+    hal_sw_delay_us(1);
+    if (++w >= 500)
+      break; // Timeout
+  }
+
+  hal_write_register(DM9051_EPCR, 0x0);
+}
+
+void dm9051_cspi_get_par(uint8_t *adr)
+{
+  dm9051_cspi_read_regs(DM9051_PAR, adr, 6);
+}
+
+void dm9051_cspi_set_par(const uint8_t *adr)
+{
+  dm9051_cspi_write_regs(DM9051_PAR, adr, 6);
+}

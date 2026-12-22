@@ -80,7 +80,7 @@ void dm_reserve_input_hexdump(uint8_t *buff, uint16_t rx_len)
 {
   uint8_t *slot;
   /* update 'headnow' for later
-  headnow = hal_board_mstick(); //atp_mstick();
+  headnow = atp_mstick();
    */
   slot = dm9006_capture_reserve(rsv_rx_header, rx_len, headnow); //atp_mstick() //hal_board_mstick() //sys_now()
   if (slot == NULL) {

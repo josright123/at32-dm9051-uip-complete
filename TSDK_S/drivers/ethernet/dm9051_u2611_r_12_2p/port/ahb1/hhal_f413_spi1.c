@@ -249,7 +249,7 @@ uint8_t hhal_spi_transfer_byte(uint8_t byte)
 	return (uint8_t)spi_i2s_data_receive(master_spi_x);
 }
 
-void hhal_spi_transfer_buffer(uint8_t *rx, uint8_t *tx, uint16_t len)
+void hhal_spi_transfer_buffer(uint8_t *rx, const uint8_t *tx, uint16_t len)
 {
 	uint16_t i;
 	if (rx) {

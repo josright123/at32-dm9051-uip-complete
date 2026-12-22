@@ -124,32 +124,13 @@ uint16_t dm9051_probe(void)
  * @note   This function performs complete initialization of the DM9051 including
  *         MAC address configuration and basic setup
  */
-//const uint8_t *dm9051_init(const uint8_t *adr)
-//{ 
-//	hal_platform_reset();
-
-//  if (init_check()) {
-//	run_data.core.dev_found = DMS_NETCARD_FOUND;
-//	return init_setup(adr);
-//  }
-
-//  return NULL;
-//}
-
 const uint8_t *dm9051_init(const uint8_t *adr)
 { 
   hal_transport_info(HAL_TRANSPORT_INFO_TYPE);
   return init_setup(adr);
-//#if 0
-//  if (init_check()) {
-//	run_data.core.dev_found = DMS_NETCARD_FOUND;
-//	return init_setup(adr);
-//  }
-
-//  return NULL;
-//#endif
 }
 
+#if 0
 const uint8_t *dm9051_setup_random(const uint8_t *adr)
 {
 	return init_setup_mac(adr);
@@ -164,42 +145,42 @@ const uint8_t *dm9051_setup_random(const uint8_t *adr)
  * @note   This function handles the complete receive process including
  *         error checking and buffer management
  */
-uint16_t dm9051_rx(uint8_t *buf)
-{
-  uint16_t rx_len;
-  struct dm9051_rx_error rx_error;
-//  if (dm9051_interrupt_get()) {
+//uint16_t dm9051_rx(uint8_t *buf)
+//{
+//  uint16_t rx_len;
+//  struct dm9051_rx_error rx_error;
+////  if (dm9051_interrupt_get()) {
 
-  dm9051_cspi_set_tier1_reset(0);
-  if (dm9051_rx_error_take(&rx_error))
-    goto recover_rx;
+//  dm9051_cspi_set_tier1_reset(0);
+//  if (dm9051_rx_error_take(&rx_error))
+//    goto recover_rx;
 
-  if (dm9051_cspi_rx_ready()) {
-    rx_len = dm9051_cspi_rx_head();
-    if (dm9051_rx_error_take(&rx_error))
-      goto recover_rx;
-    return dm9051_cspi_rx_read(buf, rx_len);
-  }
-
-  if (dm9051_rx_error_take(&rx_error))
-    goto recover_rx;
-  return 0;
-
-recover_rx:
-  dm9051_cspi_core_reset();
-  hal_interrupt_event_clear();
-  hal_interrupt_enable();
-  dm9051_cspi_core_start1();
-  return 0;
-//#if defined(DMPLUG_INT)
-//#else
-//  if (toolbox_rx_ready()) //Only support polling
-//    return dm9051_cspi_rx_read(buf, dm9051_cspi_rx_head());
-//  return 0;
-//#endif
-
+//  if (dm9051_cspi_rx_ready()) {
+//    rx_len = dm9051_cspi_rx_head();
+//    if (dm9051_rx_error_take(&rx_error))
+//      goto recover_rx;
+//    return dm9051_cspi_rx_read(buf, rx_len);
 //  }
-}
+
+//  if (dm9051_rx_error_take(&rx_error))
+//    goto recover_rx;
+//  return 0;
+
+//recover_rx:
+//  dm9051_cspi_core_reset();
+//  hal_interrupt_event_clear();
+//  hal_interrupt_enable();
+//  dm9051_cspi_core_start1();
+//  return 0;
+////#if defined(DMPLUG_INT)
+////#else
+////  if (toolbox_rx_ready()) //Only support polling
+////    return dm9051_cspi_rx_read(buf, dm9051_cspi_rx_head());
+////  return 0;
+////#endif
+
+////  }
+//}
 
 /**
  * @brief  Transmit packet through DM9051
@@ -234,3 +215,4 @@ uint16_t dm9051_status(void)
   }
   return buff[0] | buff[1] << 8;
 }
+#endif

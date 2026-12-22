@@ -127,10 +127,10 @@ void project_low_level_init1(void)
 	//=const uint8_t *mac = netdev_low_level_init(eeprom_show.macaddr, randmac);
 	//=const uint8_t *mac = netdev_low_level_init(NULL, randmac);
 	hal_print("[%s.Testing 1 1s.s]\r\n", PROJECT_MCU_NAME);
-	hal_system_delay_ms(1000);
+	hal_sw_delay_ms(1000);
 	hal_print("  ~[Testing 1 1s.e]\r\n");
 	hal_print("[%s.Testing 1 10s.s]\r\n", PROJECT_MCU_NAME);
-	hal_system_delay_ms(10000);
+	hal_sw_delay_ms(10000);
 	hal_print("  ~[Testing 1 10s.e]\r\n");
 	hal_print("\r\n");
 #if 0
