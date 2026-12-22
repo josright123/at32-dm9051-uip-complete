@@ -22,32 +22,34 @@ int main(void)
 	hal_system_clock_config();
 	usart_debug_udp_print_setup();
 	usart_at_command_trans_setup();
-	//.hal_system_delay_init(); //project_delay_init(); //or +=hal_sw_delay_init()
 
 	dm9051_conf();
 	conf_log();
+
 	pid = dm9051_probe();
 	probe_log(pid);
 
 	mac = dm9051_init(NULL);
-	uip_ipaddr(&ip, 192, 168, 6, 100);
-	uip_ipaddr(&mask, 255, 255, 255, 0);
-	uip_ipaddr(&gateway, 192, 168, 6, 254);
+	mac_log(mac);
 
 	uip_init();
 	uip_arp_init();
 
-	memcpy(ethaddr.addr, mac, sizeof(ethaddr.addr));
+	//memcpy(ethaddr.addr, mac, sizeof(ethaddr.addr));
+    ethaddr.addr[0] = mac[0]; ethaddr.addr[1] = mac[1];
+    ethaddr.addr[2] = mac[2]; ethaddr.addr[3] = mac[3];
+    ethaddr.addr[4] = mac[4]; ethaddr.addr[5] = mac[5];
 	uip_setethaddr(ethaddr);
 
+	uip_ipaddr(&ip, 192, 168, 6, 100);
+	uip_ipaddr(&mask, 255, 255, 255, 0);
+	uip_ipaddr(&gateway, 192, 168, 6, 1);
 	uip_sethostaddr(ip);
 	uip_setnetmask(mask);
 	uip_setdraddr(gateway);
-	mac_log(mac);
 	ip_log(ip);
 	
-	//rx_log_start(); //monitoring...
-	hw_systick_10ms_init();
+	hw_systick_10ms_init();			/* SysTick 10 ms */
 	
   //#if APP_DM9006_RAW_CAPTURE//#endif
 //.1	dm9006_asked_current_duration(); //stage latch
@@ -66,12 +68,9 @@ int main(void)
 //		}
 			
 		if (uip_len > 0) {
-	//		rx_log_acc(0, 1); //recv 1 packet //monitoring...
-	//		rx_log(0); //0 meanless, time monitor  //monitoring...
-
 			if (BUF->type == htons(UIP_ETHTYPE_IP)) {
 				uip_arp_ipin();
-				uip_input(); /* uip_input() handle the frames */ 
+				uip_input(); 
 				if (uip_len > 0) {
 					uip_arp_out();
 					dm9051_tx(uip_buf, uip_len);

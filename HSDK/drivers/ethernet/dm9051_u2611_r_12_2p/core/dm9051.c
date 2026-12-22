@@ -140,14 +140,6 @@ const uint8_t *dm9051_init(const uint8_t *adr)
 { 
   hal_transport_info(HAL_TRANSPORT_INFO_TYPE);
   return init_setup(adr);
-//#if 0
-//  if (init_check()) {
-//	run_data.core.dev_found = DMS_NETCARD_FOUND;
-//	return init_setup(adr);
-//  }
-
-//  return NULL;
-//#endif
 }
 
 const uint8_t *dm9051_setup_random(const uint8_t *adr)

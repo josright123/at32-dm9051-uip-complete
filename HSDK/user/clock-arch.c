@@ -4,12 +4,12 @@
  */
 #include "clock.h"
 
-static volatile clock_time_t tick_ms;
+static volatile clock_time_t tick_ms = 0;
 
-void clock_init(void)
-{
-    tick_ms = 0;
-}
+//void clock_init(void)
+//{
+//    tick_ms = 0;
+//}
 
 clock_time_t clock_time(void)
 {

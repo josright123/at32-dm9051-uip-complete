@@ -19,7 +19,6 @@
 
 #define BUF ((struct uip_eth_hdr *)&uip_buf[0])
 
-volatile uint32_t g_dm9051_id;
 volatile int g_link_up;
 
 void hal_uart_at_trans_write_byte(uint8_t byte)
@@ -71,6 +70,38 @@ void hal_print(const char *format, ...)
 	hhal_board_print((const uint8_t *)at_tmpstr, txlen);
 }
 
+void main_log(char *head)
+{
+	hal_print("+$ [PROJ %s]\r\n", head);
+}
+
+void conf_log(void)
+{
+	uint32_t apb2clk, spi_div;
+	apb2clk = dm9051_spi_busclk(); //hhhal_403a_spi_speed_apb2();
+	spi_div = dm9051_spi_divclk(); //hhhal_403a_spi_speed_clkdiv(spi_x);
+
+	hal_print("\r\n");
+	hal_print("+$\r\n");
+	main_log("uip");
+	//hal_print("+$ [%s]\r\n", dm9051_transport_info());
+	if (spi_div) {
+		uint32_t spi_hz = apb2clk / spi_div;
+		hal_print("+$ [%s MCU] SPI CLK: PCLK2_Frequency %lu MHz / %lu = SPI %lu.%03lu MHz\r\n",
+			PROJECT_MCU_NAME,
+			(unsigned long)(apb2clk / 1000000),
+			(unsigned long)spi_div,
+			(unsigned long)(spi_hz / 1000000),
+			(unsigned long)((spi_hz % 1000000) / 1000));
+	} else {
+		hal_print("+$ [%s MCU] Bit-bang operate SPI, speed requires measurement\r\n",
+			PROJECT_MCU_NAME
+			);
+	}
+	hal_print("+$\r\n");
+	hal_print("\r\n");
+}
+
 void probe_log(uint32_t pid)
 {
 	if (pid == 0x90510A46) { //DM9051_PID
@@ -102,20 +133,22 @@ int dm9051_link_up(void)
 int main(void)
 {
     int i;
-    uip_ipaddr_t ipaddr;
+	uint32_t g_dm9051_id;
     struct timer periodic_timer, arp_timer;
     static const uint8_t mac[6] = BOARD_MAC_ADDR;
     struct uip_eth_addr ethaddr;
+    uip_ipaddr_t ipaddr;
 
     board_systick_init();               /* SysTick 1 ms */
-    clock_init();
     board_usart1_init(115200);
-    board_usart1_puts("AT32F413_UIP_DM9051\r\n");
+
     dm9051_conf();
+	conf_log();
 
     /* 驗證第 1 步：先讀 ID，Watch 看 g_dm9051_id 是否為 0x90510A46。
        不是的話先查接腳（board_config.h）、CS、SPI mode，不要往下查 uIP。 */
-    board_delay_ms(10);
+    //board_delay_ms(10);
+
     g_dm9051_id = dm9051_probe();
 	probe_log(g_dm9051_id);
 
@@ -143,7 +176,7 @@ int main(void)
         uip_setnetmask(ipaddr);
         uip_ipaddr(ipaddr, gw[0], gw[1], gw[2], gw[3]);
         uip_setdraddr(ipaddr);
-	ip_log(ip);
+		ip_log(ip);
     }
 
     hello_world_init();                 /* 監聽 TCP port 1000 */

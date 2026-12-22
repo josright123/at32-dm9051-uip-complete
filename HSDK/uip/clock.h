@@ -61,7 +61,7 @@
  * from the main() function of the system.
  *
  */
-void clock_init(void);
+//void clock_init(void);
 
 /**
  * Get the current clock time.

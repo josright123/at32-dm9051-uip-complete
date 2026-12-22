@@ -11,6 +11,8 @@
 #include <stdint.h>
 #include "at32f413.h"
 
+#define PROJECT_MCU_NAME  "AT32F413"
+
 /* ---- 網路設定（可直接改） ---- */
 #define BOARD_IP_ADDR {192, 168, 6, 100}
 #define BOARD_NETMASK {255, 255, 255, 0}
