@@ -193,7 +193,8 @@ void hhal_sw_delay_init(void)
 void hal_drv_print(const char *format, ...)
 {
 	void hal_print(const char *format, ...); //#include "hal_system.h" function of "hhal_board_print_f413.c", ...
-	hal_print(format); //The function outside DM9051 driver, used as to MCU dependent implement source code, ...
+	//hal_print(format); //The function outside DM9051 driver, used as to MCU dependent implement source code, ...
+	printf(format);
 }
 
 void hal_null_print(const char *format, ...)

@@ -8,6 +8,7 @@
 //#include "board_config.h"
 #include "dm9051_hal.h"
 
+#if 0
 /* ---- 暫存器 ---- */
 #define REG_NCR     0x00
 #define REG_NSR     0x01
@@ -52,6 +53,7 @@
 #define NSR_RXRDY   (1 << 0)
 #define RCR_DEFAULT ((1 << 5) | (1 << 4) | (1 << 0)) /* DIS_LONG | DIS_CRC | RXEN */
 #define IMR_OFF     (1 << 7)                          /* PAR 位元，關閉中斷 */
+#endif
 
 #define read_reg 	hal_read_register
 #define write_reg	hal_write_register
@@ -194,8 +196,18 @@
 //    return (read_reg(REG_NSR) & NSR_LINKST) != 0;
 //}
 
+#include "dm9051_registers.h"
+#include "dm9051_internal.h"
+
 uint16_t dm9051_rx(uint8_t *buf, uint16_t max_len)
 {
+#define REG_NSR     0x01
+#define REG_MPCR    0x55
+#define SPI_MRCMDX  0x70
+#define SPI_MRCMDX1 0x71
+#define REG_TXPLL   0x7C
+#define REG_TXPLH   0x7D
+
     uint8_t hdr[4];
     uint16_t status, len;
 
@@ -250,4 +262,24 @@ void dm9051_tx(const uint8_t *buf, uint16_t len)
     write_reg(REG_TXPLH, (len >> 8) & 0xFF);
     write_mem(buf, len);
     /* ATCR auto-send 已開啟，寫完 FIFO 即自動送出，不需再下 TXREQ */
+	
+	/* ATCR auto-send 已關閉, 另選DM9051 INIT */
+	tx_compl_timeout(TCR_TXREQ, 500);
 }
+/**
+ * @brief  Transmit packet through DM9051
+ *
+ * @param  buf   Buffer containing packet to transmit
+ * @param  len   Length of packet
+ *
+ * @note   This function handles the transmit process
+ *         Yicheng55 recommand, delay check in advance, if not ready Don't send.
+ */
+//void dm9051_tx(uint8_t *buf, uint16_t len)
+//{
+//  len = dm9051_cspi_tx_packet_len(len);
+//  if (len) {
+//	dm9051_cspi_tx_write(buf, len);
+//	tx_compl_timeout(TCR_TXREQ, 500);
+//  }
+//}

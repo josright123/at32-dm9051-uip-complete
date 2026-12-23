@@ -104,7 +104,7 @@ void conf_log(void)
 
 void probe_log(uint32_t pid)
 {
-	if (pid == 0x90510A46) { //DM9051_PID
+	if (pid == DM9051_PID) { //DM9051_PID=0x9051, or 0x90510A46
 		app_hal_print("DM9051 found: %04x\r\n", pid);
 	} else {
 		app_hal_print("DM9051 not found: %04x\r\n", pid);

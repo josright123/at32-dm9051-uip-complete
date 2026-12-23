@@ -148,7 +148,7 @@
             <RestoreSysVw>1</RestoreSysVw>
           </Target>
           <RunDebugAfterBuild>0</RunDebugAfterBuild>
-          <TargetSelection>1</TargetSelection>
+          <TargetSelection>12</TargetSelection>
           <SimDlls>
             <CpuDll></CpuDll>
             <CpuDllArguments></CpuDllArguments>
@@ -162,7 +162,7 @@
             <PeripheralDll></PeripheralDll>
             <PeripheralDllArguments></PeripheralDllArguments>
             <InitializationFile></InitializationFile>
-            <Driver>BIN\UL2CM3.DLL</Driver>
+            <Driver>BIN\CMSIS_AGDI.dll</Driver>
           </TargetDlls>
         </DebugOption>
         <Utilities>
@@ -1194,19 +1194,14 @@
               </FileOption>
             </File>
             <File>
-              <FileName>hhal_board_print_f413.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\board_print\hhal_board_print_f413.c</FilePath>
-            </File>
-            <File>
-              <FileName>hhal_sw_delay.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\software_delay\hhal_sw_delay.c</FilePath>
-            </File>
-            <File>
               <FileName>hal.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\hal.c</FilePath>
+            </File>
+            <File>
+              <FileName>hhal_board_print_f413.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\hal-part\board_print\hhal_board_print_f413.c</FilePath>
             </File>
           </Files>
         </Group>
