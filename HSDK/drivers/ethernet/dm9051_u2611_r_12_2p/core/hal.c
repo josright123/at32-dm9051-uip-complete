@@ -13,6 +13,7 @@
  */
 #include <stddef.h>
 #include <stdio.h>
+#include <stdarg.h>
 //#include "dm9051_config.h"
 #include "../core/dm9051_hal.h"
 #include "../port/dm9051_port.h"
@@ -420,9 +421,25 @@ void hhal_sw_delay_setup(void)
 
 void hal_drv_print(const char *format, ...)
 {
-	void hal_print(const char *format, ...); //#include "hal_system.h" function of "hhal_board_print_f413.c", ...
+	//void hal_print(const char *format, ...); //#include "hal_system.h" function of "hhal_board_print_f413.c", ...
 	//hal_print(format); //The function outside DM9051 driver, used as to MCU dependent implement source code, ...
-	printf(format);
+//printf(format);
+	char at_tmpstr[256];
+	va_list args;
+	uint16_t txlen;
+	uint16_t k ;
+
+	va_start(args, format);
+	txlen = vsnprintf(at_tmpstr, sizeof(at_tmpstr), format, args);
+	va_end(args);
+
+	if (txlen > sizeof(at_tmpstr) - 1) {
+		txlen = sizeof(at_tmpstr) - 1;
+	}
+	
+	for (k = 0; k < txlen; k++) {
+		fputc(at_tmpstr[k], stdout);
+	}
 }
 
 void hal_null_print(const char *format, ...)
