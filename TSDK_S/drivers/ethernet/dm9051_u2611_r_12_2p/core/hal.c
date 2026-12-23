@@ -15,7 +15,7 @@
 #include <stdio.h>
 //#include "dm9051_config.h"
 #include "../core/dm9051_hal.h"
-#include "dm9051_port.h"
+#include "../port/dm9051_port.h"
 
 //#define udp_print printf //self declaration!!
 //#define atm_print atcmd_printf

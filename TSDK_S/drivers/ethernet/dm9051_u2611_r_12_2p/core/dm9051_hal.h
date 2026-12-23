@@ -26,7 +26,7 @@ void hal_read_data(uint8_t *buffer, uint16_t length);
 void hal_write_data(const uint8_t *buffer, uint16_t length);
 
 /* Transport information and configuration. */
-const char *hal_transport_info(hal_transport_info_idx_t index);
+const char *hal_transport_info(uint8_t index);
 void hal_transport_configure_speed(void);
 uint32_t hal_transport_busclk(void);
 uint32_t hal_transport_divclk(void);

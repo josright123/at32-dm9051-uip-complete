@@ -360,3 +360,21 @@ void dm9051_cspi_set_par(const uint8_t *adr)
 {
   dm9051_cspi_write_regs(DM9051_PAR, adr, 6);
 }
+
+uint16_t dm9051_cspi_get_rwpa(void) // wt
+{
+  return (uint16_t)hal_read_register(DM9051_RWPAL) |     /* 0x24 */
+         (uint16_t)hal_read_register(DM9051_RWPAH) << 8; /* 0x25 */
+}
+
+uint16_t dm9051_cspi_get_mrrl(void) // rd
+{
+  return (uint16_t)hal_read_register(DM9051_MRRL) |     /* 0x74 */
+         (uint16_t)hal_read_register(DM9051_MRRH) << 8; /* 0x75 */
+}
+
+void dm9051_read_rx_pointers(uint16_t *rwpa_wt, uint16_t *mdra_rd)
+{
+  *rwpa_wt = dm9051_cspi_get_rwpa();
+  *mdra_rd = dm9051_cspi_get_mrrl();
+}

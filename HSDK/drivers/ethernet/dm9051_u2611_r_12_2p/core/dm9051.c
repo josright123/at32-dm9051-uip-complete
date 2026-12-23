@@ -119,18 +119,6 @@ uint16_t dm9051_probe(void)
  * @note   This function performs complete initialization of the DM9051 including
  *         MAC address configuration and basic setup
  */
-//const uint8_t *dm9051_init(const uint8_t *adr)
-//{ 
-//	hal_platform_reset();
-
-//  if (init_check()) {
-//	run_data.core.dev_found = DMS_NETCARD_FOUND;
-//	return init_setup(adr);
-//  }
-
-//  return NULL;
-//}
-
 const uint8_t *dm9051_init(const uint8_t *adr)
 { 
   hal_transport_info(HAL_TRANSPORT_INFO_TYPE);

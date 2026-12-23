@@ -23,7 +23,7 @@ void hal_platform_reset(void);
 uint8_t hal_read_register(uint8_t reg);
 void hal_write_register(uint8_t reg, uint8_t value);
 void hal_read_data(uint8_t *buffer, uint16_t length);
-void hal_write_data(uint8_t *buffer, uint16_t length);
+void hal_write_data(const uint8_t *buffer, uint16_t length);
 
 /* Transport information and configuration. */
 const char *hal_transport_info(uint8_t index);
@@ -54,7 +54,7 @@ void hal_mcu_delay_ms(uint16_t nms);
 //void hal_sw_count_delay_preset(void);
 //void hal_sw_count_delay_init(void);
 
-void hal_board_mstick_handler(uint32_t period_ms);
-uint32_t hal_board_mstick(void);
+//void hal_board_mstick_handler(uint32_t period_ms);
+//uint32_t hal_board_mstick(void);
 
 #endif

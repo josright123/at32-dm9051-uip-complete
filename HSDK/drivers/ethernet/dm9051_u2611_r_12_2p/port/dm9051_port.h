@@ -26,7 +26,7 @@ int hhal_interrupt_event_take(uint32_t exint_line);
 void hhal_spi_cs_low(void);
 void hhal_spi_cs_high(void);
 uint8_t hhal_spi_transfer_byte(uint8_t tx_data);
-void hhal_spi_transfer_buffer(uint8_t *rx, uint8_t *tx, uint16_t len);
+void hhal_spi_transfer_buffer(uint8_t *rx, const uint8_t *tx, uint16_t len);
 
 /* Hardware and software timing services. */
 void hhal_hw_delay_init(void);

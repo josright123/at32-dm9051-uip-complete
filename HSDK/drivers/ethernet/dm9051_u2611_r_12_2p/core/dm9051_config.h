@@ -6,7 +6,7 @@
 #define DMPLUG_DM9051A
 #endif
 
-#define PLUG_GPIO_RESET
+//#define PLUG_GPIO_RESET
 #ifdef PLUG_GPIO_RESET
 #define DMPLUG_GPIO_RESET
 #endif

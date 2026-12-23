@@ -13,11 +13,10 @@ extern struct at_funcation at_show;
 extern struct eeprom_funcation eeprom_show;
 #endif
 
-uint8_t g_time_buf[8];
-
 void phc_ptptime_gettime(struct ptptime_t *timestamp)
 {
 	int i;
+	uint8_t g_time_buf[8];
   // 1. Write MAC register 0x61 to reset index (bit.7=1), Reset Register 68H Index.
   // dm9051_cspi_write_reg(0x61, 0x80);
   // Setup register 0x61 to 0x84, Read PTP Clock Time(bit.2=1)

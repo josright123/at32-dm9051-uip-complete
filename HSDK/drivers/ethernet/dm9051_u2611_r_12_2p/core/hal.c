@@ -179,7 +179,7 @@ void      hal_read_data(uint8_t *buf, uint16_t len)
  * @param  buf  Transmit buffer pointer
  * @param  len  Number of bytes to write
  */
-void      hal_write_data(uint8_t *buf, uint16_t len)
+void      hal_write_data(const uint8_t *buf, uint16_t len)
 {
 	hhal_spi_cs_low();
 	hhal_spi_transfer_byte(REG_REMAP(DM9051_MWCMD) | OPC_REG_W);
@@ -236,10 +236,10 @@ uint32_t hal_sw_tickcount(void)
 	return hhal_sw_tickcount();
 }
 
-void hal_system_delay_ms(uint16_t nms)
-{
-	hal_sw_delay_ms(nms);
-}
+//void hal_system_delay_ms(uint16_t nms)
+//{
+//	hal_sw_delay_ms(nms);
+//}
 
 //void hal_sw_count_delay_preset(void)
 //{
