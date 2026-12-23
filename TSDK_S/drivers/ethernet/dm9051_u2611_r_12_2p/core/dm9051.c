@@ -1,17 +1,3 @@
-/* =========================================================================
- * Contents (Phase 7: register map merged in; headers reduced to dm9051.h/config/hal)
- *   1. Private state and version helpers
- *   2. Register and PHY access
- *   3. Lifecycle and reset
- *   4. MAC identity
- *   5. Initialization sequence
- *   6. PHC / PTP
- *   7. RX path
- *   8. TX path
- *   9. Public API
- * ========================================================================= */
-
-
 /**
  * @file     dm9051.c
  * @brief    DM9051 Ethernet Controller Driver for uip, LWIP TCP/IP Stack
@@ -33,6 +19,18 @@
  *   - Error detection and recovery mechanisms
  *
  * @note    First verification: AT32F415
+ *
+ * Contents:
+ *   1. Private state, register map and version helpers
+ *   2. Register and PHY access
+ *   3. Lifecycle and reset
+ *   4. MAC identity
+ *   5. Initialization sequence
+ *   6. PHC / PTP
+ *   7. RX path
+ *   8. TX path
+ *   9. Interrupt API and multicast (IGMP)
+ *  10. Public API
  */
 #include <stdio.h>
 #include <stdarg.h>
@@ -41,7 +39,6 @@
 #include "dm9051_config.h"
 #include "dm9051_hal.h"
 #include "dm9051.h"
-
 
 /* =========================================================================
  * 1. Private state and version helpers
@@ -329,7 +326,6 @@ static void ver_string_get(char *ver_buf, char *path_info)
   ver_buf[j++] = 0;
 }
 
-//#define DRIVER_VERSION "dm9051_edriver %s"
 static char *dm_version_info(void)
 {
   static char version_string[92];
@@ -539,54 +535,19 @@ static uint8_t *identified_eth_mac(void) // dr_mget_final_mac()
 
 static uint8_t *identify_eth_mac(const mac_t param) // dr_mset_final_mac()
 {
-//  if (param)
     memcpy(final_mac, param, MAC_ADDR_LENGTH);
-//  else
-//  {
-//    /* random to chip */
-//	uint32_t rand_val;
-//	if (tapdev == DM9051A_REV) {
-//		rand_val = phc_generate_random_number();
-//	} else {
-//		rand_val = //(rand() & 0xff) << 16 + (rand() & 0xff) << 8 + (rand() & 0xff);
-//					phc_generate_random_number();
-//	}
 
-//    final_mac[0] = 0x00;
-//    final_mac[1] = 0x60;
-//    final_mac[2] = 0x6e;
-//    final_mac[3] = (rand_val >> 16) & 0xff; //(uint8_t)rand() + 0; /*need real random*/
-//    final_mac[4] = (rand_val >> 8) & 0xff; //(uint8_t)rand() + 1; /*need real random*/
-//    final_mac[5] = rand_val & 0xff; //(uint8_t)rand() + 2; /*need real random*/
-////DM9051_LOG("NON DM9051A_REV, identify_eth_mac.s1 (rand_val >> 16) & 0xff = %x\r\n", (rand_val >> 16) & 0xff);
-////DM9051_LOG("NON DM9051A_REV, identify_eth_mac.s2 (rand_val >> 8) & 0xff = %x\r\n", (rand_val >> 8) & 0xff);
-////DM9051_LOG("NON DM9051A_REV, identify_eth_mac.s3 (rand_val >> 0) & 0xff = %x\r\n", rand_val & 0xff);
-////DM9051_LOG(" #-------------- identify_eth_mac(if to Pre-fetch); random mac %02x%02x%02x %02x%02x%02x ---\r\n",
-////    final_mac[0], final_mac[1], final_mac[2], final_mac[3], final_mac[4], final_mac[5]);
-//  }
   return final_mac;
 }
 
 static const uint8_t *cspi_macaddr_process(const uint8_t *param_adr)
 {
-  //uint8_t *p = 
-//  identify_eth_mac(NULL);
-//  DM9051_LOG(" #-------------- random gen mac %02x%02x%02x %02X%02X%02X ---\r\n",
-//	final_mac[0], final_mac[1], final_mac[2], final_mac[3], final_mac[4], final_mac[5]);
-//  DM9051_LOG(" #-------------- random gen mac %02x%02x%02x %02X%02X%02X ---\r\n",
-//	final_mac[0], final_mac[1], final_mac[2], final_mac[3], final_mac[4], final_mac[5]);
 
   if (param_adr) {
     DM9051_LOG(" #-------------- init_setup(); eeprom mac %02x%02x%02x %02x%02x%02x ---\r\n",
       param_adr[0], param_adr[1], param_adr[2],
       param_adr[3], param_adr[4], param_adr[5]);
 
-    //if (validate_macaddr(param_adr))
-    //{
-    //  identify_eth_mac(param_adr);
-    //  cspi_set_par(identified_eth_mac());
-    //  return;
-    //}
 	if (dm9051_set_mac(param_adr)) {
 		identify_eth_mac(param_adr);
 		return param_adr;
@@ -605,25 +566,9 @@ static const uint8_t *cspi_macaddr_process(const uint8_t *param_adr)
 	  }
 	  trace_print_eth_mac("invalid.mac.s", c_adr);
   } while(0);
-  
+
   return NULL;
-//  //already is:
-//  //final_mac[0] = 0x00;
-//  //final_mac[1] = 0x60;
-//  //final_mac[2] = 0x6e;
-//  //final_mac[3] = (init_random_number >> 16) & 0xff;
-//  //final_mac[4] = (init_random_number >> 8) & 0xff;
-//  //final_mac[5] = init_random_number & 0xff;
 
-//  DM9051_LOG(" #-------------- init_setup(); finally random mac %02x%02x%02x %02x%02x%02x ---\r\n",
-//    final_mac[0], final_mac[1], final_mac[2],
-//    final_mac[3], final_mac[4], final_mac[5]);
-
-//  trace_identified_eth_mac("random.mac.e");
-
-//  //cspi_set_par(identified_eth_mac());
-//  //dm9051_set_mac(identified_eth_mac());
-//  dm9051_set_mac(final_mac);
 }
 
 /* =========================================================================
@@ -632,7 +577,6 @@ static const uint8_t *cspi_macaddr_process(const uint8_t *param_adr)
 
 static const uint8_t *init_setup(const uint8_t *adr)
 {
-  //run_data.core.dev_found = DMS_NETCARD_FOUND;
   cspi_core_reset();
   phc_start_clock();
   if (!cspi_macaddr_process(adr))
@@ -746,7 +690,6 @@ void dm9051_phc_start_clock(void)
 	init_phc_random();
 }
 
-
 static void init_phc_random(void)
 {
   cspi_core_reset();
@@ -757,14 +700,8 @@ void phc_ptptime_gettime(struct ptptime_t *timestamp)
 {
 	int i;
 	uint8_t g_time_buf[8];
-  // 1. Write MAC register 0x61 to reset index (bit.7=1), Reset Register 68H Index.
-  // dm9051_cspi_write_reg(0x61, 0x80);
-  // Setup register 0x61 to 0x84, Read PTP Clock Time(bit.2=1)
-  // buf[0] = 0x84;
   hal_write_register(0x61, 0x84);
 
-  // Read register 0x68, PTP Clock read data (index 0x0 - index 0x7)
-  // for loop 8 times to read 8 bytes
   for(i = 0; i < 8; i++)
   {
     g_time_buf[i] = hal_read_register(0x68);
@@ -778,15 +715,12 @@ void phc_start_clock(void)
 {
 	#define TIMER_SEC_COUNT		1000 //CLOCK_SECOND
 	#define TIMER_MINISEC_COUNT	(TIMER_SEC_COUNT/1000)
-	
+
 	if (dm9051_is_dm9051a()) {
 
 		/* dm9051a_init_ptp()= PTP restart sequence */
 		hal_write_register(0x60, 0x01); /* PTP restart bit */
 
-		//delay_ms(1);= 
-		//	now = clock_time();
-		//	while ((clock_time() - now) < (CLOCK_SECOND/1000)) ;
 		hal_sw_delay_ms(TIMER_MINISEC_COUNT);
 
 		hal_write_register(0x60, 0x00);
@@ -864,10 +798,6 @@ static uint16_t cspi_rx_head(void)
   hal_read_data(receivedata, 4);
   hal_write_register(DM9051_ISR, 0x80);
 
-//.
-//  memcpy(rx_header, receivedata, 4); //#if APP_DM9006_RAW_CAPTURE//#endif
-//dm_reserve_input_head_and_time(receivedata);
-
   return rx_head_takelen(receivedata);
 }
 
@@ -879,10 +809,6 @@ static uint16_t cspi_rx_read(uint8_t *buff, uint16_t rx_len)
     hal_write_register(DM9051_ISR, 0x80);
     BUS_OPS1(bus_work, buff, PAD_LEN(rx_len));
 
-//#if APP_DM9006_RAW_CAPTURE//#endif
-//if (dm9006_capture_matches(buff, rx_len, rx_len)) { //dummy now, no check now
-//  dm_reserve_input_hexdump(buff, rx_len); //'uip_buf'
-//}
     return rx_len;
   }
   return 0;
@@ -995,21 +921,16 @@ uint16_t env_evaluate_rxb_zero(uint8_t rxbyte)
 uint8_t hw_env_rx_ready(void)
 {
 	uint16_t isrs = 0x80;
-	//uint16_t imrs;
 	if (cspi_rx_ready()) {
-//		histc_by_rxb++;
 		isrs = hal_read_register(DM9051_ISR);
-		//imrs = hal_read_register(DM9051_IMR);
 		if (isrs != 0x80) {
 			  uint16_t dummy_rwpa, rd_now;
 			  dm9051_read_rx_pointers(&dummy_rwpa, &rd_now);
-			
-			//if (!(histc_by_rxb % 50)) { //!(histc_by_rxb % 300)
+
 			if (rx_pointers_equ(dummy_rwpa, rd_now))
 				DM9051_LOG("_rx_extra [.][by rxb,] [CHK x/%d][isr %02x] fnd (rxptrs %04x/%04x) Also call to dm9051_rx()\r\n",
 					/*histc_by_rxb,*/ NEQ_TIMES_RXPTR_HINT_TO_RST, isrs, dummy_rwpa, rd_now);
 			return 1; //return;
-			//}
 		}
 	}
 	return 0; //return;
@@ -1022,20 +943,15 @@ static void atm_print_known(const char *format, ...)
 uint8_t hw_env_diff_rxptr(void)
 {
 	uint16_t isrs = 0x80;
-	//uint16_t imrs;
 	uint16_t dummy_rwpa, rd_now;
 	dm9051_read_rx_pointers(&dummy_rwpa, &rd_now);
 	if (!rx_pointers_equ(dummy_rwpa, rd_now)) {
-		//histc_by_ptrs_nequ++;
 		isrs = hal_read_register(DM9051_ISR);
-		//imrs = hal_read_register(DM9051_IMR);
 		/* fnd, very early
 		 */
 		if (/*(!(histc_by_ptrs_nequ % 100) && (histc_by_ptrs_nequ != histc_by_ptrs_nequ_save)) ||*/ isrs != 0x80) {
-			//histc_by_ptrs_nequ_save = histc_by_ptrs_nequ;
 			if (isrs & 0x01) {
 				atm_print_known("rx_extra_task [..] So call to dm9051_rx()\r\n");
-				//has_diff_rxptr = 1;
 				return 1;
 			}
 		}
@@ -1046,10 +962,8 @@ uint8_t hw_env_diff_rxptr(void)
 uint8_t hw_env_isr_rt(uint16_t *p_isr)
 {
 	*p_isr = hal_read_register(DM9051_ISR);
-//	imrs = hal_read_register(DM9051_IMR);
-	
-	//if ((isrs & 0x7f) & 0x01) 
-	if ((*p_isr & 0x81) == 0x81) 
+
+	if ((*p_isr & 0x81) == 0x81)
 	{
 		return 1;
 	}
@@ -1309,9 +1223,8 @@ uint16_t dm9051_probe(void)
 {
 	hal_sw_delay_init(); //hal_delay_init() //hal_sw_delay_init() //hal_system_delay_init()
 	hal_platform_reset();
-	
+
 	do {
-		//uint8_t rev = hal_read_register(0x5c);
 		uint16_t pid = cspi_get_chipid();
 		if (pid == 0x9051)
 			dm9051_dev_found = DMS_NETCARD_FOUND;
@@ -1328,7 +1241,7 @@ uint16_t dm9051_probe(void)
  *         MAC address configuration and basic setup
  */
 const uint8_t *dm9051_init(const uint8_t *adr)
-{ 
+{
   hal_transport_info(HAL_TRANSPORT_INFO_TYPE);
   return init_setup(adr);
 }
@@ -1379,7 +1292,6 @@ uint16_t dm9051_rx(uint8_t *buf)
 {
   uint16_t rx_len;
   struct dm9051_rx_error rx_error;
-//  if (dm9051_interrupt_get()) {
 
   cspi_set_tier1_reset(0);
   if (dm9051_rx_error_take(&rx_error))
@@ -1402,14 +1314,7 @@ recover_rx:
   hal_interrupt_enable();
   cspi_core_start1();
   return 0;
-//#if defined(DMPLUG_INT)
-//#else
-//  if (toolbox_rx_ready()) //Only support polling
-//    return cspi_rx_read(buf, cspi_rx_head());
-//  return 0;
-//#endif
 
-//  }
 }
 
 /**
