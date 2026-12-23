@@ -21,7 +21,7 @@ void dm9051_cspi_set_recv(void);
 void dm9051_cspi_set_mar(void);
 void dm9051_cspi_set_rcr(int force_rcr_all);
 void dm9051_cspi_set_fcr(void);
-void dm9051_cspi_disble_irq(void);
+void dm9051_cspi_disable_irq(void);
 void dm9051_cspi_enable_irq(uint16_t *isr);
 void dm9051_imr_enab(void);
 void dm9051_imr_disab(void);
