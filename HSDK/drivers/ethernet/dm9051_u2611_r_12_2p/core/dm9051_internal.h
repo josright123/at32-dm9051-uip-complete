@@ -35,8 +35,6 @@ uint16_t dm9051_cspi_get_chipid(void);
 uint16_t dm9051_cspi_get_status(void);
 uint16_t dm9051_cspi_get_rwpa(void);
 uint16_t dm9051_cspi_get_mrrl(void);
-void dm9051_cspi_write_regs(uint8_t reg, const uint8_t *buf, uint16_t len);
-void dm9051_cspi_read_regs(uint8_t reg, uint8_t *buf, uint16_t len);
 void dm9051_cspi_soft_default(void);
 uint16_t dm9051_cspi_phy_read(uint16_t reg);
 void dm9051_cspi_phy_write(uint16_t reg, uint16_t value);
