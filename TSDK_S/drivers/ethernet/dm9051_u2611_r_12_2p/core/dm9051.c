@@ -1,3 +1,17 @@
+/* =========================================================================
+ * Contents (Phase 4 naming/cleanup; core-private helpers are static)
+ *   1. Private state and version helpers
+ *   2. Register and PHY access
+ *   3. Lifecycle and reset
+ *   4. MAC identity
+ *   5. Initialization sequence
+ *   6. PHC / PTP
+ *   7. RX path
+ *   8. TX path
+ *   9. Public API
+ * ========================================================================= */
+
+
 /**
  * @file     dm9051.c
  * @brief    DM9051 Ethernet Controller Driver for uip, LWIP TCP/IP Stack
@@ -21,9 +35,88 @@
  * @note    First verification: AT32F415
  */
 #include <stdio.h>
+#include <stdarg.h>
+#include <stdlib.h>
 #include <string.h>
 #include "dm9051_internal.h"
 #include "dm9051.h"
+#include "dm9051_phc.h"
+
+
+/* =========================================================================
+ * 1. Private state and version helpers
+ * ========================================================================= */
+
+/* Private types and macros (moved from dm9051_internal.h in Phase 3). */
+enum dm9051_rx_error_reason {
+	DM9051_RX_ERROR_NONE = 0,
+	DM9051_RX_ERROR_STATUS,
+	DM9051_RX_ERROR_LENGTH,
+	DM9051_RX_ERROR_RB_ACCUMULATION,
+	DM9051_RX_ERROR_RB_UNEXPECTED
+};
+
+struct dm9051_rx_error {
+	enum dm9051_rx_error_reason reason;
+	uint16_t value;
+};
+
+#define DRVBUF_POOL_BUFSIZE        (1514 + 4)
+#define TX_CM_HEADLEN              4
+#define TIMES_TO_RST               10
+#define DM9051_PHY                 (0x40)
+#define DM9051_PKT_RDY             (0x01)
+#define DM9051_RX_BREAK(expression, handler) \
+	do { \
+		if ((expression)) { \
+			handler; \
+		} \
+	} while (0)
+#define NEQ_TIMES_RXPTR_HINT_TO_RST  3
+#define SET_TXPL(l)                cspi_tx_len(l)
+#define PAD_LEN(len)               len
+#define BUS_SETUP1(f)
+#define BUS_OPS1(f, bf, l)
+
+/* Forward declarations for core-private helpers. */
+static int validate_macaddr(const uint8_t *adr);
+static uint8_t *identified_eth_mac(void);
+static uint8_t *identify_eth_mac(const mac_t param);
+static void check_force_stop(void);
+static void cspi_phycore_on(uint16_t nms);
+static void cspi_ncr_reset(uint16_t nms);
+static void cspi_core_reset(void);
+static const uint8_t *cspi_macaddr_process(const uint8_t *param_adr);
+static void cspi_core_start1(void);
+static void init_phc_random(void);
+static const uint8_t *init_setup(const uint8_t *adr);
+static const uint8_t *init_setup_mac(const uint8_t *adr);
+static uint16_t cspi_get_chipid(void);
+static void cspi_get_par(uint8_t *adr);
+static void cspi_set_par(const uint8_t *adr);
+static uint16_t cspi_get_rwpa(void);
+static uint16_t cspi_get_mrrl(void);
+static void dm9051_read_rx_pointers(uint16_t *rwpa_wt, uint16_t *mdra_rd);
+static void cspi_set_tier1_reset(uint8_t flg);
+static void tx_compl_timeout(uint8_t tcr_wr, uint32_t timeout_us);
+static int dm9051_rx_error_take(struct dm9051_rx_error *error);
+static int rx_pointers_equ(uint16_t dummy_rwpa, uint16_t rd_now);
+static uint16_t rx_head_takelen(uint8_t *receivedata);
+static uint16_t cspi_rx_head(void);
+static uint16_t cspi_rx_read(uint8_t *buff, uint16_t rx_len);
+static uint16_t cspi_tx_len(uint16_t len);
+static uint16_t cspi_tx_packet_len(uint16_t len);
+static void cspi_tx_write(uint8_t *buf, uint16_t len);
+static uint8_t cspi_read_rxb(void);
+static int cspi_rx_ready(void);
+
+static int dm9051_dev_found = DMS_NETCARD_NOT_YET;
+
+static mac_t final_mac = {0, 0, 0, 0, 0, 0};
+
+static struct dm9051_rx_error rx_error;
+
+static uint8_t tier1_rst;
 
 /* =========================================================================
  * Version Information
@@ -70,6 +163,672 @@ static void dm_porting_info(void)
   DM9051_LOG("[Porting File] %s\r\n", __FILE__);
 }
 
+/* =========================================================================
+ * 2. Register and PHY access
+ * ========================================================================= */
+
+static void cspi_write_regs(uint8_t reg, const uint8_t *buf, uint16_t len)
+{
+  uint16_t i;
+
+  for (i = 0; i < len; i++, reg++)
+  {
+    hal_write_register(reg, buf[i]);
+  }
+}
+
+static void cspi_read_regs(uint8_t reg, uint8_t *buf, uint16_t len)
+{
+  uint16_t i;
+
+  for (i = 0; i < len; i++, reg++)
+  {
+    buf[i] = hal_read_register(reg);
+  }
+}
+
+static uint16_t cspi_get_chipid(void)
+{
+  uint8_t buff[2];
+
+  cspi_read_regs(DM9051_PIDL, buff, 2);
+  return buff[0] | buff[1] << 8;
+}
+
+void dm9051_cspi_phy_write(uint16_t reg, uint16_t value)
+{
+  int w = 0;
+
+  hal_write_register(DM9051_EPAR, DM9051_PHY | reg);
+  hal_write_register(DM9051_EPDRL, (value & 0xff));
+  hal_write_register(DM9051_EPDRH, ((value >> 8) & 0xff));
+  hal_write_register(DM9051_EPCR, 0xa);
+  hal_sw_delay_us(1);
+
+  while (hal_read_register(DM9051_EPCR) & 0x1)
+  {
+    hal_sw_delay_us(1);
+    if (++w >= 500)
+      break; // Timeout
+  }
+
+  hal_write_register(DM9051_EPCR, 0x0);
+}
+
+static void cspi_get_par(uint8_t *adr)
+{
+  cspi_read_regs(DM9051_PAR, adr, 6);
+}
+
+static void cspi_set_par(const uint8_t *adr)
+{
+  cspi_write_regs(DM9051_PAR, adr, 6);
+}
+
+static uint16_t cspi_get_rwpa(void) // wt
+{
+  return (uint16_t)hal_read_register(DM9051_RWPAL) |     /* 0x24 */
+         (uint16_t)hal_read_register(DM9051_RWPAH) << 8; /* 0x25 */
+}
+
+static uint16_t cspi_get_mrrl(void) // rd
+{
+  return (uint16_t)hal_read_register(DM9051_MRRL) |     /* 0x74 */
+         (uint16_t)hal_read_register(DM9051_MRRH) << 8; /* 0x75 */
+}
+
+static void dm9051_read_rx_pointers(uint16_t *rwpa_wt, uint16_t *mdra_rd)
+{
+  *rwpa_wt = cspi_get_rwpa();
+  *mdra_rd = cspi_get_mrrl();
+}
+
+/* =========================================================================
+ * 3. Lifecycle and reset
+ * ========================================================================= */
+
+void dm9051_force_stop(void)
+{
+	if (!dm9051_dev_found)
+		check_force_stop();
+}
+
+/* run_data.core.dev_found, v.s.
+ * dm9051_inf->force_stop_if_dm9051_not_found
+ */
+static void check_force_stop(void)
+{
+  if (dm9051_inf->force_stop_if_dm9051_not_found)
+  {
+    while (1)
+      ; /* System halt — DM9051 not found */
+  }
+}
+
+static void cspi_phycore_on(uint16_t nms)
+{
+  hal_write_register(DM9051_GPR, 0x00); /* Power on PHY */
+  hal_sw_delay_ms(nms);
+}
+
+static void ncr_compl_timeout(uint32_t timeout_ms)
+{
+	while (timeout_ms)
+	{
+		timeout_ms--;
+		hal_sw_delay_ms(1);
+		if (!(hal_read_register(DM9051_NCR) & DM9051_NCR_RESET))
+			return;
+		if (!timeout_ms)
+			DM9051_LOG("ncr_compl_timeout(uint32_t timeout_ms) -- Check condition!\r\n");
+	}
+}
+
+static void cspi_ncr_reset(uint16_t nms)
+{
+  hal_write_register(DM9051_NCR, DM9051_NCR_RESET);
+  ncr_compl_timeout(nms);
+}
+
+static void cspi_core_reset(void)
+{
+  cspi_phycore_on(25);
+  cspi_ncr_reset(5);
+  dm9051_cspi_soft_default();
+}
+
+static void cspi_core_start1(void)
+{
+  dm9051_cspi_set_recv();
+}
+
+static void cspi_set_tier1_reset(uint8_t flg)
+{
+	tier1_rst = flg;
+}
+
+uint8_t dm9051_tier1_reset(void)
+{
+	return tier1_rst;
+}
+
+/* =========================================================================
+ * 4. MAC identity
+ * ========================================================================= */
+
+static int is_zero_ether_addr(const uint8_t *addr)
+{
+	return (*(const uint16_t *)(addr + 0) |
+		*(const uint16_t *)(addr + 2) |
+		*(const uint16_t *)(addr + 4)) == 0;
+}
+
+static int validate_macaddr(const uint8_t *adr)
+{
+	return (!(0x01 & adr[0]) && !is_zero_ether_addr(adr));
+}
+
+#define trace_print_eth_mac(s, adr)                          \
+  DM9051_LOG("%s mac address %02x:%02x:%02x:%02x:%02x:%02x\r\n", \
+         s, adr[0], adr[1], adr[2], adr[3], adr[4], adr[5])
+#define trace_identified_eth_mac(head)                                                 \
+  do                                                                              \
+  {                                                                               \
+    uint8_t addr[6];                                                              \
+    memcpy(addr, identified_eth_mac(), MAC_ADDR_LENGTH); /*only for a trace log*/ \
+    trace_print_eth_mac(head, addr);                                              \
+  } while (0)
+
+static uint8_t *identified_eth_mac(void) // dr_mget_final_mac()
+{
+  return final_mac;
+}
+
+static uint8_t *identify_eth_mac(const mac_t param) // dr_mset_final_mac()
+{
+//  if (param)
+    memcpy(final_mac, param, MAC_ADDR_LENGTH);
+//  else
+//  {
+//    /* random to chip */
+//	uint32_t rand_val;
+//	if (tapdev == DM9051A_REV) {
+//		rand_val = phc_generate_random_number();
+//	} else {
+//		rand_val = //(rand() & 0xff) << 16 + (rand() & 0xff) << 8 + (rand() & 0xff);
+//					phc_generate_random_number();
+//	}
+
+//    final_mac[0] = 0x00;
+//    final_mac[1] = 0x60;
+//    final_mac[2] = 0x6e;
+//    final_mac[3] = (rand_val >> 16) & 0xff; //(uint8_t)rand() + 0; /*need real random*/
+//    final_mac[4] = (rand_val >> 8) & 0xff; //(uint8_t)rand() + 1; /*need real random*/
+//    final_mac[5] = rand_val & 0xff; //(uint8_t)rand() + 2; /*need real random*/
+////DM9051_LOG("NON DM9051A_REV, identify_eth_mac.s1 (rand_val >> 16) & 0xff = %x\r\n", (rand_val >> 16) & 0xff);
+////DM9051_LOG("NON DM9051A_REV, identify_eth_mac.s2 (rand_val >> 8) & 0xff = %x\r\n", (rand_val >> 8) & 0xff);
+////DM9051_LOG("NON DM9051A_REV, identify_eth_mac.s3 (rand_val >> 0) & 0xff = %x\r\n", rand_val & 0xff);
+////DM9051_LOG(" #-------------- identify_eth_mac(if to Pre-fetch); random mac %02x%02x%02x %02x%02x%02x ---\r\n",
+////    final_mac[0], final_mac[1], final_mac[2], final_mac[3], final_mac[4], final_mac[5]);
+//  }
+  return final_mac;
+}
+
+static const uint8_t *cspi_macaddr_process(const uint8_t *param_adr)
+{
+  //uint8_t *p = 
+//  identify_eth_mac(NULL);
+//  DM9051_LOG(" #-------------- random gen mac %02x%02x%02x %02X%02X%02X ---\r\n",
+//	final_mac[0], final_mac[1], final_mac[2], final_mac[3], final_mac[4], final_mac[5]);
+//  DM9051_LOG(" #-------------- random gen mac %02x%02x%02x %02X%02X%02X ---\r\n",
+//	final_mac[0], final_mac[1], final_mac[2], final_mac[3], final_mac[4], final_mac[5]);
+
+  if (param_adr) {
+    DM9051_LOG(" #-------------- init_setup(); eeprom mac %02x%02x%02x %02x%02x%02x ---\r\n",
+      param_adr[0], param_adr[1], param_adr[2],
+      param_adr[3], param_adr[4], param_adr[5]);
+
+    //if (validate_macaddr(param_adr))
+    //{
+    //  identify_eth_mac(param_adr);
+    //  cspi_set_par(identified_eth_mac());
+    //  return;
+    //}
+	if (dm9051_set_mac(param_adr)) {
+		identify_eth_mac(param_adr);
+		return param_adr;
+	}
+  }
+
+  do {
+	  uint8_t c_adr[6];
+	  uint8_t valid = dm9051_get_mac(c_adr);
+	  DM9051_LOG(" #-------------- init_setup(); efuse mac %02x%02x%02x %02x%02x%02x ---\r\n",
+		c_adr[0], c_adr[1], c_adr[2],
+		c_adr[3], c_adr[4], c_adr[5]);
+	  if (valid) {
+		identify_eth_mac(c_adr);
+		return identified_eth_mac();
+	  }
+	  trace_print_eth_mac("invalid.mac.s", c_adr);
+  } while(0);
+  
+  return NULL;
+//  //already is:
+//  //final_mac[0] = 0x00;
+//  //final_mac[1] = 0x60;
+//  //final_mac[2] = 0x6e;
+//  //final_mac[3] = (init_random_number >> 16) & 0xff;
+//  //final_mac[4] = (init_random_number >> 8) & 0xff;
+//  //final_mac[5] = init_random_number & 0xff;
+
+//  DM9051_LOG(" #-------------- init_setup(); finally random mac %02x%02x%02x %02x%02x%02x ---\r\n",
+//    final_mac[0], final_mac[1], final_mac[2],
+//    final_mac[3], final_mac[4], final_mac[5]);
+
+//  trace_identified_eth_mac("random.mac.e");
+
+//  //cspi_set_par(identified_eth_mac());
+//  //dm9051_set_mac(identified_eth_mac());
+//  dm9051_set_mac(final_mac);
+}
+
+/* =========================================================================
+ * 5. Initialization sequence
+ * ========================================================================= */
+
+static const uint8_t *init_setup(const uint8_t *adr)
+{
+  //run_data.core.dev_found = DMS_NETCARD_FOUND;
+  cspi_core_reset();
+  phc_start_clock();
+  if (!cspi_macaddr_process(adr))
+	return NULL;
+  hal_interrupt_event_clear();
+  hal_interrupt_enable();
+  cspi_core_start1();
+  return identified_eth_mac();
+}
+
+static const uint8_t *init_setup_mac(const uint8_t *adr)
+{
+  cspi_macaddr_process(adr);
+  hal_interrupt_event_clear();
+  hal_interrupt_enable();
+  cspi_core_start1();
+  return identified_eth_mac();
+}
+
+/* =========================================================================
+ * 6. PHC / PTP
+ * ========================================================================= */
+
+void dm9051_phc_start_clock(void)
+{
+	init_phc_random();
+}
+
+
+static void init_phc_random(void)
+{
+  cspi_core_reset();
+  phc_start_clock();
+}
+
+void phc_ptptime_gettime(struct ptptime_t *timestamp)
+{
+	int i;
+	uint8_t g_time_buf[8];
+  // 1. Write MAC register 0x61 to reset index (bit.7=1), Reset Register 68H Index.
+  // dm9051_cspi_write_reg(0x61, 0x80);
+  // Setup register 0x61 to 0x84, Read PTP Clock Time(bit.2=1)
+  // buf[0] = 0x84;
+  hal_write_register(0x61, 0x84);
+
+  // Read register 0x68, PTP Clock read data (index 0x0 - index 0x7)
+  // for loop 8 times to read 8 bytes
+  for(i = 0; i < 8; i++)
+  {
+    g_time_buf[i] = hal_read_register(0x68);
+  }
+  timestamp->tv_nsec = (uint32_t)g_time_buf[0] | (uint32_t)g_time_buf[1] << 8 | (uint32_t)g_time_buf[2] << 16 | (uint32_t)g_time_buf[3] << 24;
+  timestamp->tv_sec = (uint32_t)g_time_buf[4] | (uint32_t)g_time_buf[5] << 8 | (uint32_t)g_time_buf[6] << 16 | (uint32_t)g_time_buf[7] << 24;
+
+}
+
+void phc_start_clock(void)
+{
+	#define TIMER_SEC_COUNT		1000 //CLOCK_SECOND
+	#define TIMER_MINISEC_COUNT	(TIMER_SEC_COUNT/1000)
+	
+	if (dm9051_is_dm9051a()) {
+
+		/* dm9051a_init_ptp()= PTP restart sequence */
+		hal_write_register(0x60, 0x01); /* PTP restart bit */
+
+		//delay_ms(1);= 
+		//	now = clock_time();
+		//	while ((clock_time() - now) < (CLOCK_SECOND/1000)) ;
+		hal_sw_delay_ms(TIMER_MINISEC_COUNT);
+
+		hal_write_register(0x60, 0x00);
+
+		/* Enable PTP functionality */
+		hal_write_register(0x61, 0x01); /* PTP Enable */
+	}
+}
+
+/* =========================================================================
+ * 7. RX path
+ * ========================================================================= */
+
+static uint16_t dm9051_rx_report_error(enum dm9051_rx_error_reason reason,
+						       uint16_t value)
+{
+	rx_error.reason = reason;
+	rx_error.value = value;
+
+	switch (reason) {
+	case DM9051_RX_ERROR_STATUS:
+		DM9051_LOG("_dm9051f rx_status error : 0x%02x\r\n", value);
+		break;
+	case DM9051_RX_ERROR_LENGTH:
+		DM9051_LOG("_dm9051f rx_len error : %u\r\n", value);
+		break;
+	case DM9051_RX_ERROR_RB_ACCUMULATION:
+		DM9051_LOG("_dm9051f rxb error accumulation times : %u\r\n", value);
+		break;
+	case DM9051_RX_ERROR_RB_UNEXPECTED:
+		DM9051_LOG("dm9 impossible path error times : %u\r\n", value);
+		break;
+	default:
+		break;
+	}
+	return 0;
+}
+
+static int dm9051_rx_error_take(struct dm9051_rx_error *error)
+{
+	if (rx_error.reason == DM9051_RX_ERROR_NONE)
+		return 0;
+
+	*error = rx_error;
+	rx_error.reason = DM9051_RX_ERROR_NONE;
+	rx_error.value = 0;
+	return 1;
+}
+
+static int rx_pointers_equ(uint16_t dummy_rwpa, uint16_t rd_now)
+{
+  return dummy_rwpa == rd_now;
+}
+
+static uint16_t rx_head_takelen(uint8_t *receivedata)
+{
+  uint16_t rx_len;
+  uint8_t rx_status;
+
+  rx_status = receivedata[1];
+  rx_len = receivedata[2] + (receivedata[3] << 8);
+
+  DM9051_RX_BREAK((rx_status & RSR_ERR_BITS),
+		  return dm9051_rx_report_error(DM9051_RX_ERROR_STATUS,
+						 rx_status));
+  DM9051_RX_BREAK((rx_len > DRVBUF_POOL_BUFSIZE),
+		  return dm9051_rx_report_error(DM9051_RX_ERROR_LENGTH,
+						 rx_len));
+  return rx_len;
+}
+
+static uint16_t cspi_rx_head(void)
+{
+  uint8_t receivedata[4];
+  hal_read_data(receivedata, 4);
+  hal_write_register(DM9051_ISR, 0x80);
+
+//.
+//  memcpy(rx_header, receivedata, 4); //#if APP_DM9006_RAW_CAPTURE//#endif
+//dm_reserve_input_head_and_time(receivedata);
+
+  return rx_head_takelen(receivedata);
+}
+
+static uint16_t cspi_rx_read(uint8_t *buff, uint16_t rx_len)
+{
+  if (rx_len)
+  {
+    hal_read_data(buff, PAD_LEN(rx_len));
+    hal_write_register(DM9051_ISR, 0x80);
+    BUS_OPS1(bus_work, buff, PAD_LEN(rx_len));
+
+//#if APP_DM9006_RAW_CAPTURE//#endif
+//if (dm9006_capture_matches(buff, rx_len, rx_len)) { //dummy now, no check now
+//  dm_reserve_input_hexdump(buff, rx_len); //'uip_buf'
+//}
+    return rx_len;
+  }
+  return 0;
+}
+
+static uint8_t cspi_read_rxb(void)
+{
+  hal_read_register(DM9051_MRCMDX);
+  return hal_read_register(DM9051_MRCMDX);
+}
+
+static int cspi_rx_ready(void)
+{
+  uint8_t rxbyte; //= 0x25;
+
+  /* Read and validate RX byte */
+  rxbyte = cspi_read_rxb();
+
+  if (dm9051_inf->rx_checksuming)
+  {
+    DM9051_RX_BREAK(((rxbyte & 0x03) != DM9051_PKT_RDY && rxbyte != 0), // Need a suitable value instead.
+                    return env_evaluate_rxb(rxbyte));
+  }
+  else
+    DM9051_RX_BREAK((rxbyte != DM9051_PKT_RDY && rxbyte != 0),
+                    return env_evaluate_rxb(rxbyte));
+
+  DM9051_RX_BREAK((rxbyte == 0),
+                  return env_evaluate_rxb_zero(rxbyte));
+
+  return 1;
+}
+
+static void dm9051_show_rxbstatistic(uint8_t *htc, int n)
+{
+  int i;
+
+  DM9051_LOG("SHW rxbStatistic, 254 wrngs\r\n");
+
+  for (i = 0; i < (n + 2); i++)
+  {
+    if (!(i % 32) && i)
+      DM9051_LOG("\r\n");
+    if (!(i % 32) || !(i % 16))
+      DM9051_LOG("%02x:", i);
+    if (!(i % 8))
+      DM9051_LOG(" ");
+    if (i == 0 || i == 1)
+    {
+      DM9051_LOG("  ");
+      continue;
+    }
+
+    /* (drv_print && PRINT_SEMA == SEMA_ON)? */
+    DM9051_LOG("%d ", htc[i - 2]);
+  }
+  DM9051_LOG("\r\n");
+}
+
+static uint8_t ret_fire_time(uint8_t *histc, int csize, int i, uint8_t rxb)
+{
+  DM9051_LOG(" _dm9051f rxb %02x (times %2d)%c\r\n",
+         rxb, histc[i],
+         (histc[i] == 2) ? '*' : ' ');
+
+  if (histc[i] >= TIMES_TO_RST)
+  {
+    dm9051_show_rxbstatistic(histc, csize);
+    histc[i] = 1;
+    return TIMES_TO_RST;
+  }
+
+  return 0;
+}
+
+uint16_t env_evaluate_rxb(uint8_t rxb)
+{
+  int i;
+  static uint8_t histc[254] = {0};
+  uint8_t times = 1;
+
+  for (i = 0; i < sizeof(histc); i++)
+  {
+    if (rxb == (i + 2))
+    {
+      histc[i]++;
+      times = ret_fire_time(histc, sizeof(histc), i, rxb);
+
+      if (times == 0)
+        return 0;
+
+      return dm9051_rx_report_error(DM9051_RX_ERROR_RB_ACCUMULATION,
+					     times);
+    }
+  }
+
+  return dm9051_rx_report_error(DM9051_RX_ERROR_RB_UNEXPECTED, times);
+}
+
+uint16_t env_evaluate_rxb_zero(uint8_t rxbyte)
+{
+  uint16_t dummy_rwpa, rd_now;
+
+  dm9051_read_rx_pointers(&dummy_rwpa, &rd_now);
+  if (rx_pointers_equ(dummy_rwpa, rd_now))
+	  return 0;
+  return 0;
+}
+
+uint8_t hw_env_rx_ready(void)
+{
+	uint16_t isrs = 0x80;
+	//uint16_t imrs;
+	if (cspi_rx_ready()) {
+//		histc_by_rxb++;
+		isrs = hal_read_register(DM9051_ISR);
+		//imrs = hal_read_register(DM9051_IMR);
+		if (isrs != 0x80) {
+			  uint16_t dummy_rwpa, rd_now;
+			  dm9051_read_rx_pointers(&dummy_rwpa, &rd_now);
+			
+			//if (!(histc_by_rxb % 50)) { //!(histc_by_rxb % 300)
+			if (rx_pointers_equ(dummy_rwpa, rd_now))
+				DM9051_LOG("_rx_extra [.][by rxb,] [CHK x/%d][isr %02x] fnd (rxptrs %04x/%04x) Also call to dm9051_rx()\r\n",
+					/*histc_by_rxb,*/ NEQ_TIMES_RXPTR_HINT_TO_RST, isrs, dummy_rwpa, rd_now);
+			return 1; //return;
+			//}
+		}
+	}
+	return 0; //return;
+}
+
+static void atm_print_known(const char *format, ...)
+{
+}
+
+uint8_t hw_env_diff_rxptr(void)
+{
+	uint16_t isrs = 0x80;
+	//uint16_t imrs;
+	uint16_t dummy_rwpa, rd_now;
+	dm9051_read_rx_pointers(&dummy_rwpa, &rd_now);
+	if (!rx_pointers_equ(dummy_rwpa, rd_now)) {
+		//histc_by_ptrs_nequ++;
+		isrs = hal_read_register(DM9051_ISR);
+		//imrs = hal_read_register(DM9051_IMR);
+		/* fnd, very early
+		 */
+		if (/*(!(histc_by_ptrs_nequ % 100) && (histc_by_ptrs_nequ != histc_by_ptrs_nequ_save)) ||*/ isrs != 0x80) {
+			//histc_by_ptrs_nequ_save = histc_by_ptrs_nequ;
+			if (isrs & 0x01) {
+				atm_print_known("rx_extra_task [..] So call to dm9051_rx()\r\n");
+				//has_diff_rxptr = 1;
+				return 1;
+			}
+		}
+	}
+	return 0; //return;
+}
+
+uint8_t hw_env_isr_rt(uint16_t *p_isr)
+{
+	*p_isr = hal_read_register(DM9051_ISR);
+//	imrs = hal_read_register(DM9051_IMR);
+	
+	//if ((isrs & 0x7f) & 0x01) 
+	if ((*p_isr & 0x81) == 0x81) 
+	{
+		return 1;
+	}
+	return 0;
+}
+
+/* =========================================================================
+ * 8. TX path
+ * ========================================================================= */
+
+void tx_pointer_timeout(uint32_t timeout_us)
+{
+	hal_write_register(0x55, 0x02);
+	while (timeout_us) {
+		timeout_us--;
+		hal_sw_delay_us(1);
+		if (!(hal_read_register(0x55) & 0x02))
+			return;
+		if (!timeout_us)
+			DM9051_LOG("tx_chk_timeout(uint32_t timeout_us) -- Check condition!\r\n");
+	}
+}
+
+static void tx_compl_timeout(uint8_t tcr_wr, uint32_t timeout_us)
+{
+	hal_write_register(DM9051_TCR, tcr_wr);
+	while (timeout_us) {
+		timeout_us--;
+		hal_sw_delay_us(1);
+		if (!(hal_read_register(DM9051_TCR) & TCR_TXREQ))
+			return;
+		if (!timeout_us)
+			DM9051_LOG("tx_chk_timeout(uint32_t timeout_us) -- Check condition!\r\n");
+	}
+}
+
+static uint16_t cspi_tx_len(uint16_t len)
+{
+  hal_write_register(DM9051_TXPLL, len & 0xff);
+  hal_write_register(DM9051_TXPLH, (len >> 8) & 0xff);
+  return len;
+}
+
+static uint16_t cspi_tx_packet_len(uint16_t len)
+{
+  return SET_TXPL(len);
+}
+
+static void cspi_tx_write(uint8_t *buf, uint16_t len)
+{
+  hal_write_data(buf, PAD_LEN(len));
+}
+
+/* =========================================================================
+ * 9. Public API
+ * ========================================================================= */
+
 char *dm9051_info(void)
 {
   char *str = dm_version_info();
@@ -104,7 +863,7 @@ uint16_t dm9051_probe(void)
 	
 	do {
 		//uint8_t rev = hal_read_register(0x5c);
-		uint16_t pid = dm9051_cspi_get_chipid();
+		uint16_t pid = cspi_get_chipid();
 		if (pid == 0x9051)
 			dm9051_dev_found = DMS_NETCARD_FOUND;
 		return pid;
@@ -125,9 +884,37 @@ const uint8_t *dm9051_init(const uint8_t *adr)
   return init_setup(adr);
 }
 
-const uint8_t *dm9051_setup_random(const uint8_t *adr)
+/* Set up MAC and start receiving without a core reset.
+ * (Formerly dm9051_setup_random(); it never generated a random MAC.) */
+const uint8_t *dm9051_setup_mac(const uint8_t *adr)
 {
 	return init_setup_mac(adr);
+}
+
+/* Deprecated alias kept for compatibility; use dm9051_setup_mac(). */
+const uint8_t *dm9051_setup_random(const uint8_t *adr)
+{
+	return dm9051_setup_mac(adr);
+}
+
+void dm9051_phy_write(uint16_t reg, uint16_t value)
+{
+	dm9051_cspi_phy_write(reg, value);
+}
+
+int dm9051_set_mac(const uint8_t *mac)
+{
+	if (!validate_macaddr(mac))
+		return 0;
+
+	cspi_set_par(mac);
+	return 1;
+}
+
+int dm9051_get_mac(uint8_t *mac)
+{
+	cspi_get_par(mac);
+	return validate_macaddr(mac);
 }
 
 /**
@@ -145,15 +932,15 @@ uint16_t dm9051_rx(uint8_t *buf)
   struct dm9051_rx_error rx_error;
 //  if (dm9051_interrupt_get()) {
 
-  dm9051_cspi_set_tier1_reset(0);
+  cspi_set_tier1_reset(0);
   if (dm9051_rx_error_take(&rx_error))
     goto recover_rx;
 
-  if (dm9051_cspi_rx_ready()) {
-    rx_len = dm9051_cspi_rx_head();
+  if (cspi_rx_ready()) {
+    rx_len = cspi_rx_head();
     if (dm9051_rx_error_take(&rx_error))
       goto recover_rx;
-    return dm9051_cspi_rx_read(buf, rx_len);
+    return cspi_rx_read(buf, rx_len);
   }
 
   if (dm9051_rx_error_take(&rx_error))
@@ -161,15 +948,15 @@ uint16_t dm9051_rx(uint8_t *buf)
   return 0;
 
 recover_rx:
-  dm9051_cspi_core_reset();
+  cspi_core_reset();
   hal_interrupt_event_clear();
   hal_interrupt_enable();
-  dm9051_cspi_core_start1();
+  cspi_core_start1();
   return 0;
 //#if defined(DMPLUG_INT)
 //#else
 //  if (toolbox_rx_ready()) //Only support polling
-//    return dm9051_cspi_rx_read(buf, dm9051_cspi_rx_head());
+//    return cspi_rx_read(buf, cspi_rx_head());
 //  return 0;
 //#endif
 
@@ -187,9 +974,9 @@ recover_rx:
  */
 void dm9051_tx(uint8_t *buf, uint16_t len)
 {
-  len = dm9051_cspi_tx_packet_len(len);
+  len = cspi_tx_packet_len(len);
   if (len) {
-	dm9051_cspi_tx_write(buf, len);
+	cspi_tx_write(buf, len);
 	tx_compl_timeout(TCR_TXREQ, 500);
   }
 }

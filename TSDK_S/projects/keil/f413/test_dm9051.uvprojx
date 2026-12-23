@@ -1458,19 +1458,9 @@
               <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core\dm9051_config.c</FilePath>
             </File>
             <File>
-              <FileName>dm9051_init.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core\dm9051_init.c</FilePath>
-            </File>
-            <File>
               <FileName>dm9051_phc.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core\dm9051_phc.c</FilePath>
-            </File>
-            <File>
-              <FileName>dm9051_rx.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core\dm9051_rx.c</FilePath>
             </File>
             <File>
               <FileName>hal.c</FileName>

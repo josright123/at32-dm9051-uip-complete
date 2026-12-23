@@ -9,7 +9,7 @@ struct ptptime_t {
 };
 
 void phc_ptptime_gettime(struct ptptime_t *timestamp);
-void phc_ptptime_settime(struct ptptime_t *timestamp);
+/* phc_ptptime_settime() is not implemented; declaration removed in Phase 4. */
 void phc_start_clock(void);
 
 #endif

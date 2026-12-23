@@ -34,13 +34,14 @@ uint16_t dm9051_probe(void);
 void dm9051_force_stop(void);
 void dm9051_phc_start_clock(void);
 const uint8_t *dm9051_init(const uint8_t *adr);
+const uint8_t *dm9051_setup_mac(const uint8_t *adr);
+/* Deprecated alias of dm9051_setup_mac(); generates no random MAC. */
 const uint8_t *dm9051_setup_random(const uint8_t *adr);
 uint16_t dm9051_rx(uint8_t *buf);
 void dm9051_tx(uint8_t *buf, uint16_t len);
 
 /* Address, link, PHY, interrupt, and optional diagnostics APIs. */
 void dm9051_igmp_ctrl(const uint32_t group, int op_action);
-void dm9051_read_regs_info(uint8_t *stat);
 int dm9051_set_mac(const uint8_t *mac);
 int dm9051_get_mac(uint8_t *mac);
 int dm9051_rx_rdy_reg(void);
@@ -53,8 +54,6 @@ void dm9051_interrupt_reset(void);
 void dm9051_interrupt_mask(void);
 void dm9051_interrupt_line_enable(void);
 uint8_t dm9051_tier1_reset(void);
-uint32_t dm9006_asked_current_duration(void);
-int dm9006_capture_poll(uint32_t now);
 
 #ifdef __cplusplus
 }

@@ -118,7 +118,7 @@ void dm9051_imr_enab(void)
   hal_write_register(DM9051_IMR, internal_active_interrupt_mode() == INPUT_MODE_POLL ? IMR_POL_DEFAULT : IMR_INT_DEFAULT);
 }
 
-void dm9051_cspi_disble_irq(void)
+void dm9051_cspi_disable_irq(void)
 {
   dm9051_imr_disab();
 }
@@ -174,7 +174,7 @@ int dm9051_interrupt_get(void)
 {
 #if defined(DMPLUG_INT)
   if (hal_interrupt_event_take()) {
-    dm9051_cspi_disble_irq();
+    dm9051_cspi_disable_irq();
     return 1;
   }
   return 0;
@@ -194,7 +194,7 @@ void dm9051_interrupt_reset(void)
 
 void dm9051_interrupt_mask(void)
 {
-	dm9051_cspi_disble_irq();
+	dm9051_cspi_disable_irq();
 }
 
 void dm9051_interrupt_line_enable(void)
