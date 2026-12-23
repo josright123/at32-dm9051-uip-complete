@@ -97,7 +97,7 @@
 #include "dm9051_config.h" //"DM9051.h"
 //#include "app_call.h"
 //#include "uip_keepalive.h"
-#include "dm9051_phc.h"
+//#include "dm9051_phc.h"
 
 #if UIP_CONF_IPV6
 #include "uip-neighbor.h"
