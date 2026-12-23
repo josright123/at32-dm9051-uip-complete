@@ -1,6 +1,7 @@
 #ifndef __HAL_SYSTEM_H__
 #define __HAL_SYSTEM_H__
 
+#include <stdio.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -58,7 +59,7 @@ int SER_PutChar(int ch);
 
 //void hhal_board_print(const char *format, ...);
 void hhal_board_print(const uint8_t *src, uint16_t len);
-void hal_print(const char *format, ...);
+#define hal_print printf //void hal_print(const char *format, ...);
 
 #ifdef __cplusplus
 }
