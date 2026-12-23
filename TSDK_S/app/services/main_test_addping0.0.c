@@ -12,6 +12,11 @@
 
 #define BUF ((struct uip_eth_hdr *)&uip_buf[0])
 
+void hal_print(const char *format, ...)
+{
+	printf(format);
+}
+
 int main(void)
 {
 	uint16_t pid;
