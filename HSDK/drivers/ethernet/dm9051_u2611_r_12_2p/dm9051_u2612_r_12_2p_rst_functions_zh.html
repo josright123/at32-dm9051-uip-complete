@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM9051 RST 功能指南 dm9051_u2612_r_12_2p</title>
+<style>
+  body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 0; color: #1a1a1a; line-height: 1.65; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 22px 56px; }
+  h1 { font-size: 1.55rem; margin-bottom: 4px; }
+  h2 { font-size: 1.15rem; margin-top: 34px; border-bottom: 2px solid #0b6e4f; padding-bottom: 4px; }
+  h3 { font-size: 1rem; margin-top: 22px; }
+  .sub { color: #555; margin-top: 0; }
+  pre { background: #f4f6f5; border: 1px solid #d8e0dc; border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92rem; }
+  th, td { border: 1px solid #d8e0dc; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef4f1; }
+  .note { background: #fff8e6; border-left: 4px solid #d9a400; padding: 10px 14px; margin: 14px 0; }
+  footer { color: #777; font-size: 0.85rem; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+<h1>DM9051 RST 功能指南（hhal_f413_rst8.c）</h1>
+<p class="sub">文件版次 <code>dm9051_u2612_r_12_2p</code>，對應驅動 <code>dm9051_u2611_r_12_2p</code> 的 <code>port/ahb1/hhal_f413_rst8.c</code>（55 行）。本檔是終端功能支持層的 reset 實作，應用程式不直接呼叫。</p>
+
+<h2>1. 定位：port 合約中的 reset</h2>
+<figure style="margin:12px 0;text-align:center"><svg xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:760px;height:auto" viewBox="0 0 760 340" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b6e4f"/></marker></defs>
+  <rect x="0" y="0" width="100%" style="max-width:760px;height:auto" fill="#ffffff"/>
+  <rect x="170" y="18" width="320" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="330" y="41" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">dm9051_probe()</text>
+  <text x="330" y="60" text-anchor="middle" font-size="12" fill="#555">晶片偵測：讀 chip ID 0x9051</text>
+  <line x1="330" y1="70" x2="330" y2="108" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="94" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f"></text>
+  <text x="520" y="94" font-size="13" fill="#333"></text>
+  <rect x="170" y="112" width="320" height="52" rx="8" fill="#fff4e0" stroke="#d9a400" stroke-width="2"/>
+  <text x="330" y="135" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">hal_platform_reset()</text>
+  <text x="330" y="154" text-anchor="middle" font-size="12" fill="#555">core/hal.c 中間抽象層</text>
+  <line x1="330" y1="164" x2="330" y2="202" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="188" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">DMPLUG_GPIO_RESET</text>
+  <text x="520" y="188" font-size="13" fill="#333">← 啟用時才走 GPIO reset</text>
+  <rect x="120" y="206" width="420" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="330" y="229" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">hhal_f413_rst8.c（本檔）</text>
+  <text x="330" y="248" text-anchor="middle" font-size="12" fill="#555">hhal_rst_lo() → 等 500 µs → hhal_rst_hi() → 等 250 µs</text>
+  <line x1="330" y1="258" x2="330" y2="286" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="277" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f"></text>
+  <text x="520" y="277" font-size="13" fill="#333"></text>
+  <rect x="170" y="290" width="320" height="52" rx="8" fill="#e8eef7" stroke="#3a5a8c" stroke-width="2"/>
+  <text x="330" y="313" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">PB8 — DM9051 RST 腳</text>
+  <text x="330" y="332" text-anchor="middle" font-size="12" fill="#555">推挽輸出、強驅動、閒置拉高</text>
+</svg>
+<figcaption style="color:#555;font-size:0.88rem">圖：定位 block diagram（rst_block.svg）</figcaption></figure>
+<p><code>dm9051_port.h</code> 對 reset 的合約只有三個函式：<code>hhal_rst_initialize()</code>、<code>hhal_rst_hi()</code>、<code>hhal_rst_lo()</code>。本檔以 AT32F413 的 <b>PB8</b> 實作之；若板子不用 GPIO reset，改選 <code>hhal_mcu_rst_none.c</code>（空實作），工程只能選一支。</p>
+
+<h2>2. 接腳與參數</h2>
+<p>程式定義（檔頭選用區塊）：</p>
+<pre><code>/* ------------------------------------------------------------------ */
+/* Board pin selection: change this block only.                        */
+/* Each item may also be overridden from the project preprocessor       */
+/* settings; the defaults below match the reference board (PB8).       */
+/* ------------------------------------------------------------------ */
+#ifndef DM9051_RST_GPIO_PORT
+#define DM9051_RST_GPIO_PORT    GPIOB                       /* RST port */
+#endif
+#ifndef DM9051_RST_GPIO_PIN
+#define DM9051_RST_GPIO_PIN     GPIO_PINS_8                 /* RST = PB8 */
+#endif
+#ifndef DM9051_RST_GPIO_CLK
+#define DM9051_RST_GPIO_CLK     CRM_GPIOB_PERIPH_CLOCK      /* port clock */
+#endif
+#ifndef DM9051_RST_PIN_NAME
+#define DM9051_RST_PIN_NAME     &quot;PB8&quot;                       /* for logs */
+#endif
+
+
+void hhal_rst_initialize(void)
+{
+	gpio_init_type gpio_init_struct;
+
+	crm_periph_clock_enable(DM9051_RST_GPIO_CLK, TRUE);
+
+	gpio_default_para_init(&amp;gpio_init_struct);
+	gpio_init_struct.gpio_out_type = GPIO_OUTPUT_PUSH_PULL;
+	gpio_init_struct.gpio_drive_strength = GPIO_DRIVE_STRENGTH_STRONGER;
+	gpio_init_struct.gpio_mode = GPIO_MODE_OUTPUT;
+	gpio_init_struct.gpio_pull = GPIO_PULL_NONE;
+	gpio_init_struct.gpio_pins = DM9051_RST_GPIO_PIN;
+	gpio_init(DM9051_RST_GPIO_PORT, &amp;gpio_init_struct);
+
+	gpio_bits_set(DM9051_RST_GPIO_PORT, DM9051_RST_GPIO_PIN);
+}</code></pre>
+<p>接腳在檔頭「Board pin selection」區塊單點選用：port、pin、時鐘、名稱四項成套定義，也可在專案 preprocessor 覆寫（<code>#ifndef</code> 保護）；換腳位只改這一區，函式本體不動。</p>
+<table>
+<tr><th>項目</th><th>設定</th></tr>
+<tr><td>RST 腳位</td><td>PB8（GPIOB + <code>GPIO_PINS_8</code>，巨集 <code>F413_RST8_PIN</code>）</td></tr>
+<tr><td>GPIO 模式</td><td>推挽輸出、強驅動、無上下拉</td></tr>
+<tr><td>閒置電平</td><td>拉高（不 reset）；reset 時拉低 500 µs 後拉高、等 250 µs（時序由 hal.c 決定）</td></tr>
+</table>
+
+<h2>3. 功能一覽</h2>
+<table>
+<tr><th>函式</th><th>功用</th><th>呼叫時機</th></tr>
+<tr><td><code>void hhal_rst_initialize(void)</code></td><td>開 GPIOB 時鐘，PB8 設推挽輸出、強驅動、無上下拉，初始拉高（不 reset 狀態）。</td><td><code>hal_platform_initialize()</code>，即 <code>dm9051_conf()</code> 期間</td></tr>
+<tr><td><code>void hhal_rst_lo(void)</code></td><td>PB8 拉低，晶片進入硬體 reset。</td><td><code>hal_platform_reset()</code>，即 <code>dm9051_probe()</code> 期間</td></tr>
+<tr><td><code>void hhal_rst_hi(void)</code></td><td>PB8 拉高，釋放 reset，晶片開始運作。</td><td>initialize 後與 reset 脈衝結束時</td></tr>
+</table>
+
+<h2>4. 時序</h2>
+<pre><code>conf:   hhal_rst_initialize() ── PB8 = 1（閒置）
+probe:  hhal_rst_lo() ── 500 µs ── hhal_rst_hi() ── 250 µs ── 讀 chip ID (0x9051)</code></pre>
+<p>脈衝寬度與釋放後等待由 <code>core/hal.c</code> 的 <code>hal_platform_reset()</code> 決定，本檔只負責電平；改時序改 hal.c，改腳位改本檔的 <code>F413_RST8_PIN</code> 與 GPIOB。</p>
+
+<div class="note">
+<strong>啟用條件（兩邊要一致）</strong>
+<ul>
+<li><code>dm9051_config.h</code> 取消註解 <code>PLUG_GPIO_RESET</code>，且專案 preprocessor 定義 <code>DMPLUG_GPIO_RESET</code>；只改一邊，reset 會靜默失效（編譯不報錯）。</li>
+<li>未啟用時本檔函式不會被呼叫，可不加入工程；加入也無副作用，但與 <code>hhal_mcu_rst_none.c</code> 同時加入會重複定義。</li>
+<li>換 reset 腳位時，GPIOB 時鐘（<code>CRM_GPIOB_PERIPH_CLOCK</code>）要跟著換到對應 port。</li>
+</ul>
+</div>
+
+<footer>DM9051 RST 功能指南 dm9051_u2612_r_12_2p（對應驅動 dm9051_u2611_r_12_2p）・Davicom Semiconductor</footer>
+</main>
+</body>
+</html>

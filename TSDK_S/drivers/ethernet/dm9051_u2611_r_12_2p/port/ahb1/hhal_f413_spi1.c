@@ -1,62 +1,69 @@
-//#include "at32f413_board.h"
-//#include "at32f413_clock.h"
+/**
+ * @file    hhal_f413_spi1.c
+ * @brief   DM9051 SPI1 transport terminal (AT32F413).
+ *
+ * Implements the transport part of the dm9051_port.h contract:
+ * hhal_transport_*() management and hhal_spi_*() transaction
+ * primitives. SPI opcodes are owned by core/hal.c; this file
+ * owns only the MCU peripheral and its pins.
+ */
 #include "at32f413.h"
-//#include "hhhal_f413_spi_speed_print.h"
 
 #define DM9051_SPI_TIMEOUT       1000000u
 
-/**
- * @brief GPIO port and pin structure for AT32F413
- */
+/* ------------------------------------------------------------------ */
+/* Board pin selection: change this block only.                        */
+/* SCK/MISO/MOSI are fixed by the SPI1 alternate function; CS is a     */
+/* software GPIO and may be PA4 (default) or PA15.                     */
+/* ------------------------------------------------------------------ */
+#define DM9051_SPI1_CS_PA4      0
+#define DM9051_SPI1_CS_PA15     1
+#ifndef DM9051_SPI1_CS_SEL
+#define DM9051_SPI1_CS_SEL      DM9051_SPI1_CS_PA4  /* << select CS pin */
+#endif
+
+#define DM9051_SPI1_PERIPH      SPI1
+#define DM9051_SPI1_CLK         CRM_SPI1_PERIPH_CLOCK
+#define DM9051_SPI1_GPIO_PORT   GPIOA
+#define DM9051_SPI1_GPIO_CLK    CRM_GPIOA_PERIPH_CLOCK
+#define DM9051_SPI1_SCK_PIN     GPIO_PINS_5         /* SCK  = PA5 */
+#define DM9051_SPI1_MISO_PIN    GPIO_PINS_6         /* MISO = PA6 */
+#define DM9051_SPI1_MOSI_PIN    GPIO_PINS_7         /* MOSI = PA7 */
+#define DM9051_SPI1_AF_PINS     (DM9051_SPI1_SCK_PIN | DM9051_SPI1_MISO_PIN | DM9051_SPI1_MOSI_PIN)
+
+#if DM9051_SPI1_CS_SEL == DM9051_SPI1_CS_PA15
+#define DM9051_SPI1_CS_PORT     GPIOA
+#define DM9051_SPI1_CS_PIN      GPIO_PINS_15        /* CS = PA15 (JTAG JTDI: remap required) */
+#define DM9051_SPI1_CS_NAME     "pa15"
+#elif DM9051_SPI1_CS_SEL == DM9051_SPI1_CS_PA4
+#define DM9051_SPI1_CS_PORT     GPIOA
+#define DM9051_SPI1_CS_PIN      GPIO_PINS_4         /* CS = PA4 */
+#define DM9051_SPI1_CS_NAME     "pa4"
+#else
+#error "DM9051_SPI1_CS_SEL must be DM9051_SPI1_CS_PA4 or DM9051_SPI1_CS_PA15"
+#endif
+
+/** GPIO port and pin pair. */
 struct gpio_t {
 	gpio_type *port;
 	uint16_t pin;
 };
 
-/* CS Pin Selection: change SPI1_CS_SEL below to select PA4 or PA15 */
-#define SPI1_CS_PA4			0
-#define SPI1_CS_PA15		1
-#define SPI1_CS_SEL			SPI1_CS_PA4 //SPI1_CS_PA15	/* << select: SPI1_CS_PA4 or SPI1_CS_PA15 */
-
 static const char *spi_info[] = {
 	"AT32F413 SPI1",
-#if SPI1_CS_SEL == SPI1_CS_PA15
-	"sck/mosi/miso/ pa5/pa7/pa6, cs/ pa15",
-#else
-	"sck/mosi/miso/ pa5/pa7/pa6, cs/ pa4",
-#endif
-	"SPI1, dummy line", //no used!
+	"sck/mosi/miso/ pa5/pa7/pa6, cs/ " DM9051_SPI1_CS_NAME,
+	"SPI1, dummy line", /* not used */
 	"SPI1 INTERFACE",
 };
 
-/* SPI and GPIO Configuration Macros for AT32F413 */
-#define SPIDATA_CLK	    CRM_SPI1_PERIPH_CLOCK
-#define GPIOPORT_CLK	CRM_GPIOA_PERIPH_CLOCK
+static spi_type *master_spi_x = DM9051_SPI1_PERIPH;
 
-static spi_type* master_spi_x = SPI1;
+static const struct gpio_t gpio_cs = {DM9051_SPI1_CS_PORT, DM9051_SPI1_CS_PIN};
+static const struct gpio_t gpio_x = {DM9051_SPI1_GPIO_PORT, DM9051_SPI1_AF_PINS};
 
-#if SPI1_CS_SEL == SPI1_CS_PA15
-const static struct gpio_t gpio_cs = {GPIOA, GPIO_PINS_15};
-#else
-const static struct gpio_t gpio_cs = {GPIOA, GPIO_PINS_4};
-#endif
-
-const static struct gpio_t gpio_x = {
-	GPIOA,
-	GPIO_PINS_5 |
-	GPIO_PINS_7 |
-	GPIO_PINS_6}; //PINS_CLKMOMI;
-
-/* Static Configuration Data */
+/* SPI clock: APB2 100 MHz / DIV_4 = 25 MHz (DIV_2 = 50, DIV_8 = 12.5). */
 static spi_mclk_freq_div_type dm9051_spi_mclk_div = SPI_MCLK_DIV_4;
-//int apb2_speed, spi_speed;
 
-/*
- * AT32F413: 100 MHz SYSCLK, APB2 = 100 MHz
- * SPI_MCLK_DIV_2   50 MHz   fastest
- * SPI_MCLK_DIV_4   25 MHz
- * SPI_MCLK_DIV_8   12.5 MHz
- */
 void hhal_transport_configure_speed(void)
 {
 	dm9051_spi_mclk_div = SPI_MCLK_DIV_4;
@@ -153,13 +160,13 @@ void hhal_transport_initialize(void)
 spi_init_type spi_init_struct;
 	gpio_init_type gpio_init_struct;
 
-#if SPI_NSSPIN_SELECT == CS_PA15
+#if DM9051_SPI1_CS_SEL == DM9051_SPI1_CS_PA15
 	crm_periph_clock_enable(CRM_IOMUX_PERIPH_CLOCK, TRUE);
 	gpio_pin_remap_config(SWJTAG_GMUX_010, TRUE);
 #endif
 
 	/* Enable SPI1 peripheral clock */
-	crm_periph_clock_enable(SPIDATA_CLK, TRUE);
+	crm_periph_clock_enable(DM9051_SPI1_CLK, TRUE);
 
 	/* Initialize SPI configuration structure */
 	spi_default_para_init(&spi_init_struct);
@@ -178,7 +185,7 @@ spi_init_type spi_init_struct;
 	spi_enable(master_spi_x, TRUE);
 
 	/* Enable GPIOA peripheral clock */
-	crm_periph_clock_enable(GPIOPORT_CLK, TRUE);
+	crm_periph_clock_enable(DM9051_SPI1_GPIO_CLK, TRUE);
 
 	/* Configure CS (Chip Select) GPIO as output */
 	gpio_default_para_init(&gpio_init_struct);
@@ -216,7 +223,7 @@ spi_init_type spi_init_struct;
 //		(crm_clocks_freq_struct.apb2_freq / 1000000) / (2 << spi_init_struct.mclk_freq_division));
 }
 
-/* --- CS pin (PA15) ------------------------------------------------------- */
+/* --- CS pin and SPI transaction primitives ------------------------------- */
 
 void hhal_spi_cs_low(void)
 {

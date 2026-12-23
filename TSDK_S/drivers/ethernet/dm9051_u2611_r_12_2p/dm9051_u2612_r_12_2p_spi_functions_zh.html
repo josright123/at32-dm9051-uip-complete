@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM9051 SPI 功能指南 dm9051_u2612_r_12_2p</title>
+<style>
+  body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 0; color: #1a1a1a; line-height: 1.65; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 22px 56px; }
+  h1 { font-size: 1.55rem; margin-bottom: 4px; }
+  h2 { font-size: 1.15rem; margin-top: 34px; border-bottom: 2px solid #0b6e4f; padding-bottom: 4px; }
+  h3 { font-size: 1rem; margin-top: 22px; }
+  .sub { color: #555; margin-top: 0; }
+  pre { background: #f4f6f5; border: 1px solid #d8e0dc; border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92rem; }
+  th, td { border: 1px solid #d8e0dc; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef4f1; }
+  .note { background: #fff8e6; border-left: 4px solid #d9a400; padding: 10px 14px; margin: 14px 0; }
+  footer { color: #777; font-size: 0.85rem; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+<h1>DM9051 SPI 功能指南（hhal_f413_spi1.c）</h1>
+<p class="sub">文件版次 <code>dm9051_u2612_r_12_2p</code>，對應驅動 <code>dm9051_u2611_r_12_2p</code> 的 <code>port/ahb1/hhal_f413_spi1.c</code>（270 行）。本檔是終端功能支持層的 SPI 傳輸實作，應用程式不直接呼叫。</p>
+
+<h2>1. 定位：port 合約中的傳輸</h2>
+<figure style="margin:12px 0;text-align:center"><svg xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:760px;height:auto" viewBox="0 0 760 340" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b6e4f"/></marker></defs>
+  <rect x="0" y="0" width="100%" style="max-width:760px;height:auto" fill="#ffffff"/>
+  <rect x="120" y="18" width="420" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="330" y="41" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">dm9051.c（晶片核心）</text>
+  <text x="330" y="60" text-anchor="middle" font-size="12" fill="#555">暫存器 / MAC / RX / TX</text>
+  <line x1="330" y1="70" x2="330" y2="108" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="94" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">hal_read/write_*</text>
+  <text x="520" y="94" font-size="13" fill="#333">← core/hal.c，SPI opcode 層</text>
+  <rect x="120" y="112" width="420" height="52" rx="8" fill="#fff4e0" stroke="#d9a400" stroke-width="2"/>
+  <text x="330" y="135" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">core/hal.c（中間抽象層）</text>
+  <text x="330" y="154" text-anchor="middle" font-size="12" fill="#555">hal_read/write_register、hal_read/write_data</text>
+  <line x1="330" y1="164" x2="330" y2="202" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="188" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">hhal_spi_cs_* / transfer_*</text>
+  <text x="520" y="188" font-size="13" fill="#333">← dm9051_port.h 合約</text>
+  <rect x="170" y="206" width="320" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="330" y="229" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">hhal_f413_spi1.c（本檔）</text>
+  <text x="330" y="248" text-anchor="middle" font-size="12" fill="#555">終端功能支持層：硬體 SPI1 實作</text>
+  <line x1="330" y1="258" x2="330" y2="286" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="277" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f"></text>
+  <text x="520" y="277" font-size="13" fill="#333"></text>
+  <rect x="120" y="290" width="420" height="52" rx="8" fill="#e8eef7" stroke="#3a5a8c" stroke-width="2"/>
+  <text x="330" y="313" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">AT32F413 SPI1</text>
+  <text x="330" y="332" text-anchor="middle" font-size="12" fill="#555">SCK=PA5、MISO=PA6、MOSI=PA7、CS=PA4 或 PA15</text>
+</svg>
+<figcaption style="color:#555;font-size:0.88rem">圖：定位 block diagram（spi_block.svg）</figcaption></figure>
+<p><code>dm9051_port.h</code> 對傳輸的合約分兩組：傳輸管理（<code>hhal_transport_*</code>）與 SPI 交易原語（<code>hhal_spi_*</code>）。本檔以 AT32F413 硬體 SPI1 實作之；工程只能選一支傳輸檔（與 bitbang 版互斥）。</p>
+
+<h2>2. 接腳與參數</h2>
+<p>程式定義（檔頭選用區塊）：</p>
+<pre><code>/* ------------------------------------------------------------------ */
+/* Board pin selection: change this block only.                        */
+/* SCK/MISO/MOSI are fixed by the SPI1 alternate function; CS is a     */
+/* software GPIO and may be PA4 (default) or PA15.                     */
+/* ------------------------------------------------------------------ */
+#define DM9051_SPI1_CS_PA4      0
+#define DM9051_SPI1_CS_PA15     1
+#ifndef DM9051_SPI1_CS_SEL
+#define DM9051_SPI1_CS_SEL      DM9051_SPI1_CS_PA4  /* &lt;&lt; select CS pin */
+#endif
+
+#define DM9051_SPI1_PERIPH      SPI1
+#define DM9051_SPI1_CLK         CRM_SPI1_PERIPH_CLOCK
+#define DM9051_SPI1_GPIO_PORT   GPIOA
+#define DM9051_SPI1_GPIO_CLK    CRM_GPIOA_PERIPH_CLOCK
+#define DM9051_SPI1_SCK_PIN     GPIO_PINS_5         /* SCK  = PA5 */
+#define DM9051_SPI1_MISO_PIN    GPIO_PINS_6         /* MISO = PA6 */
+#define DM9051_SPI1_MOSI_PIN    GPIO_PINS_7         /* MOSI = PA7 */
+#define DM9051_SPI1_AF_PINS     (DM9051_SPI1_SCK_PIN | DM9051_SPI1_MISO_PIN | DM9051_SPI1_MOSI_PIN)
+
+#if DM9051_SPI1_CS_SEL == DM9051_SPI1_CS_PA15
+#define DM9051_SPI1_CS_PORT     GPIOA
+#define DM9051_SPI1_CS_PIN      GPIO_PINS_15        /* CS = PA15 (JTAG JTDI: remap required) */
+#define DM9051_SPI1_CS_NAME     &quot;pa15&quot;
+#elif DM9051_SPI1_CS_SEL == DM9051_SPI1_CS_PA4
+#define DM9051_SPI1_CS_PORT     GPIOA
+#define DM9051_SPI1_CS_PIN      GPIO_PINS_4         /* CS = PA4 */
+#define DM9051_SPI1_CS_NAME     &quot;pa4&quot;
+#else
+#error &quot;DM9051_SPI1_CS_SEL must be DM9051_SPI1_CS_PA4 or DM9051_SPI1_CS_PA15&quot;
+#endif</code></pre>
+<p>接腳在檔頭「Board pin selection」區塊單點選用：SCK/MISO/MOSI 由 SPI1 複用功能固定，CS 以 <code>DM9051_SPI1_CS_SEL</code> 選 PA4/PA15（也可在專案 preprocessor 覆寫），port/pin/名稱由選項自動衍生，選錯值編譯期 <code>#error</code> 擋下。</p>
+<table>
+<tr><th>項目</th><th>設定</th></tr>
+<tr><td>SCK / MISO / MOSI</td><td>PA5 / PA6 / PA7，複用功能（GPIO_MODE_MUX）、推挽、強驅動</td></tr>
+<tr><td>CS</td><td>GPIO 輸出（軟體控制）；<code>SPI1_CS_SEL</code> 選 PA4（預設）或 PA15</td></tr>
+<tr><td>SPI 模式</td><td>Master、全雙工、MSB first、8-bit、CPOL=0、CPHA=0（第一邊沿）</td></tr>
+<tr><td>速度</td><td>預設 <code>SPI_MCLK_DIV_4</code>；APB2 100 MHz 時 SPI = 25 MHz（DIV_2 = 50 MHz、DIV_8 = 12.5 MHz）</td></tr>
+<tr><td>逾時</td><td>每 byte 等待 TDBE/RDBF 上限 <code>DM9051_SPI_TIMEOUT</code>（1,000,000 次迴圈），逾時回傳 0x00</td></tr>
+</table>
+
+<h2>3. 功能一覽</h2>
+<h3>3.1 傳輸管理（hhal_transport_*）</h3>
+<table>
+<tr><th>函式</th><th>功用</th></tr>
+<tr><td><code>hhal_transport_initialize()</code></td><td>開 SPI1 與 GPIOA 時鐘，依參數初始化並啟用 SPI1，CS 設輸出並拉高，SCK/MOSI/MISO 設複用功能。由 <code>dm9051_conf()</code> 經 hal 呼叫。</td></tr>
+<tr><td><code>hhal_transport_configure_speed()</code></td><td>設定除頻為 <code>SPI_MCLK_DIV_4</code>；須在 initialize 前呼叫才生效（經 <code>dm9051_spi_speed_conf()</code>）。</td></tr>
+<tr><td><code>hhal_transport_info(index)</code></td><td>回傳描述字串：0 = "AT32F413 SPI1"、1 = 接腳（含 CS 選擇）、2 = 型別、3 = "SPI1 INTERFACE"；未知 index 回 0。</td></tr>
+<tr><td><code>hhal_transport_busclk()</code></td><td>回傳 APB2 頻率（<code>crm_clocks_freq_get</code> 實測值）。</td></tr>
+<tr><td><code>hhal_transport_divclk()</code></td><td>由 SPI 控制暫存器讀回目前除頻值；SPI 速度 = busclk / divclk。</td></tr>
+<tr><td><code>hhal_transport_print_speed()</code></td><td>保留介面，目前為空實作（列印代碼已註解）。</td></tr>
+<tr><td><code>hhal_spi_typedef()</code></td><td>回傳 SPI1 暫存器基底指標（合約外輔助，診斷用）。</td></tr>
+</table>
+
+<h3>3.2 SPI 交易原語（hhal_spi_*）</h3>
+<table>
+<tr><th>函式</th><th>功用</th></tr>
+<tr><td><code>hhal_spi_cs_low()</code> / <code>hhal_spi_cs_high()</code></td><td>CS 拉低（選取晶片）/ 拉高（釋放）。hal.c 每筆交易以此包覆。</td></tr>
+<tr><td><code>hhal_spi_transfer_byte(byte)</code></td><td>全雙工傳送一 byte 並回傳同時收到的 byte；等 TDBE → 寫入 → 等 RDBF → 讀出，皆有逾時保護。</td></tr>
+<tr><td><code>hhal_spi_transfer_buffer(rx, tx, len)</code></td><td>突發傳輸：<code>rx</code> 非 NULL 時逐 byte 送 0 讀入（RX 封包）；否則逐 byte 送出 <code>tx</code>（TX 封包）。</td></tr>
+</table>
+
+<div class="note">
+<strong>CS 腳位注意（重要）</strong>
+<ul>
+<li>預設 <code>DM9051_SPI1_CS_SEL = DM9051_SPI1_CS_PA4</code>；板子 CS 接 PA15 時改為 <code>DM9051_SPI1_CS_PA15</code>（或在專案 preprocessor 定義），否則 probe 讀不到 <code>0x9051</code>。</li>
+<li>PA15 是 JTAG JTDI，須先 remap 關 JTAG、保留 SWD 才能當 GPIO。選 PA15 時檔內自動執行 remap（<code>SWJTAG_GMUX_010</code>，關 JTAG、保留 SWD）；燒錄除錯請用 SWD。</li>
+<li>改速度改 <code>hhal_transport_configure_speed()</code> 的除頻值，不要直接改 initialize 內的結構欄位。</li>
+</ul>
+</div>
+
+<footer>DM9051 SPI 功能指南 dm9051_u2612_r_12_2p（對應驅動 dm9051_u2611_r_12_2p）・Davicom Semiconductor</footer>
+</main>
+</body>
+</html>
