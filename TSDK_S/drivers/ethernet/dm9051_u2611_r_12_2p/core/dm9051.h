@@ -28,8 +28,6 @@ uint32_t dm9051_spi_divclk(void);
 void dm9051_spi_speed_print(void);
 
 /* Device lifecycle and Ethernet frame I/O. */
-//void dm9051_ticks_reset_init(void);
-//int dm9051_ticks_candi_generation(void); //org: dm9051_ticks_check
 uint16_t dm9051_probe(void);
 void dm9051_force_stop(void);
 void dm9051_phc_start_clock(void);

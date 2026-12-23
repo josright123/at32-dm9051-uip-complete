@@ -201,11 +201,6 @@ void hal_sw_delay_ms(uint16_t nms)
 	hhal_sw_delay_ms(nms);
 }
 
-uint32_t hal_sw_tickcount(void)
-{
-	return hhal_sw_tickcount();
-}
-
 /* ------------------------------------------------------------------ */
 /* 6. Software tick and delay calibration                             */
 /*                                                                    */

@@ -41,7 +41,6 @@ void hal_interrupt_enable(void);
 void hal_sw_delay_init(void);
 void hal_sw_delay_us(uint32_t nus);
 void hal_sw_delay_ms(uint16_t nms);
-uint32_t hal_sw_tickcount(void);
 
 #define HAL_MCU_DELAY_INIT()	hal_mcu_delay_init()  //hw_delay_init() //Delay_Init()
 #define HAL_MCU_DELAY_MS(ms)	hal_mcu_delay_ms(ms)  //hw_delay_ms(ms) //Delay_Ms(ms)

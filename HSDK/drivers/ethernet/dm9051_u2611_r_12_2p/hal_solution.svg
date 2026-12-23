@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0b6e4f"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="430" fill="#ffffff"/>
+
+  <!-- dm9051.c -->
+  <rect x="170" y="18" width="320" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="330" y="41" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">dm9051.c（晶片核心）</text>
+  <text x="330" y="60" text-anchor="middle" font-size="12" fill="#555">暫存器 / MAC / RX / TX / 中斷 / IGMP</text>
+
+  <!-- arrow hal_* -->
+  <line x1="330" y1="70" x2="330" y2="108" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="93" font-size="14" font-family="Consolas,monospace" fill="#0b6e4f">hal_*</text>
+  <text x="505" y="88" font-size="13" fill="#333">← 中間抽象層（hal.c 前半）</text>
+  <text x="505" y="106" font-size="13" fill="#555">與 MCU 無關的統一介面</text>
+
+  <!-- core/hal.c -->
+  <rect x="170" y="112" width="320" height="52" rx="8" fill="#fff4e0" stroke="#d9a400" stroke-width="2"/>
+  <text x="330" y="135" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">core/hal.c（橋）</text>
+  <text x="330" y="154" text-anchor="middle" font-size="12" fill="#555">SPI opcode / 平台 / 中斷 / 延遲轉交</text>
+
+  <!-- arrow hhal_* -->
+  <line x1="330" y1="164" x2="330" y2="202" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="187" font-size="14" font-family="Consolas,monospace" fill="#0b6e4f">hhal_*</text>
+  <text x="505" y="182" font-size="13" fill="#333">← 終端功能支持層</text>
+  <text x="505" y="200" font-size="13" fill="#555">hal.c 實作軟體 tick/延遲；其餘由 port/ 依 MCU 實作</text>
+
+  <!-- terminal layer split -->
+  <rect x="60" y="206" width="250" height="62" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="185" y="231" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a1a">hal.c 實作（與 MCU 無關）</text>
+  <text x="185" y="252" text-anchor="middle" font-size="12" fill="#555">hhal_sw_tickcount / delay 校正</text>
+
+  <rect x="350" y="206" width="350" height="62" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="525" y="231" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a1a">port/ahb1/hhal_*.c（依 MCU 選一組）</text>
+  <text x="525" y="252" text-anchor="middle" font-size="12" fill="#555">AT32F413 / F403A / MH2203：SPI、INT、RST</text>
+
+  <!-- arrows to hardware -->
+  <line x1="185" y1="268" x2="185" y2="306" stroke="#0b6e4f" stroke-width="2" stroke-dasharray="5,4"/>
+  <line x1="525" y1="268" x2="525" y2="306" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- hardware -->
+  <rect x="170" y="310" width="320" height="52" rx="8" fill="#e8eef7" stroke="#3a5a8c" stroke-width="2"/>
+  <text x="330" y="333" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">MCU 硬體</text>
+  <text x="330" y="352" text-anchor="middle" font-size="12" fill="#555">SPI1（PA5/PA6/PA7）・GPIO CS/RST・EXTI INT</text>
+
+  <text x="330" y="398" text-anchor="middle" font-size="13" fill="#555">換 MCU 只換 port/ 選檔，dm9051.c 與 hal.c 不動</text>
+</svg>
