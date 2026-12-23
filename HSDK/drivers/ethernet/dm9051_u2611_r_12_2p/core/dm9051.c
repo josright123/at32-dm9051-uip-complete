@@ -1,5 +1,5 @@
 /* =========================================================================
- * Contents (Phase 4 naming/cleanup; core-private helpers are static)
+ * Contents (Phase 7: register map merged in; headers reduced to dm9051.h/config/hal)
  *   1. Private state and version helpers
  *   2. Register and PHY access
  *   3. Lifecycle and reset
@@ -38,14 +38,185 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
-#include "dm9051_internal.h"
+#include "dm9051_config.h"
+#include "dm9051_hal.h"
 #include "dm9051.h"
-#include "dm9051_phc.h"
 
 
 /* =========================================================================
  * 1. Private state and version helpers
  * ========================================================================= */
+
+/* Chip register map (merged from dm9051_registers.h in Phase 7). */
+#define MAC_ADDR_LENGTH         (6)
+typedef uint8_t mac_t[MAC_ADDR_LENGTH];
+
+#define DM9051_NCR                (0x00)
+#define DM9051_NSR                (0x01)
+#define DM9051_TCR                (0x02)
+#define DM9051_TSR1               (0x03)
+#define DM9051_TSR2               (0x04)
+#define DM9051_RCR                (0x05)
+#define DM9051_RSR                (0x06)
+#define DM9051_ROCR               (0x07)
+#define DM9051_BPTR               (0x08)
+#define DM9051_FCTR               (0x09)
+#define DM9051_FCR                (0x0A)
+#define DM9051_EPCR               (0x0B)
+#define DM9051_EPAR               (0x0C)
+#define DM9051_EPDRL              (0x0D)
+#define DM9051_EPDRH              (0x0E)
+#define DM9051_WCR                (0x0F)
+
+#define DM9051_PAR                (0x10)
+#define DM9051_MAR                (0x16)
+
+#define DM9051_GPCR               (0x1e)
+#define DM9051_GPR                (0x1f)
+#define DM9051_TRPAL              (0x22)
+#define DM9051_TRPAH              (0x23)
+#define DM9051_RWPAL              (0x24)
+#define DM9051_RWPAH              (0x25)
+
+#define DM9051_VIDL               (0x28)
+#define DM9051_VIDH               (0x29)
+#define DM9051_PIDL               (0x2A)
+#define DM9051_PIDH               (0x2B)
+
+#define DM9051_CHIPR              (0x2C)
+#define DM9051_TCR2               (0x2D)
+#define DM9051_OTCR               (0x2E)
+#define DM9051_SMCR               (0x2F)
+
+#define DM9051_ATCR               (0x30)
+#define DM9051_CSCR               (0x31)
+#define DM9051_RCSSR              (0x32)
+
+#define DM9051_PBCR               (0x38)
+#define DM9051_INTR               (0x39)
+#define DM9051_TXFSSR             (0x3B)
+#define DM9051_PPCR               (0x3D)
+#define DM9051_IPCOCR             (0x54)
+#define DM9051_MPCR               (0x55)
+#define DM9051_LMCR               (0x57)
+#define DM9051_MBNDRY             (0x5E)
+
+#define DM9051_MRCMDX             (0x70)
+#define DM9051_MRRL               (0x74)
+#define DM9051_MRRH               (0x75)
+#define DM9051_TXPLL              (0x7C)
+#define DM9051_TXPLH              (0x7D)
+#define DM9051_ISR                (0x7E)
+#define DM9051_IMR                (0x7F)
+
+#define PHY_STATUS_REG            (0x01)
+#define CHIPR_DM9051A             (0x19)
+#define CHIPR_DM9051B             (0x1B)
+
+#define DM9051_NCR_RESET          (0x01)
+#define DM9051_IMR_OFF            (0x80)
+#define DM9051_TCR2_SET           (0x90)
+#define DM9051_RCR_SET            (0x31)
+#define DM9051_BPTR_SET           (0x37)
+#define DM9051_FCTR_SET           (0x38)
+#define DM9051_FCR_SET            (0x28)
+
+#define NCR_EXT_PHY               (1 << 7)
+#define NCR_WAKEEN                (1 << 6)
+#define NCR_FCOL                  (1 << 4)
+#define NCR_FDX                   (1 << 3)
+#define NCR_LBK                   (3 << 1)
+#define NCR_RST                   (1 << 0)
+#define NCR_DEFAULT               (0x0)
+
+#define NSR_SPEED                 (1 << 7)
+#define NSR_LINKST                (1 << 6)
+#define NSR_WAKEST                (1 << 5)
+#define NSR_TX2END                (1 << 3)
+#define NSR_TX1END                (1 << 2)
+#define NSR_RXOV                  (1 << 1)
+#define NSR_RXRDY                 (1 << 0)
+#define NSR_CLR_STATUS            (NSR_WAKEST | NSR_TX2END | NSR_TX1END)
+
+#define TCR_RSV_BIT7              (1 << 7)
+#define TCR_TJDIS                 (1 << 6)
+#define TCR_EXCECM                (1 << 5)
+#define TCR_PAD_DIS2              (1 << 4)
+#define TCR_CRC_DIS2              (1 << 3)
+#define TCR_PAD_DIS1              (1 << 2)
+#define TCR_CRC_DIS1              (1 << 1)
+#define TCR_TXREQ                 (1 << 0)
+#define TCR_DEFAULT               (0x0)
+
+#define TSR_TJTO                  (1 << 7)
+#define TSR_LC                    (1 << 6)
+#define TSR_NC                    (1 << 5)
+#define TSR_LCOL                  (1 << 4)
+#define TSR_COL                   (1 << 3)
+#define TSR_EC                    (1 << 2)
+
+#define RCR_WTDIS                 (1 << 6)
+#define RCR_DIS_LONG              (1 << 5)
+#define RCR_DIS_CRC               (1 << 4)
+#define RCR_ALL                   (1 << 3)
+#define RCR_RUNT                  (1 << 2)
+#define RCR_PRMSC                 (1 << 1)
+#define RCR_RXEN                  (1 << 0)
+#define RCR_DEFAULT               (RCR_DIS_LONG | RCR_DIS_CRC)
+
+#define RSR_RF                    (1 << 7)
+#define RSR_MF                    (1 << 6)
+#define RSR_LCS                   (1 << 5)
+#define RSR_RWTO                  (1 << 4)
+#define RSR_PLE                   (1 << 3)
+#define RSR_AE                    (1 << 2)
+#define RSR_CE                    (1 << 1)
+#define RSR_FOE                   (1 << 0)
+
+#define INTR_ACTIVE_LOW           (1 << 0)
+#define FCR_TXPEN                 (1 << 5)
+#define FCR_BKPA                  (1 << 4)
+#define FCR_BKPM                  (1 << 3)
+#define FCR_FLCE                  (1 << 0)
+#define ATCR_TX_MODE2             (1 << 4)
+
+#define TCSCR_UDPCS_ENABLE        (1 << 2)
+#define TCSCR_TCPCS_ENABLE        (1 << 1)
+#define TCSCR_IPCS_ENABLE         (1 << 0)
+
+#define RCSSR_UDPS                (1 << 7)
+#define RCSSR_TCPS                (1 << 6)
+#define RCSSR_IPS                 (1 << 5)
+#define RCSSR_UDPP                (1 << 4)
+#define RCSSR_TCPP                (1 << 3)
+#define RCSSR_IPP                 (1 << 2)
+#define RCSSR_RCSEN               (1 << 1)
+#define RCSSR_DCSE                (1 << 0)
+
+#define RXB_ERR                   (1 << 1)
+#define RXB_RDY                   (1 << 0)
+#define PPCR_PAUSE_COUNT          0xF
+#define IPCOCR_CLKOUT             (1 << 7)
+#define IPCOCR_DUTY_LEN           1
+#define LMCR_NEWMOD               (1 << 7)
+#define LMCR_TYPED1               (1 << 1)
+#define LMCR_TYPED0               (1 << 0)
+#define LMCR_MODE1                (LMCR_NEWMOD | LMCR_TYPED0)
+#define MBNDRY_WORD               0
+#define MBNDRY_BYTE               (1 << 7)
+#define ISR_PR                    (1 << 0)
+#define IMR_PAR                   (1 << 7)
+#define IMR_PRM                   (1 << 0)
+#define IMR_INT_DEFAULT           (IMR_PAR | IMR_PRM)
+#define IMR_POL_DEFAULT           (IMR_PAR)
+
+#define RSR_ERR_BITS              (RSR_RF | RSR_LCS | RSR_RWTO | \
+                                   RSR_AE | RSR_CE | RSR_FOE)
+#define BPTR_DEFAULT              (0x3f)
+#define FCTR_DEAFULT              (0x38)
+#define FCR_DEFAULT               (FCR_TXPEN | FCR_BKPA | FCR_BKPM | FCR_FLCE)
+#define SMCR_DEFAULT              (0x0)
+#define PBCR_MAXDRIVE             (0x44)
 
 /* Private types and macros (moved from dm9051_internal.h in Phase 3). */
 enum dm9051_rx_error_reason {
@@ -75,6 +246,21 @@ struct dm9051_rx_error {
 #define NEQ_TIMES_RXPTR_HINT_TO_RST  3
 #define SET_TXPL(l)                cspi_tx_len(l)
 #define PAD_LEN(len)               len
+#define PHY_ADV_REG                (0x04)
+#define BOUND_CONF_BIT             MBNDRY_BYTE
+#define SET_RCR()                  cspi_set_rcr(dm9051_inf->force_rcr_all)
+
+/* User policy instance, defined in dm9051_config.c. */
+extern const struct instance_data *dm9051_inf;
+
+/* Diagnostics helpers defined in this file (kept external for test code). */
+void tx_pointer_timeout(uint32_t timeout_us);
+uint16_t env_evaluate_rxb(uint8_t rxb);
+uint16_t env_evaluate_rxb_zero(uint8_t rxbyte);
+uint8_t hw_env_rx_ready(void);
+uint8_t hw_env_diff_rxptr(void);
+uint8_t hw_env_isr_rt(uint16_t *p_isr);
+
 #define BUS_SETUP1(f)
 #define BUS_OPS1(f, bf, l)
 
@@ -163,6 +349,13 @@ static void dm_porting_info(void)
   DM9051_LOG("[Porting File] %s\r\n", __FILE__);
 }
 
+/* Moved from dm9051_config.c in Phase 6 (defined in Chapters 5 and 9). */
+static void cspi_soft_default(void);
+static void cspi_set_recv(void);
+static void cspi_set_rcr(int force_rcr_all);
+static void cspi_disable_irq(void);
+void cspi_enable_irq(uint16_t *isr);
+
 /* =========================================================================
  * 2. Register and PHY access
  * ========================================================================= */
@@ -195,7 +388,7 @@ static uint16_t cspi_get_chipid(void)
   return buff[0] | buff[1] << 8;
 }
 
-void dm9051_cspi_phy_write(uint16_t reg, uint16_t value)
+static void cspi_phy_write(uint16_t reg, uint16_t value)
 {
   int w = 0;
 
@@ -294,12 +487,12 @@ static void cspi_core_reset(void)
 {
   cspi_phycore_on(25);
   cspi_ncr_reset(5);
-  dm9051_cspi_soft_default();
+  cspi_soft_default();
 }
 
 static void cspi_core_start1(void)
 {
-  dm9051_cspi_set_recv();
+  cspi_set_recv();
 }
 
 static void cspi_set_tier1_reset(uint8_t flg)
@@ -457,6 +650,91 @@ static const uint8_t *init_setup_mac(const uint8_t *adr)
   hal_interrupt_enable();
   cspi_core_start1();
   return identified_eth_mac();
+}
+
+/* Register defaults and receive setup (moved from dm9051_config.c, Phase 6). */
+
+static void cspi_soft_default(void)
+{
+  hal_write_register(DM9051_MBNDRY, BOUND_CONF_BIT);
+  hal_write_register(DM9051_PPCR, PPCR_PAUSE_COUNT);
+  hal_write_register(DM9051_LMCR, LMCR_MODE1);
+  hal_write_register(DM9051_INTR, INTR_ACTIVE_LOW);
+  if (dm9051_inf->tx_checksuming)
+	hal_write_register(DM9051_CSCR, TCSCR_IPCS_ENABLE | TCSCR_UDPCS_ENABLE | TCSCR_TCPCS_ENABLE);
+  if (dm9051_inf->rx_checksuming)
+	hal_write_register(DM9051_RCSSR, RCSSR_RCSEN | RCSSR_DCSE);
+  #if defined(INT_CLKOUT)
+    hal_write_register(DM9051_IPCOCR, IPCOCR_CLKOUT | IPCOCR_DUTY_LEN);
+  #endif
+}
+
+static void cspi_isr_enab(uint16_t *isr)
+{
+  *isr = hal_read_register(DM9051_ISR);
+  hal_write_register(DM9051_ISR, (uint8_t)*isr);
+}
+
+static void cspi_imr_disab(void)
+{
+  hal_write_register(DM9051_IMR, IMR_PAR);
+}
+
+static void cspi_imr_enab(void)
+{
+  hal_write_register(DM9051_IMR, internal_active_interrupt_mode() == INPUT_MODE_POLL ? IMR_POL_DEFAULT : IMR_INT_DEFAULT);
+}
+
+static void cspi_disable_irq(void)
+{
+  cspi_imr_disab();
+}
+
+void cspi_enable_irq(uint16_t *isr)
+{
+  cspi_isr_enab(isr);
+  cspi_imr_enab(); // dm9051_cspi_set_imr()
+}
+
+static void cspi_set_mar(void)
+{
+  int i;
+
+  for (i = 0; i < 8; i++)
+  {
+    hal_write_register(DM9051_MAR + i, (i == 7) ? 0x80 : 0x00);
+  }
+}
+
+static void cspi_set_rcr(int force_rcr_all)
+{
+  uint8_t val = RCR_DEFAULT | RCR_RXEN;
+
+  hal_write_register(DM9051_RCR,
+                force_rcr_all ? (val | RCR_ALL | RCR_PRMSC) : val);
+}
+
+static void cspi_set_fcr(void)
+{
+  if (dm9051_inf->force_flow_control)
+  {
+    hal_write_register(DM9051_FCR, FCR_DEFAULT);       //_FCR_DEFAULT1
+    cspi_phy_write(PHY_ADV_REG, 0x0400 | 0x01e1); // phy_write(04, flow)
+  }
+}
+
+static void cspi_set_recv(void)
+{
+  /* Configure multicast addresses */
+  cspi_set_mar();
+
+  cspi_set_fcr();
+
+  /* Configure interrupt settings */
+  cspi_imr_enab(); //~dm9051_cspi_set_imr(); directly
+
+  /* Configure receive settings */
+  SET_RCR();
 }
 
 /* =========================================================================
@@ -826,8 +1104,179 @@ static void cspi_tx_write(uint8_t *buf, uint16_t len)
 }
 
 /* =========================================================================
- * 9. Public API
+ * 9. Interrupt API and multicast (IGMP)
+ * (moved from dm9051_config.c in Phase 6)
  * ========================================================================= */
+
+int dm9051_interrupt_get(void)
+{
+#if defined(DMPLUG_INT)
+  if (hal_interrupt_event_take()) {
+    cspi_disable_irq();
+    return 1;
+  }
+  return 0;
+#else
+  return 1;
+#endif
+}
+
+void dm9051_interrupt_reset(void)
+{
+#if defined(DMPLUG_INT)
+	uint16_t isrs;
+	cspi_enable_irq(&isrs);
+	hal_interrupt_service_complete();
+#endif
+}
+
+void dm9051_interrupt_mask(void)
+{
+	cspi_disable_irq();
+}
+
+void dm9051_interrupt_line_enable(void)
+{
+	hal_interrupt_enable();
+}
+
+static void ip_to_mac_multicast(uint32_t ip_addr, uint8_t *mac_addr)
+{
+	mac_addr[0] = 0x01;
+	mac_addr[1] = 0x00;
+	mac_addr[2] = 0x5E;
+	mac_addr[3] = (uint8_t)((ip_addr >> 8) & 0x7F);
+	mac_addr[4] = (uint8_t)((ip_addr >> 16) & 0xFF);
+	mac_addr[5] = (uint8_t)((ip_addr >> 24) & 0xFF);
+}
+
+static uint32_t ether_crc(int length, const unsigned char *data)
+{
+	int i, j;
+	uint32_t crc = 0xFFFFFFFF;
+
+	for (j = 0; j < length; j++) {
+		crc ^= data[j];
+		for (i = 0; i < 8; i++) {
+			if (crc & 1)
+				crc = (crc >> 1) ^ 0xEDB88320;
+			else
+				crc >>= 1;
+		}
+	}
+	return crc;
+}
+
+static uint8_t MacHash(const uint8_t *Mac)
+{
+	return ether_crc(6, Mac) & 0x3F;
+}
+
+static void Dm9051_Multicast_Modify_add(const unsigned char hash_value)
+{
+	unsigned char hash_group = hash_value / 8;
+	unsigned char hash_bit = hash_value % 8;
+	uint8_t mcast_hash[8];
+	int i;
+
+	for (i = 0; i < 8; i++)
+		mcast_hash[i] = hal_read_register(DM9051_MAR + i);
+
+	mcast_hash[hash_group] |= (1 << hash_bit);
+	hal_write_register(DM9051_MAR + hash_group, mcast_hash[hash_group]);
+
+	for (i = 0; i < 8; i++)
+		mcast_hash[i] = hal_read_register(DM9051_MAR + i);
+
+	DM9051_LOG("      OUT HASH: %02x %02x %02x %02x  %02x %02x %02x %02x\r\n",
+		   mcast_hash[0], mcast_hash[1], mcast_hash[2], mcast_hash[3],
+		   mcast_hash[4], mcast_hash[5], mcast_hash[6], mcast_hash[7]);
+}
+
+static void Dm9051_Multicast_Modify_del(const unsigned char hash_value)
+{
+	unsigned char hash_group = hash_value / 8;
+	unsigned char hash_bit = hash_value % 8;
+	uint8_t mcast_hash[8];
+	int i;
+
+	for (i = 0; i < 8; i++)
+		mcast_hash[i] = hal_read_register(DM9051_MAR + i);
+
+	mcast_hash[hash_group] &= ~(1 << hash_bit);
+	hal_write_register(DM9051_MAR + hash_group, mcast_hash[hash_group]);
+
+	for (i = 0; i < 8; i++)
+		mcast_hash[i] = hal_read_register(DM9051_MAR + i);
+
+	DM9051_LOG("      OUT HASH: %02x %02x %02x %02x  %02x %02x %02x %02x\r\n",
+		   mcast_hash[0], mcast_hash[1], mcast_hash[2], mcast_hash[3],
+		   mcast_hash[4], mcast_hash[5], mcast_hash[6], mcast_hash[7]);
+}
+
+static void dm9051_rx_mode_add_hash(const uint32_t ip_addr)
+{
+	uint8_t mac[6];
+	uint8_t hash_val;
+
+	ip_to_mac_multicast(ip_addr, mac);
+	DM9051_LOG("[PTPD] ip_to_mac_multicast: ip %d.%d.%d.%d to mac %02x:%02x:%02x:%02x:%02x:%02x\r\n",
+		   (ip_addr >> 0) & 0xff, (ip_addr >> 8) & 0xff,
+		   (ip_addr >> 16) & 0xff, ip_addr >> 24,
+		   mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+	hash_val = MacHash(mac);
+	DM9051_LOG("     .MAC HASH: %02x:%02x:%02x:%02x:%02x:%02x= hash_val %u\r\n",
+		   mac[0], mac[1], mac[2], mac[3], mac[4], mac[5], hash_val);
+	Dm9051_Multicast_Modify_add(hash_val);
+}
+
+static void dm9051_rx_mode_del_hash(const uint32_t ip_addr)
+{
+	uint8_t mac[6];
+	uint8_t hash_val;
+
+	ip_to_mac_multicast(ip_addr, mac);
+	hash_val = MacHash(mac);
+	DM9051_LOG("     .MAC HASH: %02x:%02x:%02x:%02x:%02x:%02x= hash_val %u\r\n",
+		   mac[0], mac[1], mac[2], mac[3], mac[4], mac[5], hash_val);
+	Dm9051_Multicast_Modify_del(hash_val);
+}
+
+void dm9051_igmp_ctrl(const uint32_t group, int op_action)
+{
+	switch (op_action) {
+	case 1:
+		dm9051_rx_mode_add_hash(group);
+		break;
+	case 0:
+		dm9051_rx_mode_del_hash(group);
+		break;
+	}
+}
+
+/* =========================================================================
+ * 10. Public API
+ * ========================================================================= */
+
+void dm9051_spi_speed_conf(void)
+{
+	hal_transport_configure_speed();
+}
+
+uint32_t dm9051_spi_busclk(void)
+{
+	return hal_transport_busclk();
+}
+
+uint32_t dm9051_spi_divclk(void)
+{
+	return hal_transport_divclk();
+}
+
+void dm9051_spi_speed_print(void)
+{
+	hal_transport_print_speed();
+}
 
 char *dm9051_info(void)
 {
@@ -899,7 +1348,7 @@ const uint8_t *dm9051_setup_random(const uint8_t *adr)
 
 void dm9051_phy_write(uint16_t reg, uint16_t value)
 {
-	dm9051_cspi_phy_write(reg, value);
+	cspi_phy_write(reg, value);
 }
 
 int dm9051_set_mac(const uint8_t *mac)

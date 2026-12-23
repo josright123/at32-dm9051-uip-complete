@@ -555,6 +555,11 @@
               <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core\dm9051_config.c</FilePath>
             </File>
             <File>
+              <FileName>hal.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core\hal.c</FilePath>
+            </File>
+            <File>
               <FileName>hhal_f413_spi1.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\ahb1\hhal_f413_spi1.c</FilePath>
@@ -618,11 +623,6 @@
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File>
-            <File>
-              <FileName>hal.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core\hal.c</FilePath>
             </File>
           </Files>
         </Group>

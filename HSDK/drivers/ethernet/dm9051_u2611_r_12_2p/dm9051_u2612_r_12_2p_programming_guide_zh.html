@@ -165,13 +165,13 @@
       <li><strong><code>dm9051_link_update</code> 已移除。</strong>連結狀態改以 <code>dm9051_status()</code> 配合遮罩 <code>DM9051_STATUS_LINK_UP_MASK</code>（<code>1 &lt;&lt; 14</code>）判斷；接收就緒可查 <code>dm9051_rx_rdy_reg()</code>。</li>
       <li><strong>HAL 函式更名：</strong><code>hal_read_reg</code> / <code>hal_write_reg</code> → <code>hal_read_register</code> / <code>hal_write_register</code>；<code>hal_read_mem</code> / <code>hal_write_mem</code> → <code>hal_read_data</code> / <code>hal_write_data</code>。</li>
       <li><strong>Port 函式改為 <code>hhal_*</code> 前綴：</strong><code>hal_spi_initialize</code> → <code>hhal_transport_initialize</code>；<code>hal_stdpin_lo</code> / <code>hal_stdpin_hi</code> → <code>hhal_spi_cs_low</code> / <code>hhal_spi_cs_high</code>；<code>hal_transfer_spi_byte</code> / <code>hal_transfer_spi_buffer</code> → <code>hhal_spi_transfer_byte</code> / <code>hhal_spi_transfer_buffer</code>；<code>hal_int_initialize</code> → <code>hhal_interrupt_initialize</code>；<code>hal_enable_mcu_irq</code> → <code>hhal_interrupt_enable</code>。ISR 名稱依平台為 <code>EXINT9_5_IRQHandler</code>（AT32）/ <code>EXTI9_5_IRQHandler</code>（MH2203）。</li>
-      <li><strong>新增設定層與標頭檔：</strong><code>dm9051_config.c</code> / <code>dm9051_config.h</code>、公開標頭 <code>dm9051.h</code>、<code>dm9051_internal.h</code>、<code>dm9051_registers.h</code>、<code>dm9051_hal.h</code>、<code>dm9051_phc.h</code>、<code>port/dm9051_port.h</code>。</li>
+      <li><strong>新增設定層與標頭檔：</strong><code>dm9051_config.c</code> / <code>dm9051_config.h</code>、公開標頭 <code>dm9051.h</code>（含 PHC 宣告）、<code>dm9051_hal.h</code>、<code>port/dm9051_port.h</code>。core 只剩 3 個 header（第 7 期縮減；暫存器表併入 <code>dm9051.c</code>）。</li>
       <li><strong>AT32F403A 中斷檔已提供：</strong><code>hhal_f403a_int7.c</code>（前版註記「尚未提供」，本版已具備）。</li>
       <li><strong>新增 Port 檔案：</strong>bitbang 傳輸（AT32F413、MH2203）、MH2203 SPI1 DMA（<code>hhal_mh2203_spi1_dma.c</code>）、GPIO reset 檔 <code>hhal_f413_rst8.c</code>（PB8）、<code>hhal_mh2203_rst7.c</code>，以及不使用 GPIO reset 時的 <code>hhal_mcu_rst_none.c</code>。</li>
     </ul>
     <div class="callout">
       <p class="callout-title">核心已合併為單一 dm9051.c（2026-12-23 第 1～5 期）</p>
-      <p>原 <code>dm9051.c</code> + <code>dm9051_init.c</code> + <code>dm9051_rx.c</code> 已合併為單一 <code>core/dm9051.c</code>（998 行，9 章：私有狀態/版本、暫存器/PHY、生命週期、MAC、初始化、PHC/PTP、RX、TX、公開 API），core 私有函式已 <code>static</code> 化（內部前綴 <code>cspi_*</code>），<code>dm9051_internal.h</code> 只保留跨檔案介面。HSDK 與 TSDK_S 兩份驅動副本已同步此格局；舊 init/rx 檔案已封存於 <code>core_backup_20261223/</code>，<strong>不要再加入工程編譯</strong>。</p>
+      <p>原 <code>dm9051.c</code> + <code>dm9051_init.c</code> + <code>dm9051_rx.c</code> 已合併為單一 <code>core/dm9051.c</code>（1,447 行，10 章：暫存器表/私有狀態、暫存器/PHY、生命週期、MAC、初始化、PHC/PTP、RX、TX、中斷/IGMP、公開 API），core 私有函式已 <code>static</code> 化（內部前綴 <code>cspi_*</code>）。第 6 期把 config 的晶片行為邏輯（暫存器設定、中斷、IGMP、SPI 速度）全搬入 <code>dm9051.c</code>，<code>dm9051_config.c</code> 只剩 73 行純政策；第 7 期刪除 <code>dm9051_internal.h</code>、<code>dm9051_registers.h</code>、<code>dm9051_phc.h</code>，core 只剩 <code>dm9051.h</code>、<code>dm9051_config.h</code>、<code>dm9051_hal.h</code> 三個 header。HSDK 與 TSDK_S 兩份驅動副本已同步此格局並通過 Rebuild/上板驗證；舊 init/rx 檔案已封存於 <code>core_backup_20261223/</code>，<strong>不要再加入工程編譯</strong>。</p>
     </div>
   </section>
 
@@ -184,8 +184,8 @@
                            |
                            v        dm9051.h 公開 API
 +-------------------------------------------------------+
-|  [核心驅動層] dm9051.c（單一 core，9 章）              |
-|               dm9051_config.c（使用者政策與設定）      |
+|  [核心驅動層] dm9051.c（單一 core，10 章）              |
+|               dm9051_config.c（73 行純政策）      |
 +-------------------------------------------------------+
                            |
                            v        dm9051_hal.h
@@ -209,12 +209,11 @@
       <thead><tr><th>檔案</th><th>職責</th></tr></thead>
       <tbody>
         <tr><td><code>dm9051.h</code></td><td>公開 API 標頭，<strong>應用程式唯一應 include 的驅動標頭</strong>。含 VID/PID 定義：DM9051 <code>0x0A46</code> / <code>0x9051</code>，以及 DM9058、DM9000、DM9006。</td></tr>
-        <tr><td><code>dm9051.c</code>（998 行）</td><td>單一 chip core，依 9 章排列：私有狀態/版本、暫存器/PHY 存取（<code>cspi_*</code> static helper）、生命週期/reset、MAC identity、初始化序列、PHC/PTP、RX path、TX path、公開 API（<code>conf</code>、<code>probe</code>、<code>init</code>、含錯誤復原的 <code>rx</code>、<code>tx</code>、<code>status</code> 等）。</td></tr>
-        <tr><td><code>dm9051_config.c</code>（321 行）</td><td>Instance 預設值、版本字串、<code>is_dm9051a</code>、中斷模式/描述、SPI 速度包裝、<code>soft_default</code>（MBNDRY/PPCR/LMCR/INTR、checksum 暫存器、INT_CLKOUT 時的 IPCOCR）、ISR/IMR 啟用與停用、<code>set_mar</code> / <code>rcr</code> / <code>fcr</code> / <code>recv</code>、中斷 get/reset/mask/line_enable、IGMP multicast hash、<code>DM9051_LOG</code>（目前為空 stub，見<a href="#trouble">第 9 節</a>）。</td></tr>
+        <tr><td><code>dm9051.c</code>（1,447 行）</td><td>單一 chip core，依 10 章排列：暫存器表/私有狀態、暫存器/PHY 存取（<code>cspi_*</code> static helper）、生命週期/reset、MAC identity、初始化序列（含 soft_default/set_mar/rcr/fcr/recv）、PHC/PTP、RX path、TX path、中斷 API 與 IGMP multicast、公開 API（<code>conf</code>、<code>probe</code>、<code>init</code>、含錯誤復原的 <code>rx</code>、<code>tx</code>、<code>status</code>、SPI 速度等）。</td></tr>
+        <tr><td><code>dm9051_config.c</code>（73 行）</td><td>純政策檔：Instance 預設值（<code>dm9051_def_inf</code>/<code>dm9051_inf</code>）、版本字串、<code>is_dm9051a</code>、中斷模式/描述查詢、<code>DM9051_LOG</code>（目前為空 stub，見<a href="#trouble">第 9 節</a>）。晶片行為邏輯已全數搬入 <code>dm9051.c</code>（第 6 期）。</td></tr>
         <tr><td><code>hal.c</code>（447 行）</td><td>HAL 抽象層：transport 資訊/速度轉發、平台 initialize/reset、中斷事件轉發、以 SPI opcode 存取暫存器與資料（暫存器讀 <code>0x00</code>、寫 <code>0x80</code>、MRCMD <code>0x72</code>、MWCMD <code>0x78</code>、<code>REG_REMAP</code> 為 <code>reg &amp; 0x7f</code>）、軟體延遲與 tick 校正、<code>hal_drv_print</code>（vsnprintf + fputc 至 stdout retarget）、<code>hal_null_print</code>。</td></tr>
-        <tr><td><code>dm9051_registers.h</code></td><td>暫存器表：NCR <code>0x00</code> … IMR <code>0x7F</code> 與各 bit 定義；<code>RSR_ERR_BITS</code>、<code>IMR_POL_DEFAULT = IMR_PAR</code>、<code>IMR_INT_DEFAULT = IMR_PAR | IMR_PRM</code>、<code>FCR_DEFAULT</code>、<code>MBNDRY_BYTE</code>。</td></tr>
-        <tr><td><code>dm9051_phc.h</code></td><td>PHC/PTP 宣告：<code>struct ptptime_t { int32 tv_sec, tv_nsec }</code>、<code>phc_ptptime_gettime</code>、<code>phc_start_clock</code>（<code>phc_ptptime_settime</code> 未實作，宣告已於第 4 期移除，見 5.4）。</td></tr>
-        <tr><td><code>dm9051_internal.h</code>、<code>dm9051_hal.h</code>、<code>port/dm9051_port.h</code></td><td>內部介面、HAL 合約與 Port 合約標頭。應用程式不需要 include。</td></tr>
+        <tr><td><code>dm9051.h</code>（公開 API）</td><td>應用程式唯一需 include 的 core header，含 PHC/PTP 宣告：<code>struct ptptime_t { int32 tv_sec, tv_nsec }</code>、<code>phc_ptptime_gettime</code>、<code>phc_start_clock</code>（<code>phc_ptptime_settime</code> 未實作，宣告已移除，見 5.4）。暫存器表已併入 <code>dm9051.c</code> 第 1 章，不再有 <code>dm9051_registers.h</code>。</td></tr>
+                <tr><td><code>dm9051_config.h</code>、<code>dm9051_hal.h</code>、<code>port/dm9051_port.h</code></td><td>使用者政策開關、HAL 合約與 Port 合約標頭。應用程式不需要 include（<code>dm9051_internal.h</code> 已於第 6 期刪除）。</td></tr>
       </tbody>
     </table>
 
@@ -341,7 +340,7 @@
       <ul>
         <li><code>dm9051_phy_write</code>：<strong>已實作</strong>（wrapper 到內部 <code>dm9051_cspi_phy_write</code>），可正常呼叫。</li>
         <li><code>dm9051_read_regs_info</code>、<code>dm9006_asked_current_duration</code>、<code>dm9006_capture_poll</code>：宣告已自 <code>dm9051.h</code> 移除。</li>
-        <li><code>phc_ptptime_settime</code>：仍未實作，宣告已自 <code>dm9051_phc.h</code> 移除；<code>phc_ptptime_gettime</code> 有實作。</li>
+        <li><code>phc_ptptime_settime</code>：仍未實作，宣告已移除（PHC 宣告現位於 <code>dm9051.h</code>）；<code>phc_ptptime_gettime</code> 有實作。</li>
       </ul>
     </div>
   </section>
@@ -502,7 +501,7 @@ int main(void)
         <tr><td><code>hal_enable_mcu_irq</code></td><td><code>hhal_interrupt_enable</code></td></tr>
         <tr><td><code>EXTI9_5_IRQHandler</code>（一律）</td><td>AT32：<code>EXINT9_5_IRQHandler</code>；MH2203：<code>EXTI9_5_IRQHandler</code></td></tr>
         <tr><td><code>hhal_f403a_int7.c</code>「尚未提供」</td><td>已提供</td></tr>
-        <tr><td>（無）</td><td>新增 <code>dm9051_config.c/.h</code>、<code>dm9051.h</code>、<code>dm9051_internal.h</code>（init/rx 已併入 <code>dm9051.c</code>）、<code>dm9051_registers.h</code>、<code>dm9051_hal.h</code>、<code>dm9051_phc.h</code>、<code>port/dm9051_port.h</code>、bitbang / DMA / rst port 檔</td></tr>
+        <tr><td>（無）</td><td>新增 <code>dm9051_config.c/.h</code>、<code>dm9051.h</code>（init/rx 與暫存器表已併入 <code>dm9051.c</code>）、<code>dm9051_hal.h</code>、<code>port/dm9051_port.h</code>、bitbang / DMA / rst port 檔</td></tr>
       </tbody>
     </table>
   </section>
