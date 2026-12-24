@@ -72,12 +72,12 @@ const void *hhal_spi_typedef(void)
 	return NULL;
 }
 
-uint32_t hhal_busclk(void)
+uint32_t hhal_transport_busclk(void)
 {
 	return hhhal_f413_spi_speed_apb2();
 }
 
-uint32_t hhal_divclk(void)
+uint32_t hhal_transport_divclk(void)
 {
 	return hhhal_f413_spi_speed_clkdiv(NULL);
 }
@@ -142,7 +142,7 @@ uint8_t hhal_spi_transfer_byte(uint8_t tx_data)
 	return rx_data;
 }
 
-void hhal_spi_transfer_buffer(uint8_t *rx, uint8_t *tx, uint16_t len)
+void hhal_spi_transfer_buffer(uint8_t *rx, const uint8_t *tx, uint16_t len)
 {
 	uint16_t i;
 

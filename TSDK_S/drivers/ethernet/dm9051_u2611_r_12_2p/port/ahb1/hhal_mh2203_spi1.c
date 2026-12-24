@@ -107,12 +107,12 @@ static void hal_init_parameters(void)
 //.	return master_spi_x;
 //.}
 
-uint32_t hhal_busclk(void)
+uint32_t hhal_transport_busclk(void)
 {
 	return hhhal_mh2203_spi_speed_apb2();
 }
 
-uint32_t hhal_divclk(void)
+uint32_t hhal_transport_divclk(void)
 {
 	return hhhal_mh2203_spi_speed_clkdiv(master_spi_x);
 }
@@ -249,7 +249,7 @@ uint8_t hhal_spi_transfer_byte(uint8_t TxData)
 	return (uint8_t)SPI_I2S_ReceiveData(master_spi_x);
 }
 
-void hhal_spi_transfer_buffer(uint8_t *rx, uint8_t *tx, uint16_t len)
+void hhal_spi_transfer_buffer(uint8_t *rx, const uint8_t *tx, uint16_t len)
 {
 	uint16_t i;
 	if (rx) {

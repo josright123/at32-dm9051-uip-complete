@@ -229,7 +229,6 @@
       <ul>
         <li>同時加入兩支傳輸/中斷/reset 檔會造成 <strong>duplicate symbol</strong> 連結錯誤。</li>
         <li>部分 port 檔會 include 套件外的 BSP/外部標頭（<code>at32f413.h</code>、<code>at32f403a_407_board.h</code>、<code>mh22xx.h</code>、<code>hhhal_*_spi_speed_print.h</code>、<code>hhal_mh2203_bitbang_macro.h</code>、<code>developer_conf.h</code>），專案 include 路徑必須能提供這些檔案。</li>
-        <li>非 AT32F413 SPI1 的傳輸檔有 <code>hhal_busclk</code> 命名不一致問題，連結前需處理，見 6.3。</li>
       </ul>
     </div>
   </section>
@@ -419,10 +418,6 @@ int main(void)
       <li><strong>RST（PB8）：</strong><code>hhal_f413_rst8.c</code> 檔頭選用區塊以 <code>DM9051_RST_GPIO_PORT/PIN/CLK</code> 成套定義（<code>#ifndef</code> 可覆寫）；推挽輸出、閒置拉高。reset 時序（lo 500 µs → hi → 等 250 µs）由 <code>hal.c</code> 決定，本檔只負責電平。啟用需 <code>PLUG_GPIO_RESET=1</code>。</li>
       <li><strong>INT（PC7）：</strong><code>hhal_f413_int7.c</code> 檔頭選用區塊以 <code>DM9051_INT_GPIO_PORT/PIN/CLK</code> 成套定義；PC7 輸入上拉、EXINT line 7 下降沿、NVIC <code>EXINT9_5_IRQn</code> 優先權 1。ISR 只設事件旗標並清 EXINT 旗標，不做 SPI 存取；主迴圈排空 <code>dm9051_rx()</code> 後呼叫 <code>dm9051_interrupt_reset()</code>。啟用需 <code>PLUG_ENABLE_INT=1</code>；POLL 模式可不加入本檔。<code>dm9051_port.h</code> 宣告的 <code>hhal_disable_mcu_irq()</code> 本檔未實作，目前無呼叫者。</li>
     </ul>
-    <div class="callout danger">
-      <p class="callout-title">⚠ hhal_busclk 命名不一致（非 F413 SPI1 傳輸檔）</p>
-      <p>只有 <code>hhal_f413_spi1.c</code> 以 <code>dm9051_port.h</code> / <code>hal.c</code> 預期的名稱定義 <code>hhal_transport_busclk</code> / <code>hhal_transport_divclk</code>；其他傳輸檔（<code>hhal_f403a_spi1.c</code>、MH2203 的 spi1 / spi1_dma / bitbang、<code>hhal_f413_bitbang.c</code>）仍定義 <code>hhal_busclk</code> / <code>hhal_divclk</code>。連結這些 port 前，須將函式更名或加上 wrapper，否則出現 undefined <code>hhal_transport_busclk</code>。此外部分檔案的 <code>transfer_buffer</code> 將 tx 宣告為 <code>uint8_t*</code>，與 <code>dm9051_port.h</code> 的 <code>const uint8_t*</code> 不一致，一併修正。</p>
-    </div>
     <div class="callout">
       <p class="callout-title">💡 參考實作檔案</p>
       <ul>
@@ -465,7 +460,6 @@ int main(void)
         <tr><td>Link bit 永遠不設</td><td>檢查網路線/PHY；<code>status</code> 高位元組是 NSR，連結遮罩為 bit14（<code>DM9051_STATUS_LINK_UP_MASK</code>）。</td></tr>
         <tr><td>中斷模式 RX 永遠為 0</td><td><code>PLUG_ENABLE_INT</code> 未設 1（3.1）、IMR 模式、ISR line/腳位，或處理後未呼叫 <code>dm9051_interrupt_reset()</code>。</td></tr>
         <tr><td>Duplicate symbol</td><td>選了兩支傳輸/中斷/reset 檔。</td></tr>
-        <tr><td>Undefined <code>hhal_transport_busclk</code></td><td>port 傳輸檔用 <code>hhal_busclk</code> 名稱，更名或加 wrapper（6.3）。</td></tr>
         <tr><td><code>dm9051_info</code> 版本字串異常</td><td>版本字串由 <code>__FILE__</code> 路徑解析，依賴建置路徑含有 <code>_v…</code> 樣式；路徑不符時字串可能不正確，不影響功能。</td></tr>
       </tbody>
     </table>
