@@ -5,10 +5,6 @@
 
 #include <stdint.h>
 
-/* Build-time HAL policy shared with platform implementations. */
-//#define APP_MCU_HW_DELAY	0	//0/1	//optional, for if MCU not support!
-#define APP_HHAL_SW_TICKS	1	//definitely, backup solution support. (don't eliminate)
-
 typedef enum {
 	HAL_TRANSPORT_INFO_INSTANCE = 0,
 	HAL_TRANSPORT_INFO_PINS,
@@ -42,18 +38,8 @@ void hal_sw_delay_init(void);
 void hal_sw_delay_us(uint32_t nus);
 void hal_sw_delay_ms(uint16_t nms);
 
-#define HAL_MCU_DELAY_INIT()	hal_mcu_delay_init()  //hw_delay_init() //Delay_Init()
-#define HAL_MCU_DELAY_MS(ms)	hal_mcu_delay_ms(ms)  //hw_delay_ms(ms) //Delay_Ms(ms)
-void hal_mcu_delay_init(void);
-void hal_mcu_delay_us(uint32_t nus);
-void hal_mcu_delay_ms(uint16_t nms);
-
-//#define HAL_SW_COUNT_DELAY_PRESET()	hal_sw_count_delay_preset()
-//#define HAL_SW_COUNT_DELAY_INIT()	hal_sw_count_delay_init()
-//void hal_sw_count_delay_preset(void);
-//void hal_sw_count_delay_init(void);
-
-//void hal_board_mstick_handler(uint32_t period_ms);
-//uint32_t hal_board_mstick(void);
+/* Print services. */
+void hal_drv_print(const char *format, ...);
+void hal_null_print(const char *format, ...);
 
 #endif

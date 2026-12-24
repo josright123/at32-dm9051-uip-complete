@@ -11,9 +11,8 @@
  *            2. Transport information and speed
  *            3. Interrupt services
  *            4. Register and data access (SPI opcodes)
- *            5. Delay services (hal_* wrappers)
- *            6. Software tick and delay calibration (hhal_sw_*)
- *            7. Print services
+ *            5. Software tick and delay calibration
+ *            6. Print services
  *
  * @version 1.6.1
  * @author  Joseph CHANG
@@ -27,6 +26,24 @@
 #include "dm9051_config.h"
 #include "dm9051_hal.h"
 #include "../port/dm9051_port.h"
+
+/* ------------------------------------------------------------------ */
+/* Software tick calibration selection                                */
+/*                                                                    */
+/* hal_sw_delay_* is a busy-wait on a software millisecond tick:      */
+/* each hal_tick_count() call adds HAL_TICK_RATIO to an accumulator;  */
+/* every hal_tick_divisor accumulated counts advance the tick by      */
+/* 1 ms. Calibration (preset/setup in hal_sw_delay_init) tunes the    */
+/* divisor so that HAL_TICK_SAMPLE_COUNT calls span ~1 tick, making   */
+/* the delay accurate at any core clock without SysTick.              */
+/* ------------------------------------------------------------------ */
+#ifndef HAL_TICK_RATIO
+#define HAL_TICK_RATIO          32
+#endif
+#ifndef HAL_TICK_SAMPLE_COUNT
+#define HAL_TICK_SAMPLE_COUNT   2000
+#endif
+#define HAL_TICK_CARDINALITY    (HAL_TICK_RATIO * HAL_TICK_SAMPLE_COUNT)
 
 /* ------------------------------------------------------------------ */
 /* 1. Platform lifecycle                                              */
@@ -184,85 +201,62 @@ void hal_write_data(const uint8_t *buf, uint16_t len)
 }
 
 /* ------------------------------------------------------------------ */
-/* 5. Delay services                                                  */
-/* ------------------------------------------------------------------ */
-
-void hal_sw_delay_init(void)
-{
-	hhal_sw_delay_init();
-}
-
-void hal_sw_delay_us(uint32_t nus)
-{
-	hhal_sw_delay_us(nus);
-}
-
-void hal_sw_delay_ms(uint16_t nms)
-{
-	hhal_sw_delay_ms(nms);
-}
-
-/* ------------------------------------------------------------------ */
-/* 6. Software tick and delay calibration                             */
+/* 5. Software tick and delay calibration                             */
 /*                                                                    */
-/* hal_ticks is advanced by hhal_sw_tickcount() itself: each   */
-/* call adds DRIVER_INCREASE_MODE_CARDI_RATIO to an accumulator;     */
-/* every hal_tick_divisor accumulated counts advance the  */
-/* tick by 1 ms. Calibration (preset/setup) tunes the cardinality    */
-/* so that DRIVER_INCREASE_MODE_SAMPLE_COUNT calls span ~1 tick.     */
+/* Calibration constants: see selection block at file top.            */
 /* ------------------------------------------------------------------ */
 
-uint32_t hal_tick_divisor = DRIVER_INCREASE_MODE_CARDINALITY;
+uint32_t hal_tick_divisor = HAL_TICK_CARDINALITY;
 static uint32_t hal_ticks = 0;
 
-uint32_t hhal_sw_tickcount(void)
+static uint32_t hal_tick_count(void)
 {
-	static uint32_t hal_tick_count = 0;
+	static uint32_t hal_tick_accum = 0;
 
-	hal_tick_count += DRIVER_INCREASE_MODE_CARDI_RATIO;
-	if (hal_tick_count >= hal_tick_divisor) {
-		hal_tick_count = 0;
+	hal_tick_accum += HAL_TICK_RATIO;
+	if (hal_tick_accum >= hal_tick_divisor) {
+		hal_tick_accum = 0;
 		hal_ticks++;
 	}
 	return hal_ticks;
 }
 
-void hhal_sw_delay_us(uint32_t nus)
+void hal_sw_delay_us(uint32_t nus)
 {
-	uint32_t start = HHAL_SW_TICK_COUNT();
-	while ((HHAL_SW_TICK_COUNT() - start) < ((nus + 999) / 1000))
+	uint32_t start = hal_tick_count();
+	while ((hal_tick_count() - start) < ((nus + 999) / 1000))
 		;
 }
 
-void hhal_sw_delay_ms(uint16_t nms)
+void hal_sw_delay_ms(uint16_t nms)
 {
-	uint32_t start = HHAL_SW_TICK_COUNT();
-	while ((HHAL_SW_TICK_COUNT() - start) < nms)
+	uint32_t start = hal_tick_count();
+	while ((hal_tick_count() - start) < nms)
 		;
 }
 
-static uint32_t dm9051_ticks_reset_init(void)
+static uint32_t hal_tick_reset_init(void)
 {
 	uint32_t startHALTicks;
 
-	/* Clear the accumulator inside hhal_sw_tickcount(). */
+	/* Clear the accumulator inside hal_tick_count(). */
 	hal_tick_divisor = 0;
-	startHALTicks = HHAL_SW_TICK_COUNT();
-	hal_tick_divisor = DRIVER_INCREASE_MODE_CARDINALITY;
+	startHALTicks = hal_tick_count();
+	hal_tick_divisor = HAL_TICK_CARDINALITY;
 	return startHALTicks;
 }
 
 /* Returns nonzero tick stamp once cardinality is calibrated. */
-static uint32_t dm9051_ticks_candi_generation(void)
+static uint32_t hal_tick_calibrate_step(void)
 {
 	static uint8_t g_History_check_state = 0;
-	uint32_t n, heartbeat_start_stamp = HHAL_SW_TICK_COUNT();
+	uint32_t n, heartbeat_start_stamp = hal_tick_count();
 
-	n = DRIVER_INCREASE_MODE_SAMPLE_COUNT;
+	n = HAL_TICK_SAMPLE_COUNT;
 	while (n--)
-		HHAL_SW_TICK_COUNT();
+		hal_tick_count();
 
-	n = HHAL_SW_TICK_COUNT() - heartbeat_start_stamp;
+	n = hal_tick_count() - heartbeat_start_stamp;
 	if (n == 0) {
 		hal_null_print("[[[%s: %u%s, inc cardi %lu (almost)]]]\r\n",
 			       "[HEARTBEAT INFO]", n, " !",
@@ -272,7 +266,7 @@ static uint32_t dm9051_ticks_candi_generation(void)
 	if (n == 1) {
 		if (g_History_check_state) {
 			g_History_check_state = 0;
-			return HHAL_SW_TICK_COUNT();
+			return hal_tick_count();
 		}
 		g_History_check_state = 1;
 		hal_null_print("n=%lu, cardinality %lu gives N=1, verify once\r\n",
@@ -296,39 +290,39 @@ static uint32_t dm9051_ticks_candi_generation(void)
 	return 0UL;
 }
 
-void hhal_sw_delay_preset(void)
+static void hal_tick_preset(void)
 {
-	dm9051_ticks_reset_init();
-	while (!dm9051_ticks_candi_generation())
+	hal_tick_reset_init();
+	while (!hal_tick_calibrate_step())
 		;   /* repeat until calibrated */
 }
 
-void hhal_sw_delay_setup(void)
+static void hal_tick_setup(void)
 {
 	uint32_t startHALTicks, endHALTicks;
 
-	startHALTicks = dm9051_ticks_reset_init();
-	printf("_sw_delay_setup [POWER-ON - System...].start HALTicks\r\n");
-	printf("_sw_delay_setup [reset init cardinality: start HALTicks %lu] (only grow from power-on, for reference)\r\n",
+	startHALTicks = hal_tick_reset_init();
+	printf("hal_sw_delay_setup [POWER-ON - System...].start HALTicks\r\n");
+	printf("hal_sw_delay_setup [reset init cardinality: start HALTicks %lu] (only grow from power-on, for reference)\r\n",
 	       startHALTicks);
 
 	do {
-		endHALTicks = dm9051_ticks_candi_generation();
+		endHALTicks = hal_tick_calibrate_step();
 	} while (!endHALTicks);
 
-	printf("_sw_delay_setup [generate cardinality: end HALTicks %lu] (stepping cardinality: complete, accept %lu)\r\n",
+	printf("hal_sw_delay_setup [generate cardinality: end HALTicks %lu] (stepping cardinality: complete, accept %lu)\r\n",
 	       endHALTicks, hal_tick_divisor);
 }
 
-void hhal_sw_delay_init(void)
+void hal_sw_delay_init(void)
 {
-	hhal_sw_delay_preset();
-	hhal_sw_delay_ms(300);
-	hhal_sw_delay_setup();
+	hal_tick_preset();
+	hal_sw_delay_ms(300);
+	hal_tick_setup();
 }
 
 /* ------------------------------------------------------------------ */
-/* 7. Print services                                                  */
+/* 6. Print services                                                  */
 /* ------------------------------------------------------------------ */
 
 void hal_drv_print(const char *format, ...)

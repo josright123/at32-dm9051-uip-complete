@@ -94,7 +94,7 @@ void hhal_rst_initialize(void)
 <p>接腳在檔頭「Board pin selection」區塊單點選用：port、pin、時鐘、名稱四項成套定義，也可在專案 preprocessor 覆寫（<code>#ifndef</code> 保護）；換腳位只改這一區，函式本體不動。</p>
 <table>
 <tr><th>項目</th><th>設定</th></tr>
-<tr><td>RST 腳位</td><td>PB8（GPIOB + <code>GPIO_PINS_8</code>，巨集 <code>F413_RST8_PIN</code>）</td></tr>
+<tr><td>RST 腳位</td><td>PB8（<code>DM9051_RST_GPIO_PORT</code> = GPIOB、<code>DM9051_RST_GPIO_PIN</code> = <code>GPIO_PINS_8</code>）</td></tr>
 <tr><td>GPIO 模式</td><td>推挽輸出、強驅動、無上下拉</td></tr>
 <tr><td>閒置電平</td><td>拉高（不 reset）；reset 時拉低 500 µs 後拉高、等 250 µs（時序由 hal.c 決定）</td></tr>
 </table>
@@ -110,12 +110,12 @@ void hhal_rst_initialize(void)
 <h2>4. 時序</h2>
 <pre><code>conf:   hhal_rst_initialize() ── PB8 = 1（閒置）
 probe:  hhal_rst_lo() ── 500 µs ── hhal_rst_hi() ── 250 µs ── 讀 chip ID (0x9051)</code></pre>
-<p>脈衝寬度與釋放後等待由 <code>core/hal.c</code> 的 <code>hal_platform_reset()</code> 決定，本檔只負責電平；改時序改 hal.c，改腳位改本檔的 <code>F413_RST8_PIN</code> 與 GPIOB。</p>
+<p>脈衝寬度與釋放後等待由 <code>core/hal.c</code> 的 <code>hal_platform_reset()</code> 決定，本檔只負責電平；改時序改 hal.c，改腳位改本檔檔頭選用區塊的 <code>DM9051_RST_GPIO_PORT/PIN/CLK</code>。</p>
 
 <div class="note">
-<strong>啟用條件（兩邊要一致）</strong>
+<strong>啟用條件</strong>
 <ul>
-<li><code>dm9051_config.h</code> <code>PLUG_GPIO_RESET</code> 設 1，且專案 preprocessor 定義 <code>PLUG_GPIO_RESET</code>；只改一邊，reset 會靜默失效（編譯不報錯）。</li>
+<li><code>dm9051_config.h</code> 的 <code>PLUG_GPIO_RESET</code> 設 1（或專案 preprocessor 覆寫 <code>-DPLUG_GPIO_RESET=1</code>），只改一處即可。</li>
 <li>未啟用時本檔函式不會被呼叫，可不加入工程；加入也無副作用，但與 <code>hhal_mcu_rst_none.c</code> 同時加入會重複定義。</li>
 <li>換 reset 腳位時，GPIOB 時鐘（<code>CRM_GPIOB_PERIPH_CLOCK</code>）要跟著換到對應 port。</li>
 </ul>

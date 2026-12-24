@@ -111,9 +111,9 @@
 <p>晶片端中斷遮罩（IMR）由 <code>core/dm9051.c</code> 管理：事件取走時遮罩、reset 時放行，避免重複觸發；本檔只管 MCU 端。</p>
 
 <div class="note">
-<strong>啟用條件（兩邊要一致）</strong>
+<strong>啟用條件</strong>
 <ul>
-<li><code>dm9051_config.h</code> <code>PLUG_ENABLE_INT</code> 設 1，且專案 preprocessor 定義 <code>PLUG_ENABLE_INT</code>；只改一邊會靜默失效（編譯不報錯，conf 模式與實際行為不一致）。</li>
+<li><code>dm9051_config.h</code> 的 <code>PLUG_ENABLE_INT</code> 設 1（或專案 preprocessor 覆寫 <code>-DPLUG_ENABLE_INT=1</code>），只改一處即可；<code>dm9051_conf()</code> 回 1（加 CLKOUT 回 2）。</li>
 <li>未啟用時走 POLL 模式，本檔可不加入工程；加入也無副作用，但 <code>EXINT9_5_IRQHandler</code> 會占用該向量，若其他功能也用 EXINT5–9 須合併 handler。</li>
 <li><code>dm9051_port.h</code> 宣告的 <code>hhal_disable_mcu_irq()</code> 本檔未實作；目前無呼叫者，若日後使用需補上（NVIC disable）。</li>
 </ul>

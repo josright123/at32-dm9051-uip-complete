@@ -91,7 +91,7 @@
 <table>
 <tr><th>項目</th><th>設定</th></tr>
 <tr><td>SCK / MISO / MOSI</td><td>PA5 / PA6 / PA7，複用功能（GPIO_MODE_MUX）、推挽、強驅動</td></tr>
-<tr><td>CS</td><td>GPIO 輸出（軟體控制）；<code>SPI1_CS_SEL</code> 選 PA4（預設）或 PA15</td></tr>
+<tr><td>CS</td><td>GPIO 輸出（軟體控制）；<code>DM9051_SPI1_CS_SEL</code> 選 PA4（預設）或 PA15</td></tr>
 <tr><td>SPI 模式</td><td>Master、全雙工、MSB first、8-bit、CPOL=0、CPHA=0（第一邊沿）</td></tr>
 <tr><td>速度</td><td>預設 <code>SPI_MCLK_DIV_4</code>；APB2 100 MHz 時 SPI = 25 MHz（DIV_2 = 50 MHz、DIV_8 = 12.5 MHz）</td></tr>
 <tr><td>逾時</td><td>每 byte 等待 TDBE/RDBF 上限 <code>DM9051_SPI_TIMEOUT</code>（1,000,000 次迴圈），逾時回傳 0x00</td></tr>

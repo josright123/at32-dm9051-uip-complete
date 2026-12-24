@@ -23,7 +23,7 @@
 <body>
 <main>
 <h1>DM9051 核心功能指南（dm9051.c）</h1>
-<p class="sub">文件版次 <code>dm9051_u2612_r_12_2p</code>，對應驅動 <code>dm9051_u2611_r_12_2p</code> 的 <code>core/dm9051.c</code>（1375 行，10 章）。本檔是晶片行為核心，應用程式經 <code>dm9051.h</code> 公開 API 使用。</p>
+<p class="sub">文件版次 <code>dm9051_u2612_r_12_2p</code>，對應驅動 <code>dm9051_u2611_r_12_2p</code> 的 <code>core/dm9051.c</code>（1,380 行，10 章）。本檔是晶片行為核心，應用程式經 <code>dm9051.h</code> 公開 API 使用。</p>
 
 <h2>1. 定位：行為核心</h2>
 <figure style="margin:12px 0;text-align:center"><svg xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:760px;height:auto" viewBox="0 0 760 430" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
@@ -110,10 +110,11 @@
 <table>
 <tr><th>函式</th><th>功用</th></tr>
 <tr><td><code>dm9051_spi_speed_conf/busclk/divclk/speed_print</code></td><td>SPI 速度設定與查詢（conf 前呼叫）。</td></tr>
+<tr><td><code>dm9051_is_dm9051a()</code></td><td>晶片版本查詢：直接回 <code>PLUG_DM9051A_REV</code>（編譯期常數）。</td></tr>
 <tr><td><code>dm9051_conf()</code></td><td>平台初始化，回傳模式 0=POLL、1=中斷、2=中斷+CLKOUT。</td></tr>
 <tr><td><code>dm9051_probe()</code></td><td>延遲校正 + 硬體 reset + 讀 ID，應回 <code>0x9051</code>；勿重複呼叫。</td></tr>
 <tr><td><code>dm9051_init(adr)</code></td><td>core reset、PHC、MAC 選定、開中斷與接收；回傳實際 MAC 或 NULL。</td></tr>
-<tr><td><code>dm9051_setup_mac(adr)</code></td><td>只做 MAC 與開接收（不 reset/PHC）；<code>setup_random</code> 為其 deprecated 包裝，不產生隨機 MAC。</td></tr>
+<tr><td><code>dm9051_setup_mac(adr)</code></td><td>只做 MAC 與開接收（不 reset/PHC）；<code>dm9051_setup_random()</code> 為其相容別名，不產生隨機 MAC。</td></tr>
 <tr><td><code>dm9051_rx(buf)</code> / <code>dm9051_tx(buf,len)</code></td><td>收封包（回長度，0=無或錯誤已回復）/ 送封包（等 TXREQ 清除）。</td></tr>
 <tr><td><code>dm9051_interrupt_get/reset/mask/line_enable</code></td><td>中斷事件取走/放行/遮罩；POLL 模式 get 永遠回 1。</td></tr>
 <tr><td><code>dm9051_igmp_ctrl(group, op)</code></td><td>multicast hash 加入（op=1）/移除（op=0）。</td></tr>
