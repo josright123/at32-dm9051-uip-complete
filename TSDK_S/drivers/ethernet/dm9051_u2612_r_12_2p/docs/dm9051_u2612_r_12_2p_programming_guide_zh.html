@@ -234,29 +234,29 @@
     <p>目錄區隔：<code>core/</code> 晶片核心與 HAL、<code>port/</code> 平台實作、<code>docs/</code> 指南與關係圖、<code>archive/</code> 封存（備份與舊檔，不參與編譯）。</p>
 
     <h3>2.1 核心檔案說明 (Core Files)</h3>
-    <table>
-      <thead><tr><th>檔案</th><th>職責</th></tr></thead>
+    <table style="font-size:0.9em">
+      <thead><tr><th style="width:11%">階層</th><th style="width:19%">檔案</th><th>職責</th></tr></thead>
       <tbody>
-        <tr><td><code>dm9051.h</code>（70 行）</td><td>公開 API 標頭，<strong>應用程式唯一應 include 的驅動標頭</strong>。含 VID/PID 定義（DM9051 <code>0x0A46</code> / <code>0x9051</code>，以及 DM9058、DM9000、DM9006）、<code>DM9051_STATUS_LINK_UP_MASK</code> 與 PHC/PTP 宣告（<code>struct ptptime_t { int32_t tv_sec, tv_nsec }</code>、<code>phc_ptptime_gettime</code>、<code>phc_start_clock</code>，見 4.4）。</td></tr>
-        <tr><td><code>dm9051.c</code>（1,380 行）</td><td>單一 chip core，依 10 章排列：暫存器表/私有狀態、暫存器/PHY 存取（<code>cspi_*</code> static helper）、生命週期/reset、MAC identity、初始化序列（含 soft_default/set_mar/rcr/fcr/recv）、PHC/PTP、RX path、TX path、中斷 API 與 IGMP multicast、公開 API（<code>conf</code>、<code>probe</code>、<code>init</code>、含錯誤復原的 <code>rx</code>、<code>tx</code>、<code>status</code>、SPI 速度等）。</td></tr>
-        <tr><td><code>dm9051_config.c</code>（95 行）</td><td>純政策檔：<code>const dm9051_policy</code> 物件（型別 <code>dm9051_policy_t</code>，五欄位）、版本與中斷模式/描述的 internal 查詢、<code>DM9051_LOG</code>（<code>PLUG_DM9051_LOG</code> 開關控制輸出）。不含晶片行為邏輯，應用程式不直接呼叫。</td></tr>
-        <tr><td><code>hal.c</code>（348 行）</td><td>HAL 抽象層：transport 資訊/速度轉發、平台 initialize/reset、中斷事件轉發、以 SPI opcode 存取暫存器與資料（暫存器讀 <code>0x00</code>、寫 <code>0x80</code>、MRCMD <code>0x72</code>、MWCMD <code>0x78</code>、<code>REG_REMAP</code> 為 <code>reg &amp; 0x7f</code>）、軟體延遲與 tick 校正、<code>hal_drv_print</code>（vsnprintf + fputc 至 stdout retarget）、<code>hal_null_print</code>。</td></tr>
-        <tr><td><code>dm9051_config.h</code>（90 行）</td><td>所有開關集中在這一檔：<code>PLUG_</code> 前綴功能開關與五項 <code>DM9051_CFG_*</code> 政策開關（皆值式 1/0、<code>#ifndef</code> 保護可專案覆寫）、模式常數、版本字串、<code>dm9051_policy_t</code> 型別與 internal 宣告。應用程式不需要 include。</td></tr>
-        <tr><td><code>dm9051_hal.h</code>（45 行）</td><td>core ↔ hal 合約：<code>dm9051.c</code> 呼叫的 <code>hal_*</code> 宣告。</td></tr>
-        <tr><td><code>port/dm9051_port.h</code>（31 行）</td><td>hal ↔ port 合約：port 檔必須實作的 <code>hhal_*</code> 宣告（見第 6 節）。</td></tr>
-        <tr><td><code>port/ahb1/hhal_f413_spi1.c</code>（270 行）<br><code>hhal_f413_rst8.c</code>（55 行）<br><code>hhal_f413_int7.c</code>（146 行）</td><td>AT32F413 的 SPI1（PA5/PA6/PA7，CS 預設 PA4）、RST（PB8）、INT（PC7 / EXINT7）實作；接腳皆在檔頭單點選用區塊，見 6.3。</td></tr>
+        <tr><td rowspan="4"><strong>晶片核心<br><code>core/</code></strong></td><td><code>dm9051.h</code></td><td>公開 API 標頭，<strong>應用程式唯一應 include 的驅動標頭</strong>。含 VID/PID 定義（DM9051 <code>0x0A46</code> / <code>0x9051</code>，以及 DM9058、DM9000、DM9006）、<code>DM9051_STATUS_LINK_UP_MASK</code> 與 PHC/PTP 宣告（<code>struct ptptime_t { int32_t tv_sec, tv_nsec }</code>、<code>phc_ptptime_gettime</code>、<code>phc_start_clock</code>，見 4.4）。</td></tr>
+        <tr><td><code>dm9051.c</code></td><td>單一 chip core，依 10 章排列：暫存器表/私有狀態、暫存器/PHY 存取（<code>cspi_*</code> static helper）、生命週期/reset、MAC identity、初始化序列（含 soft_default/set_mar/rcr/fcr/recv）、PHC/PTP、RX path、TX path、中斷 API 與 IGMP multicast、公開 API（<code>conf</code>、<code>probe</code>、<code>init</code>、含錯誤復原的 <code>rx</code>、<code>tx</code>、<code>status</code>、SPI 速度等）。</td></tr>
+        <tr><td><code>dm9051_config.c</code></td><td>純政策檔：<code>const dm9051_policy</code> 物件（型別 <code>dm9051_policy_t</code>，五欄位）、版本與中斷模式/描述的 internal 查詢、<code>DM9051_LOG</code>（<code>PLUG_DM9051_LOG</code> 開關控制輸出）。不含晶片行為邏輯，應用程式不直接呼叫。</td></tr>
+        <tr><td><code>dm9051_config.h</code></td><td>所有開關集中在這一檔：<code>PLUG_</code> 前綴功能開關與五項 <code>DM9051_CFG_*</code> 政策開關（皆值式 1/0、<code>#ifndef</code> 保護可專案覆寫）、模式常數、版本字串、<code>dm9051_policy_t</code> 型別與 internal 宣告。應用程式不需要 include。</td></tr>
+        <tr><td rowspan="2"><strong>HAL<br><code>core/</code></strong></td><td><code>hal.c</code></td><td>HAL 抽象層：transport 資訊/速度轉發、平台 initialize/reset、中斷事件轉發、以 SPI opcode 存取暫存器與資料（暫存器讀 <code>0x00</code>、寫 <code>0x80</code>、MRCMD <code>0x72</code>、MWCMD <code>0x78</code>、<code>REG_REMAP</code> 為 <code>reg &amp; 0x7f</code>）、軟體延遲與 tick 校正、<code>hal_drv_print</code>（vsnprintf + fputc 至 stdout retarget）、<code>hal_null_print</code>。</td></tr>
+        <tr><td><code>dm9051_hal.h</code></td><td>core ↔ hal 合約：<code>dm9051.c</code> 呼叫的 <code>hal_*</code> 宣告。</td></tr>
+        <tr><td rowspan="2"><strong>port<br><code>port/</code></strong></td><td><code>port/dm9051_port.h</code></td><td>hal ↔ port 合約：port 檔必須實作的 <code>hhal_*</code> 宣告（見第 6 節）。</td></tr>
+        <tr><td><code>port/ahb1/hhal_f413_spi1.c</code><br><code>hhal_f413_rst8.c</code><br><code>hhal_f413_int7.c</code></td><td>AT32F413 的 SPI1（PA5/PA6/PA7，CS 預設 PA4）、RST（PB8）、INT（PC7 / EXINT7）實作；接腳皆在檔頭單點選用區塊，見 6.3。</td></tr>
       </tbody>
     </table>
 
     <h3>2.2 選檔矩陣 (File Selection)</h3>
     <p><strong>永遠編譯：</strong><code>core/dm9051.c</code>、<code>core/dm9051_config.c</code>、<code>core/hal.c</code>。Include 路徑需包含 <code>core/</code>、<code>port/</code> 與 MCU BSP 標頭路徑。</p>
-    <p>另外依平台<strong>恰選一支</strong>SPI 檔、<strong>至多一支</strong>中斷檔、<strong>恰選一支</strong> reset 檔（或 <code>rst_none</code>）：</p>
-    <table>
-      <thead><tr><th>平台</th><th>SPI（三選一/二選一）</th><th>中斷 (Interrupt，選用)</th><th>Reset</th></tr></thead>
+    <p>另外依平台<strong>選一支</strong>SPI 檔、<strong>至多一支</strong>中斷檔、<strong>選一支</strong> reset 檔（或 <code>rst_none</code>）：</p>
+    <table style="font-size:0.9em">
+      <thead><tr><th style="width:13%">平台</th><th>SPI（三選一/二選一）</th><th>中斷 (Interrupt，選用)</th><th>Reset</th></tr></thead>
       <tbody>
         <tr>
           <td><strong>AT32F413</strong></td>
-          <td><code>hhal_f413_spi1.c</code> 或 <code>hhal_f413_bitbang.c</code></td>
+          <td><code>hhal_f413_spi1.c</code><br><code>hhal_f413_bitbang.c</code></td>
           <td><code>hhal_f413_int7.c</code>（PC7）</td>
           <td><code>hhal_f413_rst8.c</code>（PB8）</td>
         </tr>
@@ -264,11 +264,11 @@
           <td><strong>AT32F403A</strong></td>
           <td><code>hhal_f403a_spi1.c</code></td>
           <td><code>hhal_f403a_int7.c</code></td>
-          <td>無專用 reset 檔 → 用 <code>hhal_mcu_rst_none.c</code> 或自行實作</td>
+          <td>無專用 reset 檔<br>→ 用 <code>hhal_mcu_rst_none.c</code><br>或自行實作</td>
         </tr>
         <tr>
           <td><strong>MH2203</strong></td>
-          <td><code>hhal_mh2203_spi1.c</code> 或 <code>hhal_mh2203_spi1_dma.c</code> 或 <code>hhal_mh2203_bitbang.c</code></td>
+          <td><code>hhal_mh2203_spi1.c</code><br><code>hhal_mh2203_spi1_dma.c</code><br><code>hhal_mh2203_bitbang.c</code></td>
           <td><code>hhal_mh2203_int6.c</code></td>
           <td><code>hhal_mh2203_rst7.c</code></td>
         </tr>
@@ -277,7 +277,7 @@
     <div class="callout warn">
       <p class="callout-title">選檔注意事項</p>
       <ul>
-        <li>SPI、中斷、reset <strong>每類恰選一支</strong>（中斷可不選）；同類選兩支會 duplicate symbol。</li>
+        <li>SPI、中斷、reset <strong>每類選一支</strong>（中斷可不選）；同類選兩支會 duplicate symbol。</li>
         <li>套件內表頭檔只需專案所提供及專案所選 MCU 的 BSP 表頭檔：F413 <code>at32f413.h</code>、F403A <code>at32f403a_407.h</code>、MH2203 <code>mh22xx.h</code>。</li>
       </ul>
     </div>
@@ -303,14 +303,14 @@
 
     <h3>3.2 政策開關與 dm9051_policy (dm9051_config.h / .c)</h3>
     <p>五項 <code>DM9051_CFG_*</code> 政策開關與 <code>PLUG_</code> 前綴開關同在 <code>dm9051_config.h</code>、同為值式（1 開 0 關）、<code>#ifndef</code> 保護可在專案 preprocessor 覆寫；<code>dm9051_config.c</code> 的 <code>dm9051_policy</code> 以指定初始化填入各欄位，<code>dm9051.c</code> 直接讀取。</p>
-    <table>
-      <thead><tr><th>政策開關 → 欄位</th><th>預設</th><th>說明</th></tr></thead>
+    <table style="font-size:0.9em">
+      <thead><tr><th style="width:34%">政策開關 → 欄位</th><th style="width:8%">預設</th><th>說明</th></tr></thead>
       <tbody>
-        <tr><td><code>DM9051_CFG_TX_CHECKSUM</code> → <code>tx_checksuming</code></td><td>ON</td><td>TX 硬體 checksum 開啟。</td></tr>
-        <tr><td><code>DM9051_CFG_RX_CHECKSUM</code> → <code>rx_checksuming</code></td><td>OFF</td><td>RX 硬體 checksum 關閉。</td></tr>
-                <tr><td><code>DM9051_CFG_FORCE_FLOW_CONTROL</code> → <code>force_flow_control</code></td><td>ON</td><td>啟用 FCR 與 PHY 廣播設定（PHY reg <code>0x04 = 0x05e1</code>）。</td></tr>
-        <tr><td><code>DM9051_CFG_FORCE_RCR_ALL</code> → <code>force_rcr_all</code></td><td>OFF</td><td>RCR 預設 <code>DIS_LONG | DIS_CRC | RXEN</code>；ON 時再加 <code>RCR_ALL | PRMSC</code>（promiscuous 混雜模式）。</td></tr>
-        <tr><td><code>DM9051_CFG_FORCE_STOP_NOT_FOUND</code> → <code>force_stop_if_dm9051_not_found</code></td><td>ON</td><td>找不到晶片時 <code>dm9051_force_stop</code> 會停住（<code>while(1)</code>）。</td></tr>
+        <tr><td><code>DM9051_CFG_TX_CHECKSUM</code><br>→ <code>tx_checksuming</code></td><td>ON</td><td>TX 硬體 checksum 開啟。</td></tr>
+        <tr><td><code>DM9051_CFG_RX_CHECKSUM</code><br>→ <code>rx_checksuming</code></td><td>OFF</td><td>RX 硬體 checksum 關閉。</td></tr>
+                <tr><td><code>DM9051_CFG_FORCE_FLOW_CONTROL</code><br>→ <code>force_flow_control</code></td><td>ON</td><td>啟用 FCR 與 PHY 廣播設定<br>（PHY reg <code>0x04 = 0x05e1</code>）。</td></tr>
+        <tr><td><code>DM9051_CFG_FORCE_RCR_ALL</code><br>→ <code>force_rcr_all</code></td><td>OFF</td><td>RCR 預設 <code>DIS_LONG | DIS_CRC | RXEN</code>；<br>ON 時再加 <code>RCR_ALL | PRMSC</code><br>（promiscuous 混雜模式）。</td></tr>
+        <tr><td><code>DM9051_CFG_FORCE_STOP_NOT_FOUND</code><br>→ <code>force_stop_if_dm9051_not_found</code></td><td>ON</td><td>找不到晶片時 <code>dm9051_force_stop</code> 會停住<br>（<code>while(1)</code>）。</td></tr>
       </tbody>
     </table>
     <h3>3.3 調校選用 (dm9051.c 檔頭)</h3>
@@ -332,60 +332,63 @@
     <p>以下為 <code>dm9051.h</code> 公開 API 的語意說明。應用程式只應呼叫這一層。</p>
 
     <h3>4.1 資訊與 SPI 速度 (Info &amp; Speed)</h3>
-    <table>
-      <thead><tr><th>函式</th><th>說明</th></tr></thead>
+    <table style="font-size:0.9em">
+      <thead><tr><th style="width:38%">函式</th><th>說明</th></tr></thead>
       <tbody>
-        <tr><td><code>char *dm9051_info(void)</code></td><td>版本資訊字串，由 <code>__FILE__</code> 路徑解析（依賴建置路徑含 <code>_v…</code> 樣式，見第 8 節）。</td></tr>
-        <tr><td><code>int dm9051_is_dm9051a(void)</code></td><td>晶片版本查詢：直接回 <code>PLUG_DM9051A_REV</code>（編譯期常數，呼叫端 <code>if</code> 會被摺疊）。</td></tr>
+        <tr><td><code>char *dm9051_info(void)</code></td><td>版本資訊字串，由 <code>__FILE__</code> 路徑解析<br>（依賴建置路徑含 <code>_v…</code> 樣式，見第 8 節）。</td></tr>
+        <tr><td><code>int dm9051_is_dm9051a(void)</code></td><td>晶片版本查詢：直接回 <code>PLUG_DM9051A_REV</code><br>（編譯期常數，呼叫端 <code>if</code> 會被摺疊）。</td></tr>
         <tr><td><code>const char *dm9051_transport_info(void)</code></td><td>目前傳輸層（SPI/bitbang/DMA）描述字串。</td></tr>
-        <tr><td><code>void dm9051_spi_speed_conf(void)</code></td><td>設定 SPI 除頻；<strong>須在 <code>dm9051_conf()</code> 之前呼叫</strong>（若需調整）。</td></tr>
+        <tr><td><code>void dm9051_spi_speed_conf(void)</code></td><td>設定 SPI 除頻；<br><strong>須在 <code>dm9051_conf()</code> 之前呼叫</strong>（若需調整）。</td></tr>
         <tr><td><code>uint32_t dm9051_spi_busclk(void)</code><br><code>uint32_t dm9051_spi_divclk(void)</code></td><td>查詢 SPI bus clock / 除頻後 clock。</td></tr>
         <tr><td><code>void dm9051_spi_speed_print(void)</code></td><td>列印 SPI 速度資訊。</td></tr>
       </tbody>
     </table>
 
     <h3>4.2 生命週期 (Lifecycle)</h3>
-    <table>
-      <thead><tr><th>函式</th><th>回傳 / 語意</th></tr></thead>
+    <table style="font-size:0.9em">
+      <thead><tr><th style="width:38%">函式</th><th>回傳 / 語意</th></tr></thead>
       <tbody>
-        <tr><td><code>int dm9051_conf(void)</code></td><td>回傳輸入模式：<strong>0 = POLL（輪詢）、1 = INTERRUPT（中斷）、2 = INTERRUPT_CLKOUT</strong>。內部呼叫 <code>hal_platform_initialize</code>。</td></tr>
-        <tr><td><code>uint16_t dm9051_probe(void)</code></td><td>軟體延遲初始化 + 平台 reset + 讀 chipid。正常應回傳 <strong><code>0x9051</code></strong>。</td></tr>
-        <tr><td><code>void dm9051_force_stop(void)</code></td><td>若晶片未找到且設定允許（<code>force_stop_if_dm9051_not_found</code> ON），在此停住不返回。</td></tr>
+        <tr><td><code>int dm9051_conf(void)</code></td><td>回傳輸入模式：<br><strong>0 = POLL（輪詢）</strong><br><strong>1 = INTERRUPT（中斷）</strong><br><strong>2 = INTERRUPT_CLKOUT</strong><br>內部呼叫 <code>hal_platform_initialize</code>。</td></tr>
+        <tr><td><code>uint16_t dm9051_probe(void)</code></td><td>軟體延遲初始化 + 平台 reset + 讀 chipid。<br>正常應回傳 <strong><code>0x9051</code></strong>。</td></tr>
+        <tr><td><code>void dm9051_force_stop(void)</code></td><td>若晶片未找到且設定允許<br>（<code>force_stop_if_dm9051_not_found</code> ON），<br>在此停住不返回。</td></tr>
         <tr><td><code>void dm9051_phc_start_clock(void)</code></td><td>啟動 PHC/PTP 時鐘。</td></tr>
-        <tr><td><code>const uint8_t *dm9051_init(const uint8_t *adr)</code></td><td>完整初始化，回傳最終 MAC 位址指標；<strong>無有效 MAC 時回傳 NULL</strong> 且不啟動接收。判定順序：傳入 <code>adr</code> 有效 → 寫入 PAR 使用；否則晶片 PAR/eFuse 有效 → 使用晶片值；兩者皆無效 → NULL。</td></tr>
-        <tr><td><code>const uint8_t *dm9051_setup_mac(const uint8_t *adr)</code></td><td>MAC 處理 + 啟用中斷/接收，不做 core reset / PHC；即使 MAC 處理失敗，仍回傳辨識到的 MAC（使用時請注意此 caveat）。一般整合請優先用 <code>dm9051_init</code>。<code>dm9051_setup_random()</code> 為相容別名，不產生隨機 MAC。</td></tr>
+        <tr><td><code>const uint8_t *dm9051_init(const uint8_t *adr)</code></td><td>完整初始化，回傳最終 MAC 位址指標；<br><strong>無有效 MAC 時回傳 NULL</strong> 且不啟動接收。<br>判定順序：傳入 <code>adr</code> 有效 → 寫入 PAR 使用；<br>否則晶片 PAR/eFuse 有效 → 使用晶片值；<br>兩者皆無效 → NULL。</td></tr>
+        <tr><td><code>const uint8_t *dm9051_setup_mac(const uint8_t *adr)</code></td><td>MAC 處理 + 啟用中斷/接收，不做 core reset / PHC；<br>即使 MAC 處理失敗，仍回傳辨識到的 MAC<br>（使用時請注意此 caveat）。<br>一般整合請優先用 <code>dm9051_init</code>。<br><code>dm9051_setup_random()</code> 為相容別名，不產生隨機 MAC。</td></tr>
       </tbody>
     </table>
 
     <h3>4.3 資料收送與狀態 (I/O, MAC, Link, Interrupt)</h3>
-    <table>
-      <thead><tr><th>函式</th><th>回傳 / 語意</th></tr></thead>
+    <table style="font-size:0.9em">
+      <thead><tr><th style="width:38%">函式</th><th>回傳 / 語意</th></tr></thead>
       <tbody>
-        <tr><td><code>uint16_t dm9051_rx(uint8_t *buf)</code></td><td>回傳封包長度；<strong>0 表示無封包，或發生錯誤已執行復原</strong>。<code>buf</code> 建議至少 <strong>1518 bytes</strong>。</td></tr>
-        <tr><td><code>void dm9051_tx(uint8_t *buf, uint16_t len)</code></td><td>寫入封包並等待 <code>TCR_TXREQ</code> 完成（us 迴圈上限 500）。<strong>無狀態回傳值</strong>。</td></tr>
-        <tr><td><code>void dm9051_igmp_ctrl(const uint32_t group, int op_action)</code></td><td>IGMP multicast hash 控制：<code>op = 1</code> 加入、<code>op = 0</code> 刪除。</td></tr>
-        <tr><td><code>int dm9051_set_mac(const uint8_t *mac)</code></td><td>1 = 成功、0 = 無效（multicast bit 已設或全零會被拒絕）。</td></tr>
+        <tr><td><code>uint16_t dm9051_rx(uint8_t *buf)</code></td><td>回傳封包長度；<br><strong>0 表示無封包，或發生錯誤已執行復原</strong>。<br><code>buf</code> 建議至少 <strong>1518 bytes</strong>。</td></tr>
+        <tr><td><code>void dm9051_tx(uint8_t *buf,<br>&nbsp;&nbsp;&nbsp;&nbsp;uint16_t len)</code></td><td>寫入封包並等待 <code>TCR_TXREQ</code> 完成<br>（us 迴圈上限 500）。<br><strong>無狀態回傳值</strong>。</td></tr>
+        <tr><td><code>void dm9051_igmp_ctrl(<br>&nbsp;&nbsp;&nbsp;&nbsp;const uint32_t group, int op_action)</code></td><td>IGMP multicast hash 控制：<br><code>op = 1</code> 加入、<code>op = 0</code> 刪除。</td></tr>
+        <tr><td><code>int dm9051_set_mac(<br>&nbsp;&nbsp;&nbsp;&nbsp;const uint8_t *mac)</code></td><td>1 = 成功、0 = 無效<br>（multicast bit 已設或全零會被拒絕）。</td></tr>
         <tr><td><code>int dm9051_get_mac(uint8_t *mac)</code></td><td>讀回 MAC，回傳驗證結果。</td></tr>
         <tr><td><code>int dm9051_rx_rdy_reg(void)</code></td><td>回傳 NSR 的 <code>RXRDY</code> 狀態（是否有封包待收）。</td></tr>
-        <tr><td><code>uint16_t dm9051_status(void)</code></td><td>低位元組 NCR、高位元組 NSR。連結判斷：<code>dm9051_status() &amp; DM9051_STATUS_LINK_UP_MASK</code>（bit14）。</td></tr>
-        <tr><td><code>int dm9051_interrupt_get(void)</code></td><td>Polling 模式<strong>永遠回傳 1</strong>；中斷模式每個事件回傳 1 一次並自動 mask。</td></tr>
-        <tr><td><code>void dm9051_interrupt_reset(void)</code><br><code>void dm9051_interrupt_mask(void)</code><br><code>void dm9051_interrupt_line_enable(void)</code></td><td>中斷事件清除 / 遮罩 / 線路啟用。中斷模式下處理完封包後須呼叫 <code>dm9051_interrupt_reset()</code>，否則不會再收到事件。</td></tr>
+        <tr><td><code>uint16_t dm9051_status(void)</code></td><td>低位元組 NCR、高位元組 NSR。<br>連結判斷：<code>dm9051_status() &amp; DM9051_STATUS_LINK_UP_MASK</code>（bit14）。</td></tr>
+        <tr><td><code>int dm9051_interrupt_get(void)</code></td><td>Polling 模式<strong>永遠回傳 1</strong>；<br>中斷模式每個事件回傳 1 一次並自動 mask。</td></tr>
+        <tr><td><code>void dm9051_interrupt_reset(void)</code><br><code>void dm9051_interrupt_mask(void)</code><br><code>void dm9051_interrupt_line_enable(void)</code></td><td>中斷事件清除 / 遮罩 / 線路啟用。<br>中斷模式下處理完封包後須呼叫 <code>dm9051_interrupt_reset()</code>，<br>否則不會再收到事件。</td></tr>
         <tr><td><code>uint8_t dm9051_tier1_reset(void)</code></td><td>tier1 reset 旗標 getter。</td></tr>
       </tbody>
     </table>
 
     <h3>4.4 PHC 與 PHY</h3>
-    <ul>
-      <li><code>void dm9051_phy_write(uint16_t reg, uint16_t value)</code>：PHY 暫存器寫入包裝。</li>
-      <li><code>void phc_ptptime_gettime(struct ptptime_t *timestamp)</code> 與 <code>void phc_start_clock(void)</code> 有實作；<code>phc_ptptime_settime</code> 未提供。</li>
-      <li>PHC 路徑由 <code>PLUG_DM9051A_REV=1</code> 開啟（見 3.1）。</li>
-    </ul>
+    <table style="font-size:0.9em">
+      <thead><tr><th style="width:38%">函式</th><th>回傳 / 語意</th></tr></thead>
+      <tbody>
+        <tr><td><code>void dm9051_phy_write(uint16_t reg,<br>&nbsp;&nbsp;&nbsp;&nbsp;uint16_t value)</code></td><td>PHY 暫存器寫入包裝。</td></tr>
+        <tr><td><code>void phc_ptptime_gettime(<br>&nbsp;&nbsp;&nbsp;&nbsp;struct ptptime_t *timestamp)</code></td><td>讀取 PHC/PTP 時間。<br><code>phc_ptptime_settime</code> 未提供。</td></tr>
+        <tr><td><code>void phc_start_clock(void)</code></td><td>啟動 PHC/PTP 時鐘。<br>PHC 路徑由 <code>PLUG_DM9051A_REV=1</code> 開啟（見 3.1）。</td></tr>
+      </tbody>
+    </table>
   </section>
 
   <section id="startup">
     <h2>5. 啟動流程與範例 (Startup Flow &amp; Example)</h2>
     <p>標準啟動順序：<code>dm9051_spi_speed_conf()</code>（選用）→ <code>dm9051_conf()</code> → <code>dm9051_probe()</code>（確認 <code>0x9051</code>）→ <code>dm9051_init(mac)</code>（確認回傳非 NULL）→ 主迴圈收送。Polling 與中斷模式可共用同一主迴圈：polling 時 <code>dm9051_interrupt_get()</code> 永遠回傳 1，中斷時每個事件回傳 1 一次。</p>
-<pre><code><span class="cm">/* 應用程式範例：stack_input() / stack_periodic() 為協定棧（uIP/lwIP）側的函式 */</span>
+<pre style="font-size:0.64em;line-height:1.2"><code><span class="cm">/* 應用程式範例：stack_input() / stack_periodic() 為協定棧（uIP/lwIP）側的函式 */</span>
 #include "dm9051.h"
 
 static uint8_t rx_buf[1518];   <span class="cm">/* 建議至少 1518 bytes */</span>
@@ -439,21 +442,30 @@ int main(void)
 
   <section id="port">
     <h2>6. HAL / Port 移植合約 (HAL &amp; Port Contract)</h2>
-    <p>為了使驅動程式在您的 MCU 平台上運作，port 層必須依 <code>port/dm9051_port.h</code> 實作 <code>hhal_*</code> 函式；<code>hal_*</code> 函式已由 <code>core/hal.c</code> 提供，<strong>應用程式與 port 都不需要實作 <code>hal_*</code></strong>。</p>
+    <p>為了使驅動程式在您的 MCU 平台上運作，port 層必須依 <code>port/dm9051_port.h</code> 實作 <code>hhal_*</code> 函式。<br><code>hal_*</code> 函式已由 <code>core/hal.c</code> 提供，<strong>應用程式與 port 都不需要實作 <code>hal_*</code></strong>。</p>
 
     <h3>6.1 hal.c 已提供 (Provided by hal.c)</h3>
-    <p><code>hal_platform_initialize</code> / <code>hal_platform_reset</code>、<code>hal_read_register</code> / <code>hal_write_register</code>、<code>hal_read_data</code> / <code>hal_write_data</code>、<code>hal_transport_info</code> / <code>hal_transport_configure_speed</code> / <code>hal_transport_busclk</code> / <code>hal_transport_divclk</code> / <code>hal_transport_print_speed</code>、<code>hal_active_interrupt_info</code>（空實作）、<code>hal_interrupt_event_take</code> / <code>hal_interrupt_event_clear</code> / <code>hal_interrupt_service_complete</code> / <code>hal_interrupt_enable</code>、<code>hal_sw_delay_init</code> / <code>hal_sw_delay_us</code> / <code>hal_sw_delay_ms</code>、列印服務 <code>hal_drv_print</code>（vsnprintf + <code>fputc(stdout)</code>）/ <code>hal_null_print</code>（空實作）。軟體 tick 校準除數 <code>hal_tick_divisor</code> 為 external 符號，外部診斷程式可讀。</p>
+    <ul>
+      <li>平台：<code>hal_platform_initialize</code> / <code>hal_platform_reset</code></li>
+      <li>暫存器：<code>hal_read_register</code> / <code>hal_write_register</code></li>
+      <li>資料：<code>hal_read_data</code> / <code>hal_write_data</code></li>
+      <li>SPI 速度：<code>hal_transport_info</code> / <code>hal_transport_configure_speed</code> / <code>hal_transport_busclk</code> / <code>hal_transport_divclk</code> / <code>hal_transport_print_speed</code></li>
+      <li>中斷：<code>hal_active_interrupt_info</code>（空實作）、<code>hal_interrupt_event_take</code> / <code>hal_interrupt_event_clear</code> / <code>hal_interrupt_service_complete</code> / <code>hal_interrupt_enable</code></li>
+      <li>延遲：<code>hal_sw_delay_init</code> / <code>hal_sw_delay_us</code> / <code>hal_sw_delay_ms</code></li>
+      <li>列印：<code>hal_drv_print</code>（vsnprintf + <code>fputc(stdout)</code>）/ <code>hal_null_print</code>（空實作）</li>
+      <li>軟體 tick 校準除數 <code>hal_tick_divisor</code> 為 external 符號，外部診斷程式可讀。</li>
+    </ul>
 
     <h3>6.2 Port 必須實作 (hhal_* Contract)</h3>
-    <table>
-      <thead><tr><th>類別</th><th>函式</th><th>說明</th></tr></thead>
+    <table style="font-size:0.9em">
+      <thead><tr><th style="width:13%">類別</th><th style="width:36%">函式</th><th>說明</th></tr></thead>
       <tbody>
-        <tr><td>SPI</td><td><code>hhal_transport_info(int)</code>、<code>hhal_transport_configure_speed</code>、<code>hhal_transport_busclk</code>、<code>hhal_transport_divclk</code>、<code>hhal_transport_print_speed</code>、<code>hhal_transport_initialize</code></td><td>初始化 MCU 的 SPI 介面與相關 GPIO，並回報速度資訊。</td></tr>
-        <tr><td>SPI 存取</td><td><code>hhal_spi_cs_low</code> / <code>hhal_spi_cs_high</code></td><td>拉低 / 拉高 CS（片選）腳位電位。</td></tr>
+        <tr><td>SPI</td><td><code>hhal_transport_info(int)</code><br><code>hhal_transport_configure_speed</code><br><code>hhal_transport_busclk</code><br><code>hhal_transport_divclk</code><br><code>hhal_transport_print_speed</code><br><code>hhal_transport_initialize</code></td><td>初始化 MCU 的 SPI 介面與相關 GPIO，並回報速度資訊。</td></tr>
+        <tr><td>SPI 存取</td><td><code>hhal_spi_cs_low</code><br><code>hhal_spi_cs_high</code></td><td>拉低 / 拉高 CS（片選）腳位電位。</td></tr>
         <tr><td>SPI 存取</td><td><code>hhal_spi_transfer_byte</code></td><td>透過 SPI 傳送/接收單一位元組。</td></tr>
-        <tr><td>SPI 存取</td><td><code>hhal_spi_transfer_buffer(rx, tx, len)</code></td><td>透過 SPI 批次傳送/接收資料緩衝區。依 <code>hal.c</code> 的使用方式：<code>rx = NULL</code> 表示只寫、<code>tx = NULL</code> 表示只讀。</td></tr>
-        <tr><td>Reset（選用）</td><td><code>hhal_rst_initialize</code> / <code>hhal_rst_hi</code> / <code>hhal_rst_lo</code></td><td>使用 GPIO reset 時實作；不使用時選 <code>hhal_mcu_rst_none.c</code>。</td></tr>
-        <tr><td>中斷（選用）</td><td><code>hhal_interrupt_initialize</code>（回傳 line）、<code>hhal_interrupt_enable</code>、<code>hhal_interrupt_event_take</code> / <code>hhal_interrupt_event_clear</code> / <code>hhal_interrupt_service_complete(line)</code>、<code>hhal_disable_mcu_irq</code>、<code>hhal_int_info</code></td><td>設定 MCU 外接中斷腳位（INT Pin）與 IRQ；ISR 寫在 port 檔內，負責設定事件旗標。ISR 名稱：AT32 為 <code>EXINT9_5_IRQHandler</code>、MH2203 為 <code>EXTI9_5_IRQHandler</code>。</td></tr>
+        <tr><td>SPI 存取</td><td><code>hhal_spi_transfer_buffer(rx, tx, len)</code></td><td>透過 SPI 批次傳送/接收資料緩衝區。<br>依 <code>hal.c</code> 的使用方式：<br><code>rx = NULL</code> 表示只寫、<code>tx = NULL</code> 表示只讀。</td></tr>
+        <tr><td>Reset（選用）</td><td><code>hhal_rst_initialize</code><br><code>hhal_rst_hi</code><br><code>hhal_rst_lo</code></td><td>使用 GPIO reset 時實作；不使用時選 <code>hhal_mcu_rst_none.c</code>。</td></tr>
+        <tr><td>中斷（選用）</td><td><code>hhal_interrupt_initialize</code>（回傳 line）<br><code>hhal_interrupt_enable</code><br><code>hhal_interrupt_event_take</code><br><code>hhal_interrupt_event_clear</code><br><code>hhal_interrupt_service_complete(line)</code><br><code>hhal_disable_mcu_irq</code><br><code>hhal_int_info</code></td><td>設定 MCU 外接中斷腳位（INT Pin）與 IRQ；<br>ISR 寫在 port 檔內，負責設定事件旗標。<br>ISR 名稱：AT32 為 <code>EXINT9_5_IRQHandler</code>、<br>MH2203 為 <code>EXTI9_5_IRQHandler</code>。</td></tr>
       </tbody>
     </table>
     <div class="callout warn">
@@ -461,20 +473,23 @@ int main(void)
       <p>軟體延遲與 tick 校正（<code>hal_sw_delay_*</code>）是與 MCU 無關的演算法，實作在 <code>hal.c</code>、宣告在 <code>dm9051_hal.h</code>，不在 port 合約內；port 檔只需實作上表的 <code>hhal_*</code> 硬體終端。</p>
     </div>
 
-    <h3>6.3 AT32F413 Port 細節與已知命名不一致</h3>
-    <ul>
-      <li><strong>接腳：</strong>SCK = PA5、MISO = PA6、MOSI = PA7；CS 由檔頭選用區塊的 <code>DM9051_SPI1_CS_SEL</code> 選擇（<code>DM9051_SPI1_CS_PA4</code> / <code>DM9051_SPI1_CS_PA15</code>，也可在專案 preprocessor 覆寫），<strong>預設 PA4</strong>。上板前請確認選擇與實際接線一致——板子若接 PA15 而程式用預設 PA4，<code>probe</code> 會讀不到 <code>0x9051</code>。</li>
-      <li><strong>SPI 參數：</strong>CPOL = 0、CPHA = 0（1EDGE）、MSB first、8-bit；除頻預設 <code>SPI_MCLK_DIV_4</code>（依註解，APB2 100 MHz → 25 MHz）。</li>
-      <li><strong>PA15 注意：</strong>PA15 為 JTAG JTDI；選 PA15 時檔內自動執行 remap（<code>SWJTAG_GMUX_010</code>，關 JTAG、保留 SWD），燒錄除錯請用 SWD。</li>
-      <li><strong>RST（PB8）：</strong><code>hhal_f413_rst8.c</code> 檔頭選用區塊以 <code>DM9051_RST_GPIO_PORT/PIN/CLK</code> 成套定義（<code>#ifndef</code> 可覆寫）；推挽輸出、閒置拉高。reset 時序（lo 500 µs → hi → 等 250 µs）由 <code>hal.c</code> 決定，本檔只負責電平。啟用需 <code>PLUG_GPIO_RESET=1</code>。</li>
-      <li><strong>INT（PC7）：</strong><code>hhal_f413_int7.c</code> 檔頭選用區塊以 <code>DM9051_INT_GPIO_PORT/PIN/CLK</code> 成套定義；PC7 輸入上拉、EXINT line 7 下降沿、NVIC <code>EXINT9_5_IRQn</code> 優先權 1。ISR 只設事件旗標並清 EXINT 旗標，不做 SPI 存取；主迴圈排空 <code>dm9051_rx()</code> 後呼叫 <code>dm9051_interrupt_reset()</code>。啟用需 <code>PLUG_ENABLE_INT=1</code>；POLL 模式可不加入本檔。<code>dm9051_port.h</code> 宣告的 <code>hhal_disable_mcu_irq()</code> 本檔未實作，目前無呼叫者。</li>
-    </ul>
+    <h3>6.3 AT32F413 Port 細節</h3>
+    <table style="font-size:0.9em">
+      <thead><tr><th style="width:16%">項目</th><th>細節</th></tr></thead>
+      <tbody>
+        <tr><td><strong>接腳</strong></td><td>SCK = PA5、MISO = PA6、MOSI = PA7；<br>CS 由檔頭選用區塊的 <code>DM9051_SPI1_CS_SEL</code> 選擇<br>（<code>DM9051_SPI1_CS_PA4</code> / <code>DM9051_SPI1_CS_PA15</code>，也可在專案 preprocessor 覆寫），<strong>預設 PA4</strong>。</td></tr>
+        <tr><td><strong>SPI 參數</strong></td><td>CPOL = 0、CPHA = 0（1EDGE）、MSB first、8-bit；<br>除頻預設 <code>SPI_MCLK_DIV_4</code>（APB2 100 MHz → 25 MHz）。</td></tr>
+        <tr><td><strong>PA15 注意</strong></td><td>PA15 為 JTAG JTDI；<br>選 PA15 時檔內自動執行 remap<br>（<code>SWJTAG_GMUX_010</code>，關 JTAG、保留 SWD），<br>燒錄除錯請用 SWD。</td></tr>
+        <tr><td><strong>RST（PB8）</strong></td><td><code>hhal_f413_rst8.c</code> 檔頭選用區塊<br>以 <code>DM9051_RST_GPIO_PORT/PIN/CLK</code> 成套定義（<code>#ifndef</code> 可覆寫）；<br>推挽輸出、閒置拉高。<br>reset 時序（lo 500 µs → hi → 等 250 µs）由 <code>hal.c</code> 決定，本檔只負責電平。<br>啟用需 <code>PLUG_GPIO_RESET=1</code>。</td></tr>
+        <tr><td><strong>INT（PC7）</strong></td><td><code>hhal_f413_int7.c</code> 檔頭選用區塊<br>以 <code>DM9051_INT_GPIO_PORT/PIN/CLK</code> 成套定義；<br>PC7 輸入上拉、EXINT line 7 下降沿、<br>NVIC <code>EXINT9_5_IRQn</code> 優先權 1。<br>ISR 只設事件旗標並清 EXINT 旗標，不做 SPI 存取；<br>主迴圈排空 <code>dm9051_rx()</code> 後呼叫 <code>dm9051_interrupt_reset()</code>。<br>啟用需 <code>PLUG_ENABLE_INT=1</code>；POLL 模式可不加入本檔。</td></tr>
+      </tbody>
+    </table>
     <div class="callout">
       <p class="callout-title">💡 參考實作檔案</p>
       <ul>
-        <li><strong>MH2203：</strong><code>hhal_mh2203_spi1.c</code>（無 DMA）/ <code>hhal_mh2203_spi1_dma.c</code>（支援 DMA）/ <code>hhal_mh2203_bitbang.c</code>；中斷 <code>hhal_mh2203_int6.c</code>；reset <code>hhal_mh2203_rst7.c</code>。</li>
-        <li><strong>AT32F413：</strong><code>hhal_f413_spi1.c</code> / <code>hhal_f413_bitbang.c</code>；中斷 <code>hhal_f413_int7.c</code>（PC7）；reset <code>hhal_f413_rst8.c</code>（PB8）。</li>
-        <li><strong>AT32F403A：</strong><code>hhal_f403a_spi1.c</code>；中斷 <code>hhal_f403a_int7.c</code>；reset 用 <code>hhal_mcu_rst_none.c</code> 或自行實作。</li>
+        <li><strong>MH2203：</strong><br><code>hhal_mh2203_spi1.c</code>（無 DMA）<br><code>hhal_mh2203_spi1_dma.c</code>（支援 DMA）<br><code>hhal_mh2203_bitbang.c</code><br>中斷 <code>hhal_mh2203_int6.c</code><br>reset <code>hhal_mh2203_rst7.c</code>。</li>
+        <li><strong>AT32F413：</strong><br><code>hhal_f413_spi1.c</code><br><code>hhal_f413_bitbang.c</code><br>中斷 <code>hhal_f413_int7.c</code>（PC7）<br>reset <code>hhal_f413_rst8.c</code>（PB8）。</li>
+        <li><strong>AT32F403A：</strong><br><code>hhal_f403a_spi1.c</code><br>中斷 <code>hhal_f403a_int7.c</code>；<br>reset 用 <code>hhal_mcu_rst_none.c</code> 或自行實作。</li>
       </ul>
     </div>
   </section>
@@ -482,8 +497,8 @@ int main(void)
   <section id="checklist">
     <h2>7. 整合檢查清單 (Integration Checklist)</h2>
     <p>完成移植後，請照以下順序進行檢查與驗證，每一步都有可核對的預期值：</p>
-    <table>
-      <thead><tr><th>步驟</th><th>檢查項目</th><th>關鍵函式 / 設定參考</th><th>預期結果</th></tr></thead>
+    <table style="font-size:0.9em">
+      <thead><tr><th style="width:7%">步驟</th><th style="width:14%">檢查項目</th><th>關鍵函式 / 設定參考</th><th>預期結果</th></tr></thead>
       <tbody>
         <tr><td><strong>1</strong></td><td><strong>選檔與 include 路徑</strong></td><td>core 三支必選 <code>.c</code> + 一支 SPI + 至多一支中斷 + 一支 reset；include 含所選 MCU 的 BSP（套件內標頭走相對路徑）</td><td>檔案齊全、無重複選檔（見 2.2）。</td></tr>
         <tr><td><strong>2</strong></td><td><strong>設定開關</strong></td><td>確認 <code>dm9051_config.h</code> 的 <code>PLUG_</code> 前綴開關與 <code>DM9051_CFG_*</code> 政策開關符合板子（A 版/中斷/reset/checksum 等）。</td><td>只改開關值或專案 preprocessor 覆寫即可（見 3.1、3.2）。</td></tr>
@@ -502,19 +517,16 @@ int main(void)
 
   <section id="trouble">
     <h2>8. 疑難排解與已知限制 (Troubleshooting &amp; Known Limits)</h2>
-    <table>
-      <thead><tr><th>症狀</th><th>可能原因與處理</th></tr></thead>
+    <table style="font-size:0.9em">
+      <thead><tr><th style="width:26%">症狀</th><th>可能原因與處理</th></tr></thead>
       <tbody>
-        <tr><td><code>probe</code> 回傳 <code>0x0000</code> / <code>0xFFFF</code></td><td>CS 腳位選擇錯誤（F413 預設 PA4 vs 板子接 PA15）、SPI 模式/接腳、RST、電源/時鐘。另：應用專案若因 semihosting 在進 <code>main</code> 前停在 BKPT <code>0xAB</code>，那是應用側問題，不是驅動問題。</td></tr>
-        <tr><td><code>init</code> 回傳 NULL</td><td>傳入 MAC 無效（multicast bit 已設或全零），且晶片 PAR 也無效。換一個合法 unicast MAC 傳入。</td></tr>
+        <tr><td>開機未進到主程式</td><td>應用專案若因 semihosting 在進 <code>main</code> 前停在 BKPT <code>0xAB</code>，那是應用側問題，不是驅動問題。</td></tr>
+        <tr><td><code>init</code> 回傳 NULL</td><td>傳入 MAC 無效（multicast bit 已設或全零），且晶片 PAR 也無效。<br>換一個合法 unicast MAC 傳入。</td></tr>
         <tr><td>沒有任何 log 輸出</td><td><code>PLUG_DM9051_LOG</code> 預設 0，設 1 後 <code>DM9051_LOG</code> 經 <code>fputc(stdout)</code> 輸出，需 retarget 至 UART。</td></tr>
-        <tr><td>Link bit 永遠不設</td><td>檢查網路線/PHY；<code>status</code> 高位元組是 NSR，連結遮罩為 bit14（<code>DM9051_STATUS_LINK_UP_MASK</code>）。</td></tr>
-        <tr><td>中斷模式 RX 永遠為 0</td><td><code>PLUG_ENABLE_INT</code> 未設 1（3.1）、IMR 模式、ISR line/腳位，或處理後未呼叫 <code>dm9051_interrupt_reset()</code>。</td></tr>
-        <tr><td>Duplicate symbol</td><td>選了兩支 SPI/中斷/reset 檔。</td></tr>
-        <tr><td><code>dm9051_info</code> 版本字串異常</td><td>版本字串由 <code>__FILE__</code> 路徑解析，依賴建置路徑含有 <code>_v…</code> 樣式；路徑不符時字串可能不正確，不影響功能。</td></tr>
+        <tr><td>無法 Link up</td><td>檢查網路線/PHY；<code>status</code> 高位元組是 NSR，連結遮罩為 bit14（<code>DM9051_STATUS_LINK_UP_MASK</code>）。</td></tr>
       </tbody>
     </table>
-    <p><strong>已知限制彙整：</strong><code>dm9051_setup_random</code> 不產生隨機 MAC（請用 <code>dm9051_setup_mac</code>）；<code>DM9051_LOG</code> 預設關閉（<code>PLUG_DM9051_LOG</code>）；<code>phc_ptptime_settime</code> 未提供；</p>
+    <p><strong>已知限制彙整：</strong><br><code>DM9051_LOG</code> 預設關閉（<code>PLUG_DM9051_LOG</code>）；<br><code>phc_ptptime_settime</code> 未提供；</p>
   </section>
 
 </main>
