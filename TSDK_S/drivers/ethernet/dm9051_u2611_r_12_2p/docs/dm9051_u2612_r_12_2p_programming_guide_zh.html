@@ -154,6 +154,34 @@
     </ol>
   </nav>
 
+  <svg xmlns="http://www.w3.org/2000/svg" width="760" height="496" viewBox="0 0 760 496" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
+<rect x="0" y="0" width="760" height="496" fill="#ffffff"/>
+<rect x="14" y="14" width="360" height="258" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+<text x="32" y="44" font-size="18" font-weight="bold" fill="#1a1a1a">core/</text>
+<text x="32" y="64" font-size="12" fill="#555">晶片核心與 HAL</text>
+<text x="32" y="92" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ dm9051.c</text>
+<text x="32" y="122" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ dm9051_config.c</text>
+<text x="32" y="152" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ hal.c</text>
+<text x="32" y="182" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ dm9051.h</text>
+<text x="32" y="212" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ dm9051_config.h</text>
+<text x="32" y="242" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">└─ dm9051_hal.h</text>
+<rect x="386" y="14" width="360" height="468" rx="8" fill="#e8eef7" stroke="#2f5aa6" stroke-width="2"/>
+<text x="404" y="44" font-size="18" font-weight="bold" fill="#1a1a1a">port/</text>
+<text x="404" y="64" font-size="12" fill="#555">SPI / 中斷 / reset 每類選一支</text>
+<text x="404" y="92" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ dm9051_port.h</text>
+<text x="404" y="122" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ ahb1/hhal_f413_spi1.c</text>
+<text x="404" y="152" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ ahb1/hhal_f413_rst8.c</text>
+<text x="404" y="182" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ ahb1/hhal_f413_int7.c</text>
+<text x="404" y="212" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ ahb1/hhal_f413_bitbang.c</text>
+<text x="404" y="242" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ ahb1/hhal_f403a_spi1.c</text>
+<text x="404" y="272" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ ahb1/hhal_f403a_int7.c</text>
+<text x="404" y="302" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ ahb1/hhal_mh2203_spi1.c</text>
+<text x="404" y="332" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ ahb1/hhal_mh2203_spi1_dma.c</text>
+<text x="404" y="362" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ ahb1/hhal_mh2203_bitbang.c</text>
+<text x="404" y="392" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ ahb1/hhal_mh2203_int6.c</text>
+<text x="404" y="422" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">├─ ahb1/hhal_mh2203_rst7.c</text>
+<text x="404" y="452" font-size="13" font-family="Consolas,monospace" fill="#1a1a1a">└─ ahb1/hhal_mcu_rst_none.c</text>
+</svg>
   <section id="arch">
     <h2>1. 架構概述 (Architecture Overview)</h2>
     <p>驅動程式整體分層架構如下：</p>
