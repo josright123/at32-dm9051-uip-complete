@@ -21,9 +21,9 @@
 #include "at32f403a_407_board.h"    /* MCU board support package */
 #include "at32f403a_407_clock.h"    /* MCU clock configuration */
 #include <stdio.h>
-#include "dm9051_config.h"
-#include "dm9051_hal.h"
-#include "dm9051_port.h"
+#include "../../core/dm9051_config.h"
+#include "../../core/dm9051_hal.h"
+#include "../dm9051_port.h"
 
 static char *int_info[] = {
 	"AT32F403A INTERRUPT GPIO, PC7",

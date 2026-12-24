@@ -227,8 +227,8 @@
     <div class="callout warn">
       <p class="callout-title">選檔注意事項</p>
       <ul>
-        <li>同時加入兩支傳輸/中斷/reset 檔會造成 <strong>duplicate symbol</strong> 連結錯誤。</li>
-        <li>部分 port 檔會 include 套件外的 BSP/外部標頭（<code>at32f413.h</code>、<code>at32f403a_407_board.h</code>、<code>mh22xx.h</code>、<code>hhhal_*_spi_speed_print.h</code>、<code>hhal_mh2203_bitbang_macro.h</code>、<code>developer_conf.h</code>），專案 include 路徑必須能提供這些檔案。</li>
+        <li>傳輸、中斷、reset <strong>每類恰選一支</strong>（中斷可不選）；同類選兩支會 duplicate symbol。</li>
+        <li>套件內標頭（<code>dm9051*.h</code>、速度列印與 bitbang macro）以相對路徑 include，不需設定 include 路徑；只需專案提供所選 MCU 的 BSP 標頭：F413 <code>at32f413.h</code>（bitbang 另需 <code>at32f413_board.h</code> / <code>at32f413_clock.h</code>）、F403A <code>at32f403a_407_board.h</code> / <code>at32f403a_407_clock.h</code> / <code>developer_conf.h</code>、MH2203 <code>mh22xx.h</code>。</li>
       </ul>
     </div>
   </section>
@@ -434,10 +434,10 @@ int main(void)
     <table>
       <thead><tr><th>步驟</th><th>檢查項目</th><th>關鍵函式 / 設定參考</th><th>預期結果</th></tr></thead>
       <tbody>
-        <tr><td><strong>1</strong></td><td><strong>選檔與 include 路徑</strong></td><td>core 三支必選 <code>.c</code> + 一支傳輸 + 至多一支中斷 + 一支 reset；include 含 <code>core/</code>、<code>port/</code>、BSP</td><td>檔案齊全、無重複選檔（見 2.2）。</td></tr>
+        <tr><td><strong>1</strong></td><td><strong>選檔與 include 路徑</strong></td><td>core 三支必選 <code>.c</code> + 一支傳輸 + 至多一支中斷 + 一支 reset；include 含所選 MCU 的 BSP（套件內標頭走相對路徑）</td><td>檔案齊全、無重複選檔（見 2.2）。</td></tr>
         <tr><td><strong>2</strong></td><td><strong>設定開關</strong></td><td>確認 <code>dm9051_config.h</code> 的 <code>PLUG_</code> 前綴開關與 <code>DM9051_CFG_*</code> 政策開關符合板子（A 版/中斷/reset/checksum 等）。</td><td>只改開關值或專案 preprocessor 覆寫即可（見 3.1、3.2）。</td></tr>
         <tr><td><strong>3</strong></td><td><strong>SPI 配置</strong></td><td><code>hhal_transport_initialize()</code>、<code>DM9051_SPI1_CS_SEL</code></td><td>SPI 速率、模式（CPOL=0/CPHA=0）與腳位和板子相符；F413 CS 預設 PA4 / 選項 PA15 與接線一致。</td></tr>
-        <tr><td><strong>4</strong></td><td><strong>建置</strong></td><td>—</td><td>無 duplicate / missing symbol；特別留意 <code>hhal_transport_busclk</code> 命名（6.3）與 4.4 的 PHC/PHY。</td></tr>
+        <tr><td><strong>4</strong></td><td><strong>建置</strong></td><td>—</td><td>無 duplicate / missing symbol。</td></tr>
         <tr><td><strong>5</strong></td><td><strong>conf 模式</strong></td><td><code>dm9051_conf()</code></td><td>回傳預期模式：0 = POLL、1 = INTERRUPT、2 = INTERRUPT_CLKOUT。</td></tr>
         <tr><td><strong>6</strong></td><td><strong>probe 晶片</strong></td><td><code>dm9051_probe()</code></td><td>回傳 <strong><code>0x9051</code></strong>。</td></tr>
         <tr><td><strong>7</strong></td><td><strong>init 與 MAC</strong></td><td><code>dm9051_init(mac)</code>、<code>dm9051_get_mac()</code></td><td><code>init</code> 回傳非 NULL，<code>get_mac</code> 讀回值與預期 MAC 相符。</td></tr>

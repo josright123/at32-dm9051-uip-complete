@@ -1,7 +1,7 @@
-#include "dm9051_hal.h"
-#include "dm9051_port.h"
+#include "../../core/dm9051_hal.h"
+#include "../dm9051_port.h"
 #include "mh22xx.h"
-#include "hhhal_mh2203_spi_speed_print.h"
+#include "../../core/opt/ahb1_header/hhhal_mh2203_spi_speed_print.h"
 /**
  *******************************************************************************
  * @file    hhal_mh2203_spi1.c

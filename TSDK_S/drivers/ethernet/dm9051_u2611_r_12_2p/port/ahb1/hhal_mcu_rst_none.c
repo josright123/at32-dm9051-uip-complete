@@ -1,5 +1,5 @@
-#include "dm9051_hal.h"
-#include "dm9051_port.h"
+#include "../../core/dm9051_hal.h"
+#include "../dm9051_port.h"
 #define RST8_PIN	GPIO_PINS_8
 
 void hhal_rst_initialize(void)

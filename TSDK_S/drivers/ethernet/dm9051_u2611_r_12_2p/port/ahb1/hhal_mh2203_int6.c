@@ -125,9 +125,9 @@ int hhal_interrupt_event_take(uint32_t exint_line)
 	return 0;
 }
 
-#include "dm9051_config.h"
-#include "dm9051_hal.h"
-#include "dm9051_port.h"
+#include "../../core/dm9051_config.h"
+#include "../../core/dm9051_hal.h"
+#include "../dm9051_port.h"
 #if 1
 //only for tell used in this modle, when 'initialization'
 void hhal_interrupt_enable(void)

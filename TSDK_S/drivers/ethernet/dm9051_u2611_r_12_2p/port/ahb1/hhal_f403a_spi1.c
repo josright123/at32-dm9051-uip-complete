@@ -1,10 +1,10 @@
 #include "at32f403a_407_board.h"
 #include "at32f403a_407_clock.h"
-#include "dm9051_hal.h"
-#include "dm9051_port.h"
+#include "../../core/dm9051_hal.h"
+#include "../dm9051_port.h"
 #include "developer_conf.h"
-#include "dm9051.h"
-#include "hhhal_f403a_spi_speed_print.h"
+#include "../../core/dm9051.h"
+#include "../../core/opt/ahb1_header/hhhal_f403a_spi_speed_print.h"
  
 #define DM9051_SPI_TIMEOUT       1000000u
 

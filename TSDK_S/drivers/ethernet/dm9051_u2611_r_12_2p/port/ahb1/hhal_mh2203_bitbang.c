@@ -1,7 +1,7 @@
-#include "dm9051_hal.h"
-#include "dm9051_port.h"
-#include "hhal_mh2203_bitbang_macro.h"
-#include "hhhal_mh2203_spi_speed_print.h"
+#include "../../core/dm9051_hal.h"
+#include "../dm9051_port.h"
+#include "../../core/opt/ahb1_header/hhal_mh2203_bitbang_macro.h"
+#include "../../core/opt/ahb1_header/hhhal_mh2203_spi_speed_print.h"
 
 /**
  * @brief GPIO port and pin structure for MH2203

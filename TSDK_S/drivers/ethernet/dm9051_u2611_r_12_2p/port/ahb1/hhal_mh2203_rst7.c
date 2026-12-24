@@ -1,5 +1,5 @@
-#include "dm9051_hal.h"
-#include "dm9051_port.h"
+#include "../../core/dm9051_hal.h"
+#include "../dm9051_port.h"
 #include "mh22xx.h"
 
 #define RST7_PIN	GPIO_Pin_7
