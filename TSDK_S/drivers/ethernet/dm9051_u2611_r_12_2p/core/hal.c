@@ -32,9 +32,9 @@
 /* 1. Platform lifecycle                                              */
 /* ------------------------------------------------------------------ */
 
-struct intl_hal {
-	uint32_t ext_line;   /* EXTI line from port */
-} hal_data = { 0xffffffffUL };
+#if PLUG_ENABLE_INT
+static uint32_t hal_interrupt_line = 0xffffffffUL; /* EXTI line from port */
+#endif
 
 void hal_platform_initialize(void)
 {
@@ -44,7 +44,7 @@ void hal_platform_initialize(void)
 #endif
 	hhal_transport_initialize();
 #if PLUG_ENABLE_INT
-	hal_data.ext_line = hhal_interrupt_initialize();
+	hal_interrupt_line = hhal_interrupt_initialize();
 #endif
 }
 
@@ -105,7 +105,7 @@ void hal_active_interrupt_info(void)
 int hal_interrupt_event_take(void)
 {
 #if PLUG_ENABLE_INT
-	return hhal_interrupt_event_take(hal_data.ext_line);
+	return hhal_interrupt_event_take(hal_interrupt_line);
 #else
 	return 1;   /* polling mode: always ready */
 #endif
@@ -114,14 +114,14 @@ int hal_interrupt_event_take(void)
 void hal_interrupt_event_clear(void)
 {
 #if PLUG_ENABLE_INT
-	hhal_interrupt_event_clear(hal_data.ext_line);
+	hhal_interrupt_event_clear(hal_interrupt_line);
 #endif
 }
 
 void hal_interrupt_service_complete(void)
 {
 #if PLUG_ENABLE_INT
-	hhal_interrupt_service_complete(hal_data.ext_line);
+	hhal_interrupt_service_complete(hal_interrupt_line);
 #endif
 }
 
@@ -205,26 +205,26 @@ void hal_sw_delay_ms(uint16_t nms)
 /* ------------------------------------------------------------------ */
 /* 6. Software tick and delay calibration                             */
 /*                                                                    */
-/* DAVICOM_HalTicks is advanced by hhal_sw_tickcount() itself: each   */
+/* hal_ticks is advanced by hhal_sw_tickcount() itself: each   */
 /* call adds DRIVER_INCREASE_MODE_CARDI_RATIO to an accumulator;     */
-/* every driver_increase_cardonality accumulated counts advance the  */
+/* every hal_tick_divisor accumulated counts advance the  */
 /* tick by 1 ms. Calibration (preset/setup) tunes the cardinality    */
 /* so that DRIVER_INCREASE_MODE_SAMPLE_COUNT calls span ~1 tick.     */
 /* ------------------------------------------------------------------ */
 
-uint32_t driver_increase_cardonality = DRIVER_INCREASE_MODE_CARDINALITY;
-static uint32_t DAVICOM_HalTicks = 0;
+uint32_t hal_tick_divisor = DRIVER_INCREASE_MODE_CARDINALITY;
+static uint32_t hal_ticks = 0;
 
 uint32_t hhal_sw_tickcount(void)
 {
 	static uint32_t hal_tick_count = 0;
 
 	hal_tick_count += DRIVER_INCREASE_MODE_CARDI_RATIO;
-	if (hal_tick_count >= driver_increase_cardonality) {
+	if (hal_tick_count >= hal_tick_divisor) {
 		hal_tick_count = 0;
-		DAVICOM_HalTicks++;
+		hal_ticks++;
 	}
-	return DAVICOM_HalTicks;
+	return hal_ticks;
 }
 
 void hhal_sw_delay_us(uint32_t nus)
@@ -246,9 +246,9 @@ static uint32_t dm9051_ticks_reset_init(void)
 	uint32_t startHALTicks;
 
 	/* Clear the accumulator inside hhal_sw_tickcount(). */
-	driver_increase_cardonality = 0;
+	hal_tick_divisor = 0;
 	startHALTicks = HHAL_SW_TICK_COUNT();
-	driver_increase_cardonality = DRIVER_INCREASE_MODE_CARDINALITY;
+	hal_tick_divisor = DRIVER_INCREASE_MODE_CARDINALITY;
 	return startHALTicks;
 }
 
@@ -266,7 +266,7 @@ static uint32_t dm9051_ticks_candi_generation(void)
 	if (n == 0) {
 		hal_null_print("[[[%s: %u%s, inc cardi %lu (almost)]]]\r\n",
 			       "[HEARTBEAT INFO]", n, " !",
-			       driver_increase_cardonality);
+			       hal_tick_divisor);
 	}
 
 	if (n == 1) {
@@ -276,23 +276,23 @@ static uint32_t dm9051_ticks_candi_generation(void)
 		}
 		g_History_check_state = 1;
 		hal_null_print("n=%lu, cardinality %lu gives N=1, verify once\r\n",
-			       n, driver_increase_cardonality);
+			       n, hal_tick_divisor);
 		return 0UL;
 	}
 
 	g_History_check_state = 0;
 	if (n == 0) {
 		hal_null_print("n=%lu, near hit... descrease cardinality: %lu too large, put it %lu\r\n",
-			       n, driver_increase_cardonality,
-			       driver_increase_cardonality - (driver_increase_cardonality / 10));
-		driver_increase_cardonality -= driver_increase_cardonality / 10;
+			       n, hal_tick_divisor,
+			       hal_tick_divisor - (hal_tick_divisor / 10));
+		hal_tick_divisor -= hal_tick_divisor / 10;
 		return 0UL;
 	}
 
 	hal_null_print("n=%lu, increase cardinality: %lu large enough, make it larger %lu\r\n",
-		       n, driver_increase_cardonality,
-		       driver_increase_cardonality * n);
-	driver_increase_cardonality *= n;
+		       n, hal_tick_divisor,
+		       hal_tick_divisor * n);
+	hal_tick_divisor *= n;
 	return 0UL;
 }
 
@@ -317,7 +317,7 @@ void hhal_sw_delay_setup(void)
 	} while (!endHALTicks);
 
 	printf("_sw_delay_setup [generate cardinality: end HALTicks %lu] (stepping cardinality: complete, accept %lu)\r\n",
-	       endHALTicks, driver_increase_cardonality);
+	       endHALTicks, hal_tick_divisor);
 }
 
 void hhal_sw_delay_init(void)

@@ -316,13 +316,13 @@ static void cspi_tx_write(uint8_t *buf, uint16_t len);
 static uint8_t cspi_read_rxb(void);
 static int cspi_rx_ready(void);
 
-static int dm9051_dev_found = DMS_NETCARD_NOT_YET;
+static int dm9051_found = 0; /* 1 once probe finds the chip */
 
-static mac_t final_mac = {0, 0, 0, 0, 0, 0};
+static mac_t identified_mac = {0, 0, 0, 0, 0, 0};
 
-static struct dm9051_rx_error rx_error;
+static struct dm9051_rx_error pending_rx_error;
 
-static uint8_t tier1_rst;
+static uint8_t tier1_reset_flag;
 
 /* =========================================================================
  * Version Information
@@ -461,7 +461,7 @@ static void dm9051_read_rx_pointers(uint16_t *rwpa_wt, uint16_t *mdra_rd)
 
 void dm9051_force_stop(void)
 {
-	if (!dm9051_dev_found)
+	if (!dm9051_found)
 		check_force_stop();
 }
 
@@ -516,12 +516,12 @@ static void cspi_core_start1(void)
 
 static void cspi_set_tier1_reset(uint8_t flg)
 {
-	tier1_rst = flg;
+	tier1_reset_flag = flg;
 }
 
 uint8_t dm9051_tier1_reset(void)
 {
-	return tier1_rst;
+	return tier1_reset_flag;
 }
 
 /* =========================================================================
@@ -551,16 +551,16 @@ static int validate_macaddr(const uint8_t *adr)
     trace_print_eth_mac(head, addr);                                              \
   } while (0)
 
-static uint8_t *identified_eth_mac(void) // dr_mget_final_mac()
+static uint8_t *identified_eth_mac(void) // dr_mget_identified_mac()
 {
-  return final_mac;
+  return identified_mac;
 }
 
-static uint8_t *identify_eth_mac(const mac_t param) // dr_mset_final_mac()
+static uint8_t *identify_eth_mac(const mac_t param) // dr_mset_identified_mac()
 {
-    memcpy(final_mac, param, MAC_ADDR_LENGTH);
+    memcpy(identified_mac, param, MAC_ADDR_LENGTH);
 
-  return final_mac;
+  return identified_mac;
 }
 
 static const uint8_t *cspi_macaddr_process(const uint8_t *param_adr)
@@ -760,8 +760,8 @@ void phc_start_clock(void)
 static uint16_t dm9051_rx_report_error(enum dm9051_rx_error_reason reason,
 						       uint16_t value)
 {
-	rx_error.reason = reason;
-	rx_error.value = value;
+	pending_rx_error.reason = reason;
+	pending_rx_error.value = value;
 
 	switch (reason) {
 	case DM9051_RX_ERROR_STATUS:
@@ -784,12 +784,12 @@ static uint16_t dm9051_rx_report_error(enum dm9051_rx_error_reason reason,
 
 static int dm9051_rx_error_take(struct dm9051_rx_error *error)
 {
-	if (rx_error.reason == DM9051_RX_ERROR_NONE)
+	if (pending_rx_error.reason == DM9051_RX_ERROR_NONE)
 		return 0;
 
-	*error = rx_error;
-	rx_error.reason = DM9051_RX_ERROR_NONE;
-	rx_error.value = 0;
+	*error = pending_rx_error;
+	pending_rx_error.reason = DM9051_RX_ERROR_NONE;
+	pending_rx_error.value = 0;
 	return 1;
 }
 
@@ -1255,7 +1255,7 @@ uint16_t dm9051_probe(void)
 	do {
 		uint16_t pid = cspi_get_chipid();
 		if (pid == 0x9051)
-			dm9051_dev_found = DMS_NETCARD_FOUND;
+			dm9051_found = 1;
 		return pid;
 	} while(0);
 }

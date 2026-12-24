@@ -84,7 +84,7 @@
 <h3>2.1 平台生命週期</h3>
 <table>
 <tr><th>函式</th><th>功用</th></tr>
-<tr><td><code>hal_platform_initialize()</code></td><td>依序初始化：GPIO reset（若 <code>DMPLUG_GPIO_RESET</code>）→ SPI 傳輸 → 中斷（若 <code>DMPLUG_INT</code>，EXINT 線號存入 <code>hal_data.ext_line</code>）。由 <code>dm9051_conf()</code> 呼叫。</td></tr>
+<tr><td><code>hal_platform_initialize()</code></td><td>依序初始化：GPIO reset（若 <code>DMPLUG_GPIO_RESET</code>）→ SPI 傳輸 → 中斷（若 <code>DMPLUG_INT</code>，EXINT 線號存入 <code>hal_interrupt_line</code>）。由 <code>dm9051_conf()</code> 呼叫。</td></tr>
 <tr><td><code>hal_platform_reset()</code></td><td>硬體 reset 脈衝：RST 拉低 500 µs → 拉高 → 等 250 µs。未啟用 GPIO reset 時為空操作。由 <code>dm9051_probe()</code> 呼叫。</td></tr>
 </table>
 
@@ -129,7 +129,7 @@
 <p>終端層分兩半：<strong>本檔實作</strong>的是與 MCU 無關的軟體 tick/延遲校正；<strong>port/ 實作</strong>的是碰硬體的部分，<code>hal.c</code> 只呼叫不定義。</p>
 
 <h3>3.1 本檔實作：軟體 tick 與延遲校正</h3>
-<p>驅動不依賴 SysTick：<code>hhal_sw_tickcount()</code> 每次呼叫把累加器加上 <code>DRIVER_INCREASE_MODE_CARDI_RATIO</code>，累滿 <code>driver_increase_cardonality</code> 就讓毫秒 tick（<code>DAVICOM_HalTicks</code>）加一。校正就是調 cardinality，讓固定次數的呼叫恰好跨約 1 tick，延遲因此在任何主頻下都準。</p>
+<p>驅動不依賴 SysTick：<code>hhal_sw_tickcount()</code> 每次呼叫把累加器加上 <code>DRIVER_INCREASE_MODE_CARDI_RATIO</code>，累滿 <code>hal_tick_divisor</code> 就讓毫秒 tick（<code>hal_ticks</code>）加一。校正就是調 cardinality，讓固定次數的呼叫恰好跨約 1 tick，延遲因此在任何主頻下都準。</p>
 <table>
 <tr><th>函式</th><th>功用</th></tr>
 <tr><td><code>hhal_sw_tickcount()</code></td><td>推進並回傳毫秒 tick。所有延遲的時間基準。</td></tr>
@@ -157,8 +157,8 @@
 <div class="note">
 <strong>移植提醒</strong>
 <ul>
-<li>啟用中斷或 GPIO reset 需兩邊一致：<code>dm9051_config.h</code> 的 <code>PLUG_*</code> 開關，加上專案 preprocessor 的 <code>DMPLUG_INT</code> / <code>DMPLUG_GPIO_RESET</code>（<code>hal.c</code> 未 include config.h，只改一邊會靜默失效）。</li>
-<li><code>hal_data</code> 與 <code>driver_increase_cardonality</code> 是 external 符號，外部診斷程式可讀；改名會破壞連結。</li>
+<li>啟用中斷或 GPIO reset 只改 <code>dm9051_config.h</code> 的 <code>PLUG_*</code> 開關即可，hal.c 已 include config.h，全驅動一致。</li>
+<li><code>hal_tick_divisor</code> 是 external 符號（tick 校準除數），外部診斷程式可讀；<code>hal_interrupt_line</code> 已改 static。</li>
 <li>新 MCU 移植只需在 <code>port/</code> 實作 3.3 的 <code>hhal_*</code>，<code>hal.c</code> 不需修改。</li>
 </ul>
 </div>

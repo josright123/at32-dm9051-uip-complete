@@ -23,7 +23,7 @@
 <body>
 <main>
 <h1>DM9051 CONFIG 功能指南（dm9051_config.c）</h1>
-<p class="sub">文件版次 <code>dm9051_u2612_r_12_2p</code>，對應驅動 <code>dm9051_u2611_r_12_2p</code> 的 <code>core/dm9051_config.c</code>（105 行）。本檔是純政策檔：只放預設值與查詢，不含晶片行為邏輯；應用程式不直接呼叫。</p>
+<p class="sub">文件版次 <code>dm9051_u2612_r_12_2p</code>，對應驅動 <code>dm9051_u2611_r_12_2p</code> 的 <code>core/dm9051_config.c</code>（80 行）。本檔是純政策檔：只放預設值與查詢，不含晶片行為邏輯；應用程式不直接呼叫。</p>
 
 <h2>1. 定位：政策與行為分離</h2>
 <figure style="margin:12px 0;text-align:center"><svg xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:760px;height:auto" viewBox="0 0 760 340" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
@@ -54,7 +54,7 @@
 <figcaption style="color:#555;font-size:0.88rem">圖：定位 block diagram（config_block.svg）</figcaption></figure>
 <p>晶片行為（暫存器設定、中斷、IGMP）全在 <code>dm9051.c</code>；本檔只回答「這塊板子要怎麼跑」：<code>dm9051.c</code> 經 <code>dm9051_policy</code> 指標讀政策實例，模式開關在 <code>dm9051_config.h</code> 的 <code>PLUG_*</code>。換板子改政策，不動核心。</p>
 
-<h2>2. dm9051_config.h 的功用（85 行）</h2>
+<h2>2. dm9051_config.h 的功用（87 行）</h2>
 <p><code>dm9051_config.c</code> 是政策的「值」，<code>dm9051_config.h</code> 是政策的「開關與型別」：由 <code>dm9051.c</code> 與 <code>dm9051_config.c</code> include，應用程式不需 include。四個部分：</p>
 <table>
 <tr><th>部分</th><th>內容</th><th>目前狀態</th></tr>
@@ -93,36 +93,27 @@ int dm9051_is_dm9051a(void)
 </table>
 
 <h2>3. 政策選用與參數</h2>
-<p>程式定義（檔頭選用區塊）：</p>
-<pre><code>/* ------------------------------------------------------------------ */
-/* Policy selection: change this block only.                           */
-/* Each item may also be overridden from the project preprocessor      */
-/* settings; the defaults below match the reference configuration.     */
-/* ------------------------------------------------------------------ */
-#ifndef DM9051_CFG_TX_CHECKSUM
-#define DM9051_CFG_TX_CHECKSUM          DEFAULT_TX_CHECKSUM_ON
+<p>程式定義（dm9051_config.h，與 PLUG_* 並列）：</p>
+<pre><code>#ifndef DM9051_CFG_TX_CHECKSUM
+#define DM9051_CFG_TX_CHECKSUM          1   /* TX checksum offload */
 #endif
 #ifndef DM9051_CFG_RX_CHECKSUM
-#define DM9051_CFG_RX_CHECKSUM          DEFAULT_RX_CHECKSUM_OFF
-#endif
-#ifndef DM9051_CFG_FORCE_MODE_10M
-#define DM9051_CFG_FORCE_MODE_10M       FORCE_MODE_10M_OFF
+#define DM9051_CFG_RX_CHECKSUM          0   /* RX checksum offload */
 #endif
 #ifndef DM9051_CFG_FORCE_FLOW_CONTROL
-#define DM9051_CFG_FORCE_FLOW_CONTROL   FORCE_FLOW_CONTROL_ON
+#define DM9051_CFG_FORCE_FLOW_CONTROL   1   /* force flow control on */
 #endif
 #ifndef DM9051_CFG_FORCE_RCR_ALL
-#define DM9051_CFG_FORCE_RCR_ALL        FORCE_RCR_ALL_OFF
+#define DM9051_CFG_FORCE_RCR_ALL        0   /* promiscuous receive */
 #endif
 #ifndef DM9051_CFG_FORCE_STOP_NOT_FOUND
-#define DM9051_CFG_FORCE_STOP_NOT_FOUND FORCE_STOP_IF_DM9051_NOT_FOUND_ON
+#define DM9051_CFG_FORCE_STOP_NOT_FOUND 1   /* stop if chip not found */
 #endif</code></pre>
-<p>政策在檔頭「Policy selection」區塊單點選用，每項 <code>#ifndef</code> 保護、可在專案 preprocessor 覆寫；下方 <code>dm9051_policy</code> 以指定初始化把選項填入實例。</p>
+<p>政策開關與 PLUG_* 同在 config.h、同為值式（1 開 0 關）、<code>#ifndef</code> 保護可在專案 preprocessor 覆寫；config.c 的 <code>dm9051_policy</code> 以指定初始化把選項填入實例。舊版 12 個 *_ON/*_OFF 值常數與無人讀取的 force_mode_10m 假開關已刪除。</p>
 <table>
 <tr><th>政策欄位</th><th>預設</th><th>意義</th></tr>
 <tr><td><code>tx_checksuming</code></td><td>ON</td><td>TX 硬體 checksum offload</td></tr>
 <tr><td><code>rx_checksuming</code></td><td>OFF</td><td>RX 硬體 checksum offload</td></tr>
-<tr><td><code>force_mode_10m</code></td><td>OFF</td><td>強制 10M；目前 core 未使用此欄位，改了無效</td></tr>
 <tr><td><code>force_flow_control</code></td><td>ON</td><td>強制開啟 flow control（FCR）</td></tr>
 <tr><td><code>force_rcr_all</code></td><td>OFF</td><td>強制 RCR promiscuous（收所有封包）</td></tr>
 <tr><td><code>force_stop_if_dm9051_not_found</code></td><td>ON</td><td>probe 找不到晶片時停機</td></tr>

@@ -41,34 +41,36 @@
 //#define PLUG_ETH_DEBUG_MODE 0
 //#endif
 
+/* Policy selection: value switches (1 = on, 0 = off), same style and
+ * override rule as the PLUG_* switches above.  dm9051_config.c loads
+ * them into dm9051_policy; dm9051.c reads the policy fields. */
+#ifndef DM9051_CFG_TX_CHECKSUM
+#define DM9051_CFG_TX_CHECKSUM          1   /* TX checksum offload */
+#endif
+#ifndef DM9051_CFG_RX_CHECKSUM
+#define DM9051_CFG_RX_CHECKSUM          0   /* RX checksum offload */
+#endif
+#ifndef DM9051_CFG_FORCE_FLOW_CONTROL
+#define DM9051_CFG_FORCE_FLOW_CONTROL   1   /* force flow control on */
+#endif
+#ifndef DM9051_CFG_FORCE_RCR_ALL
+#define DM9051_CFG_FORCE_RCR_ALL        0   /* promiscuous receive */
+#endif
+#ifndef DM9051_CFG_FORCE_STOP_NOT_FOUND
+#define DM9051_CFG_FORCE_STOP_NOT_FOUND 1   /* stop if chip not found */
+#endif
+
 #define INPUT_MODE_POLL 0
 #define INPUT_MODE_INTERRUPT 1
 #define INPUT_MODE_INTERRUPT_CLKOUT 2
 
-#define dm9051_support_date "dm9051_u2611"
-#define dm9051_release_num "r_12_2p"
-#define setup_not_found_str "DM9051 not found"
-#define setup_found_str "DM9051 found"
+#define DM9051_SUPPORT_DATE "dm9051_u2611"
+#define DM9051_RELEASE_NUM "r_12_2p"
 
-#define DEFAULT_TX_CHECKSUM_OFF 0
-#define DEFAULT_TX_CHECKSUM_ON 1
-#define DEFAULT_RX_CHECKSUM_OFF 0
-#define DEFAULT_RX_CHECKSUM_ON 1
-#define FORCE_MODE_10M_OFF 0
-#define FORCE_MODE_10M_ON 1
-#define FORCE_FLOW_CONTROL_OFF 0
-#define FORCE_FLOW_CONTROL_ON 1
-#define FORCE_RCR_ALL_OFF 0
-#define FORCE_RCR_ALL_ON 1
-#define FORCE_STOP_IF_DM9051_NOT_FOUND_OFF 0
-#define FORCE_STOP_IF_DM9051_NOT_FOUND_ON 1
-#define DMS_NETCARD_NOT_YET 0
-#define DMS_NETCARD_FOUND 1
 
 typedef struct dm9051_policy {
 	int tx_checksuming;
 	int rx_checksuming;
-	int force_mode_10m;
 	int force_flow_control;
 	int force_rcr_all;
 	int force_stop_if_dm9051_not_found;
