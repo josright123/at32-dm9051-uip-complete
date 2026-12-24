@@ -1,7 +1,36 @@
 #include "../../core/dm9051_hal.h"
 #include "../dm9051_port.h"
-#include "../../core/opt/ahb1_header/hhal_mh2203_bitbang_macro.h"
-#include "../../core/opt/ahb1_header/hhhal_mh2203_spi_speed_print.h"
+#include "mh22xx.h"
+
+/* GPIO bit-band access (MH2203: SCK PB3, MISO PB4, MOSI PB5, CS PA15) */
+#define BITBAND(addr, bitnum) ((addr & 0xF0000000) + 0x2000000 + ((addr & 0xFFFFF) << 5) + (bitnum << 2))
+#define MEM_ADDR(addr)        *((volatile unsigned long *)(addr))
+#define BIT_ADDR(addr, bitnum) MEM_ADDR(BITBAND(addr, bitnum))
+#define GPIOA_ODR_Addr (GPIOA_BASE + 12)
+#define GPIOB_ODR_Addr (GPIOB_BASE + 12)
+#define GPIOB_IDR_Addr (GPIOB_BASE + 8)
+#define PAout(n) BIT_ADDR(GPIOA_ODR_Addr, n)
+#define PBout(n) BIT_ADDR(GPIOB_ODR_Addr, n)
+#define PBin(n)  BIT_ADDR(GPIOB_IDR_Addr, n)
+#define PA15_CS  PAout(15)
+static uint32_t hhhal_mh2203_spi_speed_apb2(void)
+{
+	RCC_ClocksTypeDef clocks;
+	RCC_GetClocksFreq(&clocks);
+	return clocks.PCLK2_Frequency;
+}
+
+static uint32_t hhhal_mh2203_spi_speed_clkdiv(const SPI_TypeDef *spi_x)
+{
+	if (spi_x)
+		return 2U << ((spi_x->CR1 & SPI_CR1_BR) >> 3);
+	return 0;
+}
+
+static void hhhal_mh2203_spi_speed_print(const SPI_TypeDef *spi_x)
+{
+	(void)spi_x;
+}
 
 /**
  * @brief GPIO port and pin structure for MH2203

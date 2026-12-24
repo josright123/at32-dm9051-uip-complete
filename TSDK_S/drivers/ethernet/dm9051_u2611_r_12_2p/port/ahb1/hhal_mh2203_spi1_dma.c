@@ -1,7 +1,25 @@
 #include "../../core/dm9051_hal.h"
 #include "../dm9051_port.h"
 #include "mh22xx.h"
-#include "../../core/opt/ahb1_header/hhhal_mh2203_spi_speed_print.h"
+
+static uint32_t hhhal_mh2203_spi_speed_apb2(void)
+{
+	RCC_ClocksTypeDef clocks;
+	RCC_GetClocksFreq(&clocks);
+	return clocks.PCLK2_Frequency;
+}
+
+static uint32_t hhhal_mh2203_spi_speed_clkdiv(const SPI_TypeDef *spi_x)
+{
+	if (spi_x)
+		return 2U << ((spi_x->CR1 & SPI_CR1_BR) >> 3);
+	return 0;
+}
+
+static void hhhal_mh2203_spi_speed_print(const SPI_TypeDef *spi_x)
+{
+	(void)spi_x;
+}
 /**
  *******************************************************************************
  * @file    hhal_mh2203_spi1_dma.c
