@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0b6e4f"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="430" fill="#ffffff"/>
+
+  <!-- 應用層 -->
+  <rect x="170" y="14" width="420" height="56" rx="8" fill="#e8eef7" stroke="#2f5aa6" stroke-width="2"/>
+  <text x="380" y="38" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">應用層 (Application)</text>
+  <text x="380" y="58" text-anchor="middle" font-size="13" fill="#555">uIP / lwIP / 自行實作協定棧</text>
+
+  <line x1="380" y1="70" x2="380" y2="104" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="392" y="92" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">dm9051.h 公開 API</text>
+
+  <!-- 核心驅動層 -->
+  <rect x="170" y="108" width="420" height="72" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="380" y="134" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">核心驅動層</text>
+  <text x="380" y="155" text-anchor="middle" font-size="13" font-family="Consolas,monospace" fill="#333">dm9051.c（1,380 行，10 章）</text>
+  <text x="380" y="173" text-anchor="middle" font-size="13" font-family="Consolas,monospace" fill="#555">dm9051_config.c（80 行純政策）</text>
+
+  <line x1="380" y1="180" x2="380" y2="214" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="392" y="202" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">dm9051_hal.h</text>
+
+  <!-- HAL 抽象層 -->
+  <rect x="170" y="218" width="420" height="56" rx="8" fill="#fff4e0" stroke="#d9a400" stroke-width="2"/>
+  <text x="380" y="242" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">HAL 抽象層</text>
+  <text x="380" y="262" text-anchor="middle" font-size="13" font-family="Consolas,monospace" fill="#555">hal.c（348 行）</text>
+
+  <line x1="380" y1="274" x2="380" y2="308" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="392" y="296" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">port/dm9051_port.h</text>
+
+  <!-- 平台實作層 -->
+  <rect x="170" y="312" width="420" height="72" rx="8" fill="#e8eef7" stroke="#2f5aa6" stroke-width="2"/>
+  <text x="380" y="338" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">平台實作層</text>
+  <text x="380" y="359" text-anchor="middle" font-size="13" font-family="Consolas,monospace" fill="#333">port/ahb1/hhal_*.c</text>
+  <text x="380" y="377" text-anchor="middle" font-size="13" fill="#555">MCU SPI / bitbang / DMA、CS、RST、外部中斷 (EXTI)</text>
+
+  <text x="380" y="414" text-anchor="middle" font-size="12" fill="#555">core 隨晶片走、config 隨使用者政策走、hal 隨 SPI 方式走、port 隨 MCU 走</text>
+</svg>

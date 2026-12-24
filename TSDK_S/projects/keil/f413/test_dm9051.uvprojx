@@ -335,7 +335,7 @@
               <MiscControls></MiscControls>
               <Define>AT32F413RCT7,USE_STDPERIPH_DRIVER,AT_START_F413_V1</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core;..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port;..\..\..\drivers\ethernet\dm9051_u2611_if;..\..\..\..\SSDK\libraries\Libraries_f413\drivers\inc;..\..\..\..\SSDK\libraries\Libraries_f413\cmsis\cm4\core_support;..\..\..\..\SSDK\libraries\Libraries_f413\cmsis\cm4\device_support;..\..\..\..\SSDK\stacks\uip;..\..\..\..\SSDK\stacks\uip\inc;..\..\..\..\SSDK\stacks\uip_f413\src;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_r_12_2p\core;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_r_12_2p\port;..\..\..\..\SSDK\app\eth_app\etherbridge;..\..\..\..\SSDK\app\eth_app\resolv;..\..\..\..\SSDK\app\eth_app\udp_echo;..\..\..\..\SSDK\app\eth_app\udp_log;..\..\..\..\SSDK\app\services;..\..\..\..\SSDK\app\web;..\..\..\..\SSDK\app\common;..\..\..\..\SSDK\app\keepalive;..\..\..\..\SSDK\app\eth_app\AT_Command;..\..\..\..\SSDK\app\eth_app\APP_Command;..\..\..\..\SSDK\app\eth_app\dhcpc;..\..\..\..\SSDK\projects\keil;..\..\..\..\SSDK\boards\core;..\..\..\..\SSDK\boards\f413\bsp;..\..\..\..\SSDK\boards\f413\clock;..\..\..\..\SSDK\config\common;..\..\..\config\variant;..\..\..\..\SSDK\config\variant;..\..\..\..\SSDK\src\config;..\..\..\..\SSDK\projects\keil\f413_uip\header;..\..\..\..\SSDK\app\keepalive_uip_close;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2611_if;..\..\..\..\SSDK\src\dm9051_u2606_if;..\..\..\app\services;..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\ahb1_header</IncludePath>
+              <IncludePath>..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\core;..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\port;..\..\..\drivers\ethernet\dm9051_u2612_if;..\..\..\..\SSDK\libraries\Libraries_f413\drivers\inc;..\..\..\..\SSDK\libraries\Libraries_f413\cmsis\cm4\core_support;..\..\..\..\SSDK\libraries\Libraries_f413\cmsis\cm4\device_support;..\..\..\..\SSDK\stacks\uip;..\..\..\..\SSDK\stacks\uip\inc;..\..\..\..\SSDK\stacks\uip_f413\src;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2612_r_12_2p\core;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2612_r_12_2p\port;..\..\..\..\SSDK\app\eth_app\etherbridge;..\..\..\..\SSDK\app\eth_app\resolv;..\..\..\..\SSDK\app\eth_app\udp_echo;..\..\..\..\SSDK\app\eth_app\udp_log;..\..\..\..\SSDK\app\services;..\..\..\..\SSDK\app\web;..\..\..\..\SSDK\app\common;..\..\..\..\SSDK\app\keepalive;..\..\..\..\SSDK\app\eth_app\AT_Command;..\..\..\..\SSDK\app\eth_app\APP_Command;..\..\..\..\SSDK\app\eth_app\dhcpc;..\..\..\..\SSDK\projects\keil;..\..\..\..\SSDK\boards\core;..\..\..\..\SSDK\boards\f413\bsp;..\..\..\..\SSDK\boards\f413\clock;..\..\..\..\SSDK\config\common;..\..\..\config\variant;..\..\..\..\SSDK\config\variant;..\..\..\..\SSDK\src\config;..\..\..\..\SSDK\projects\keil\f413_uip\header;..\..\..\..\SSDK\app\keepalive_uip_close;..\..\..\..\SSDK\drivers\ethernet\dm9051_u2612_if;..\..\..\..\SSDK\src\dm9051_u2606_if;..\..\..\app\services;..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\port\ahb1_header</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -1440,57 +1440,57 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>dm9051_u2611_r_12_2p</GroupName>
+          <GroupName>dm9051_u2612_r_12_2p</GroupName>
           <Files>
             <File>
               <FileName>dm9051.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core\dm9051.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\core\dm9051.c</FilePath>
             </File>
             <File>
               <FileName>dm9051_bus.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core\dm9051_bus.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\core\dm9051_bus.c</FilePath>
             </File>
             <File>
               <FileName>dm9051_config.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core\dm9051_config.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\core\dm9051_config.c</FilePath>
             </File>
             <File>
               <FileName>dm9051_phc.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\core\dm9051_phc.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\core\dm9051_phc.c</FilePath>
             </File>
             <File>
               <FileName>hal.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\common\hal.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\port\common\hal.c</FilePath>
             </File>
             <File>
               <FileName>hhal_f413_int7.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\ahb1\hhal_f413_int7.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\port\ahb1\hhal_f413_int7.c</FilePath>
             </File>
             <File>
               <FileName>hhal_f413_rst8.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\ahb1\hhal_f413_rst8.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\port\ahb1\hhal_f413_rst8.c</FilePath>
             </File>
             <File>
               <FileName>hhal_f413_spi1.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\ahb1\hhal_f413_spi1.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\port\ahb1\hhal_f413_spi1.c</FilePath>
             </File>
             <File>
               <FileName>hhal_board_print_f413.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\board_print\hhal_board_print_f413.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\port\board_print\hhal_board_print_f413.c</FilePath>
             </File>
             <File>
               <FileName>hhal_sw_delay.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_r_12_2p\port\software_delay\hhal_sw_delay.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_r_12_2p\port\software_delay\hhal_sw_delay.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1639,7 +1639,7 @@
             <File>
               <FileName>dm9051_diag_n.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_if\dm9051_diag_n.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_if\dm9051_diag_n.c</FilePath>
               <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
@@ -1694,7 +1694,7 @@
             <File>
               <FileName>dm9051_diag_o.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\drivers\ethernet\dm9051_u2611_if\dm9051_diag_o.c</FilePath>
+              <FilePath>..\..\..\drivers\ethernet\dm9051_u2612_if\dm9051_diag_o.c</FilePath>
               <FileOption>
                 <CommonProperty>
                   <UseCPPCompiler>2</UseCPPCompiler>
