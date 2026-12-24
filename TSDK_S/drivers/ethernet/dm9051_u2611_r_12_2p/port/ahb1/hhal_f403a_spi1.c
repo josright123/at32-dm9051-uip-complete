@@ -17,7 +17,7 @@ static uint32_t hhhal_f403a_spi_speed_clkdiv(const spi_type *spi_x)
 			(spi_x->ctrl2_bit.mdiv_h << 3));
 	return 0;
 }
- 
+
 #define DM9051_SPI_TIMEOUT       1000000u
 
 /**
@@ -28,28 +28,18 @@ struct gpio_t {
 	uint16_t pin;
 };
 
-//static uint32_t periph_clock_spipin;
-//static uint32_t periph_clock_cs;
-//static uint32_t periph_clock_rst;
-//static struct gpio_t clk;
-//static struct gpio_t mo;
-//static struct gpio_t mi;
-//static struct gpio_t cs;
-//static struct gpio_t rst;
-
-/* CS Pin Selection: change SPI1_CS_SEL below to select PA4 or PA15 */
-#define SPI1_CS_PA4			0
-#define SPI1_CS_PA15		1
-#define SPI1_CS_SEL			SPI1_CS_PA15	/* << select: SPI1_CS_PA4 or SPI1_CS_PA15 */
+/* Board pin selection: CS on PA4 or PA15 (project preprocessor may override) */
+#define DM9051_SPI1_CS_PA4			0
+#define DM9051_SPI1_CS_PA15		1
+#ifndef DM9051_SPI1_CS_SEL
+#define DM9051_SPI1_CS_SEL			DM9051_SPI1_CS_PA15
+#endif
 
 static const char *spi_info[] = {
-//#if defined(DMPLUG_INT)		
 //	"AT32F403A ETHERNET SPI1 / INT",
-//#else
 //	"AT32F403A ETHERNET SPI1 / POLL",
-//#endif
 	"AT32F403A SPI1",
-#if SPI1_CS_SEL == SPI1_CS_PA15
+#if DM9051_SPI1_CS_SEL == DM9051_SPI1_CS_PA15
 	"sck/mosi/miso/ pa5/pa7/pa6, cs/ pa15",
 #else
 	"sck/mosi/miso/ pa5/pa7/pa6, cs/ pa4",
@@ -64,7 +54,7 @@ static const char *spi_info[] = {
 
 static spi_type* master_spi_x = SPI1;
 
-#if SPI1_CS_SEL == SPI1_CS_PA15
+#if DM9051_SPI1_CS_SEL == DM9051_SPI1_CS_PA15
 const static struct gpio_t gpio_cs = {GPIOA, GPIO_PINS_15};
 #else
 const static struct gpio_t gpio_cs = {GPIOA, GPIO_PINS_4};
@@ -72,14 +62,12 @@ const static struct gpio_t gpio_cs = {GPIOA, GPIO_PINS_4};
 
 const static struct gpio_t gpio_x = {
 	GPIOA,
-	GPIO_PINS_5 | 
-	GPIO_PINS_7 | 
+	GPIO_PINS_5 |
+	GPIO_PINS_7 |
 	GPIO_PINS_6}; //PINS_CLKMOMI;
 
 /* Static Configuration Data */
-//.typedef char dm9051_spi_mclk_div_valid_test[-1];
 static spi_mclk_freq_div_type dm9051_spi_mclk_div = SPI_MCLK_DIV_4;
-//int apb2_speed, spi_speed;
 
 /*
  * Clock file documents a 240 MHz system / 120 MHz APB2 configuration.
@@ -94,7 +82,6 @@ static spi_mclk_freq_div_type dm9051_spi_mclk_div = SPI_MCLK_DIV_4;
  */
 void hhal_transport_configure_speed(void)
 {
-	//dm9051_spi_mclk_div = SPI_MCLK_DIV_2;
 	dm9051_spi_mclk_div = SPI_MCLK_DIV_4;
 }
 
@@ -128,75 +115,28 @@ uint32_t hhal_transport_divclk(void)
 
 void hhal_transport_print_speed(void)
 {
-//	crm_clocks_freq_type clocks = {0};
-//	uint32_t spi_div;
-//	uint32_t spi_hz;
 
-//	crm_clocks_freq_get(&clocks);
-
-//	#if 0
-//	atm_print("+$ [%s] CLK:%lu(sclk_freq)\r\n",
-//		hhal_transport_info(HAL_TRANSPORT_INFO_INSTANCE), (unsigned long)clocks.sclk_freq); //"[DRIVER %s mode]", hal_active_interrupt_desc()
-//	//atm_print("+$ [%s] CLK:%lu(ahb_freq)\r\n",
-//	//	hhal_transport_info(HAL_TRANSPORT_INFO_INSTANCE), (unsigned long)clocks.ahb_freq); //"[DRIVER %s mode]", hal_active_interrupt_desc()
-//	atm_print("+$ [%s] CLK:%lu(apb2_freq)*\r\n",
-//		hhal_transport_info(HAL_TRANSPORT_INFO_INSTANCE), (unsigned long)clocks.apb2_freq); //"[DRIVER %s mode]", hal_active_interrupt_desc()
-//	#if 0 //not this apbn
-//	//atm_print("+$ [%s] CLK:%lu(apb1_freq)\r\n",
-//	//	hhal_transport_info(HAL_TRANSPORT_INFO_INSTANCE), (unsigned long)clocks.apb1_freq); //"[DRIVER %s mode]", hal_active_interrupt_desc()
-//	#endif
-//	#endif
-//	if (master_spi_x) {
-//		spi_div = 2U << (master_spi_x->ctrl1_bit.mdiv_l |
-//			(master_spi_x->ctrl2_bit.mdiv_h << 3));
-//		spi_hz = clocks.apb2_freq / spi_div;
-//		atm_print("+$ [%s] spi_div:%lu *\r\n",
-//			hhal_transport_info(HAL_TRANSPORT_INFO_INSTANCE), spi_div); //"[DRIVER %s mode]", hal_active_interrupt_desc()
-//		atm_print("+$ [%s] SPI CLK: apb2_freq %lu MHz / %lu = SPI %lu.%03lu MHz\r\n",
-//			hhal_transport_info(HAL_TRANSPORT_INFO_INSTANCE), //"[DRIVER %s mode]", hal_active_interrupt_desc()
-//			(unsigned long)(clocks.apb2_freq / 1000000),
-//			(unsigned long)spi_div,
-//			(unsigned long)(spi_hz / 1000000),
-//			(unsigned long)((spi_hz % 1000000) / 1000));
-//	} else {
-//		atm_print("+$ [%s] SPI bit-bang speed requires measurement\r\n",
-//			hhal_transport_info(HAL_TRANSPORT_INFO_INSTANCE)); //"[DRIVER %s mode]", hal_active_interrupt_desc()
-//	}
-//	atm_print("\r\n");
 }
 
-///* SPI and GPIO Configuration for AT32F413 */
-//static void hal_init_parameters(void)
-//{
-//	periph_clock_spipin = RCC_AHBPeriph_GPIOB;
-//	periph_clock_cs = RCC_AHBPeriph_GPIOA;
-//	periph_clock_rst = RCC_AHBPeriph_GPIOF;
-//	
+//
 //	clk.port = GPIOB;
 //	clk.pin = GPIO_Pin_3; //+GPIO_PinSource3
 //	mo.port = GPIOB;
 //	mo.pin = GPIO_Pin_5; //+GPIO_PinSource5
-//	
+//
 //	mi.port = GPIOB;
 //	mi.pin = GPIO_Pin_4; //+GPIO_PinSource4
 //	cs.port = GPIOA;
 //	cs.pin = GPIO_Pin_15;
 //	rst.port = GPIOF;
 //	rst.pin = GPIO_Pin_7;
-//	
-//	master_spi_x = SPI1;
-//}
-
-
+//
 
 void hhal_transport_initialize(void)
 {
-//static 
+//static
 spi_init_type spi_init_struct; // Make it static global
-	//spi_init_type spi_init_struct;
 	gpio_init_type gpio_init_struct;
-	
-//	printf("[DRIVER init] AT32F403A SPI1 Running...\r\n");
 
 #if SPI_NSSPIN_SELECT == CS_PA15
 	crm_periph_clock_enable(CRM_IOMUX_PERIPH_CLOCK, TRUE); //Non-f437,iomux-config
@@ -205,10 +145,10 @@ spi_init_type spi_init_struct; // Make it static global
 
 	/* Enable SPI1 peripheral clock */
 	crm_periph_clock_enable(SPIDATA_CLK, TRUE);
-	
+
 	/* Initialize SPI configuration structure */
 	spi_default_para_init(&spi_init_struct);
-	
+
 	/* Configure SPI1 parameters */
 	spi_init_struct.transmission_mode = SPI_TRANSMIT_FULL_DUPLEX;
 	spi_init_struct.master_slave_mode = SPI_MODE_MASTER;
@@ -233,7 +173,7 @@ spi_init_type spi_init_struct; // Make it static global
 	gpio_init_struct.gpio_pull = GPIO_PULL_NONE;
 	gpio_init_struct.gpio_pins = gpio_cs.pin;
 	gpio_init(gpio_cs.port, &gpio_init_struct);
-	
+
 	/* Set CS high (inactive) initially */
 	gpio_bits_set(gpio_cs.port, gpio_cs.pin);
 
@@ -247,29 +187,11 @@ spi_init_type spi_init_struct; // Make it static global
 	gpio_init(gpio_x.port, &gpio_init_struct); //port
 
 	/* Configure alternate function multiplexer for SPI pins */
-//	gpio_pin_mux_config(gpio_x.port, m[0].source, m[0].mux);  /* SCK */
-//	gpio_pin_mux_config(gpio_x.port, m[1].source, m[1].mux);  /* MOSI */
-//	gpio_pin_mux_config(gpio_x.port, m[2].source, m[2].mux);  /* MISO */
 
-//	crm_clocks_freq_type crm_clocks_freq_struct = {0};
-//	crm_clocks_freq_get(&crm_clocks_freq_struct);	
-//	apb2_speed = (crm_clocks_freq_struct.apb2_freq / 1000000);
-//	spi_speed = (crm_clocks_freq_struct.apb2_freq / 1000000) / (2 << spi_init_struct.mclk_freq_division);
-		
-//{
-//		crm_clocks_freq_type crm_clocks_freq_struct = {0};
-//		crm_clocks_freq_get(&crm_clocks_freq_struct);
-
-//		printf("CLK:%d(sclk_freq) %d %d(apb2_freq) %d(apb1_freq) \r\n",
 //			crm_clocks_freq_struct.sclk_freq,
 //			crm_clocks_freq_struct.ahb_freq,
 //			crm_clocks_freq_struct.apb2_freq,
-//			crm_clocks_freq_struct.apb1_freq);
-//		printf("SPI CLK use %s %dMhz, set to %dMhz\r\n", 
-//			"apb2_freq", 
-//			(crm_clocks_freq_struct.apb2_freq / 1000000),
-//			(crm_clocks_freq_struct.apb2_freq / 1000000) / (2 << spi_init_struct.mclk_freq_division));
-//}	
+//			"apb2_freq",
 }
 
 /* --- CS pin (PA15) ------------------------------------------------------- */

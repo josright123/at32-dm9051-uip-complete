@@ -54,13 +54,12 @@ void dm9051_interrupt_mask(void);
 void dm9051_interrupt_line_enable(void);
 uint8_t dm9051_tier1_reset(void);
 
-/* PHC / PTP (merged from dm9051_phc.h in Phase 7). */
+/* PHC / PTP. */
 struct ptptime_t {
 	int32_t tv_sec;
 	int32_t tv_nsec;
 };
 void phc_ptptime_gettime(struct ptptime_t *timestamp);
-/* phc_ptptime_settime() is not implemented; declaration removed in Phase 4. */
 void phc_start_clock(void);
 
 #ifdef __cplusplus

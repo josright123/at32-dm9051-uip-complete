@@ -41,11 +41,8 @@ struct gpio_t {
 };
 
 static const char *spi_info[] = {
-//#if defined(DMPLUG_INT)		
 //	"MH2203 BIT-BANG / INT",
-//#else
 //	"MH2203 BIT-BANG / POLL",
-//#endif
 	"MH2203 BIT-BANG",
 	"sck/mosi/miso/ PB5/PB3/PB4, cs/ PA15, rst PF7",
 	"SPI bit-bang, no hardware clock divider", //no used!
@@ -56,10 +53,8 @@ static const struct gpio_t cs = {
 	GPIOA,
 	GPIO_Pin_15
 };
-//static const struct gpio_t rst = {
 //	GPIOF,
 //	GPIO_Pin_7
-//};
 
 #define DM9051_SCK_PORT          GPIOB
 #define DM9051_SCK_PIN           GPIO_Pin_3
@@ -85,11 +80,6 @@ const char *hhal_transport_info(int index)
 	return spi_info[0];
 }
 
-//.const void *hhal_spi_typedef(void)
-//.{
-//.	return NULL;
-//.}
-
 uint32_t hhal_transport_busclk(void)
 {
 	return hhhal_mh2203_spi_speed_apb2();
@@ -108,15 +98,6 @@ void hhal_transport_print_speed(void)
 /* -----------------------------------------------------------------------
  * Hardware reset pulse for DM9051 via PF7
  * ----------------------------------------------------------------------- */
-//static void reset_dm9051_hardware(void)
-//{
-//	PFout(7) = 1;
-//	HAL_davicom_delay_ms(10); //HAL_delay_ms(10);
-//	PFout(7) = 0;
-//	HAL_davicom_delay_ms(3); //HAL_delay_ms(3);
-//	PFout(7) = 1;
-//	HAL_davicom_delay_ms(5); //HAL_delay_ms(5);
-//}
 
 /* -----------------------------------------------------------------------
  * Full board-level init
@@ -132,15 +113,12 @@ void hhal_transport_initialize(void)
 	GPIO_InitTypeDef GPIO_InitStructure;
 
 	/* --- SPI pins: PB3(SCK) PB5(MOSI) output, PB4(MISO) input --- */
-//	udp_print("[SPI_BITBANG_Init] Disabling JTAG (keep SWD) to free PA15/PB3/PB4\n");
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_AFIO, ENABLE);
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA |
 	                       RCC_APB2Periph_GPIOB |
 	                       RCC_APB2Periph_GPIOF, ENABLE);
 
 	GPIO_PinRemapConfig(GPIO_Remap_SWJ_JTAGDisable, ENABLE);
-
-	//RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE);
 
 	GPIO_InitStructure.GPIO_Pin   = DM9051_SCK_PIN;
 	GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
@@ -162,7 +140,6 @@ void hhal_transport_initialize(void)
 	hhal_spi_transfer_byte(0xff); /* warm-up byte */
 
 	/* --- CS: PA15 output, deselect --- */
-	//RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);
 
 	GPIO_InitStructure.GPIO_Pin   = cs.pin;
 	GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
@@ -171,13 +148,7 @@ void hhal_transport_initialize(void)
 	hhal_spi_cs_high(); // PAout(15) = 1;
 
 	/* --- RST: PF7 output, issue reset pulse --- */
-	//RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOF, ENABLE);
 
-	//.GPIO_InitStructure.GPIO_Pin   = rst.pin;
-	//.GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-	//.GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
-	//.GPIO_Init(rst.port, &GPIO_InitStructure);
-	//.reset_dm9051_hardware();
 }
 
 void hhal_spi_cs_low(void)
@@ -195,9 +166,6 @@ void hhal_spi_cs_high(void)
  * PB3: SCK   PB4: MISO   PB5: MOSI
  * Mode: CPOL=1 (idle HIGH), data sampled on falling SCK edge
  * ----------------------------------------------------------------------- */
-//uint8_t SPI_ReadWriteByte(uint8_t TxData)
-//{
-//}
 uint8_t hhal_spi_transfer_byte(uint8_t TxData)
 {
 	u8 RxData = 0;

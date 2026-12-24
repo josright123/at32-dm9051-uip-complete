@@ -13,10 +13,19 @@
 #define PA_OUT(pin)	BIT_ADDR(GPIOA_ODT_ADDR, (pin))
 #define PA_IN(pin)	BIT_ADDR(GPIOA_IDT_ADDR, (pin))
 
+/* Board pin selection: GPIOA pins (project preprocessor may override) */
+#ifndef DM9051_SCK_PIN
 #define DM9051_SCK_PIN		5U
+#endif
+#ifndef DM9051_MISO_PIN
 #define DM9051_MISO_PIN		6U
+#endif
+#ifndef DM9051_MOSI_PIN
 #define DM9051_MOSI_PIN		7U
+#endif
+#ifndef DM9051_CS_PIN
 #define DM9051_CS_PIN		4U
+#endif
 
 static const char *spi_info[] = {
 	"AT32F413 BIT-BANG",
@@ -33,9 +42,7 @@ void hhal_transport_configure_speed(void)
 
 static uint32_t hhhal_f413_spi_speed_apb2(void)
 {
-//	RCC_ClocksTypeDef clocks;
 
-//	RCC_GetClocksFreq(&clocks);
 //	return clocks.PCLK2_Frequency;
 	crm_clocks_freq_type clocks = {0};
 
@@ -43,15 +50,11 @@ static uint32_t hhhal_f413_spi_speed_apb2(void)
 	return clocks.apb2_freq;
 }
 
-/* ret: n spi_clkdiv, 
+/* ret: n spi_clkdiv,
  *      0 NO spi used, it's bitbang.
  */
 static uint32_t hhhal_f413_spi_speed_clkdiv(void)
 {
-//	if (spi_x) {
-//		return 2U << ((spi_x->CR1 & SPI_CR1_BR) >> 3);
-//	}
-//	return 0;
 	if (master_spi_x)
 		return 2U << (master_spi_x->ctrl1_bit.mdiv_l |
 				(master_spi_x->ctrl2_bit.mdiv_h << 3));
@@ -82,7 +85,6 @@ uint32_t hhal_transport_divclk(void)
 
 void hhal_transport_print_speed(void)
 {
-//	atm_print("+$ [AT32F413] SPI bit-bang speed depends on CPU clock\r\n");
 }
 
 void hhal_transport_initialize(void)

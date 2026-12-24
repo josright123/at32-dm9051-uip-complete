@@ -177,7 +177,7 @@
   <rect x="170" y="108" width="420" height="72" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
   <text x="380" y="134" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">核心驅動層</text>
   <text x="380" y="155" text-anchor="middle" font-size="13" font-family="Consolas,monospace" fill="#333">dm9051.c（1,380 行，10 章）</text>
-  <text x="380" y="173" text-anchor="middle" font-size="13" font-family="Consolas,monospace" fill="#555">dm9051_config.c（80 行純政策）</text>
+  <text x="380" y="173" text-anchor="middle" font-size="13" font-family="Consolas,monospace" fill="#555">dm9051_config.c（95 行純政策）</text>
 
   <line x1="380" y1="180" x2="380" y2="214" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
   <text x="392" y="202" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">dm9051_hal.h</text>
@@ -211,12 +211,12 @@
       <tbody>
         <tr><td><code>dm9051.h</code>（70 行）</td><td>公開 API 標頭，<strong>應用程式唯一應 include 的驅動標頭</strong>。含 VID/PID 定義（DM9051 <code>0x0A46</code> / <code>0x9051</code>，以及 DM9058、DM9000、DM9006）、<code>DM9051_STATUS_LINK_UP_MASK</code> 與 PHC/PTP 宣告（<code>struct ptptime_t { int32_t tv_sec, tv_nsec }</code>、<code>phc_ptptime_gettime</code>、<code>phc_start_clock</code>，見 4.4）。</td></tr>
         <tr><td><code>dm9051.c</code>（1,380 行）</td><td>單一 chip core，依 10 章排列：暫存器表/私有狀態、暫存器/PHY 存取（<code>cspi_*</code> static helper）、生命週期/reset、MAC identity、初始化序列（含 soft_default/set_mar/rcr/fcr/recv）、PHC/PTP、RX path、TX path、中斷 API 與 IGMP multicast、公開 API（<code>conf</code>、<code>probe</code>、<code>init</code>、含錯誤復原的 <code>rx</code>、<code>tx</code>、<code>status</code>、SPI 速度等）。</td></tr>
-        <tr><td><code>dm9051_config.c</code>（80 行）</td><td>純政策檔：<code>const dm9051_policy</code> 物件（型別 <code>dm9051_policy_t</code>，五欄位）、版本與中斷模式/描述的 internal 查詢、<code>DM9051_LOG</code>（目前為空 stub，見<a href="#trouble">第 8 節</a>）。不含晶片行為邏輯，應用程式不直接呼叫。</td></tr>
+        <tr><td><code>dm9051_config.c</code>（95 行）</td><td>純政策檔：<code>const dm9051_policy</code> 物件（型別 <code>dm9051_policy_t</code>，五欄位）、版本與中斷模式/描述的 internal 查詢、<code>DM9051_LOG</code>（<code>PLUG_DM9051_LOG</code> 開關控制輸出）。不含晶片行為邏輯，應用程式不直接呼叫。</td></tr>
         <tr><td><code>hal.c</code>（348 行）</td><td>HAL 抽象層：transport 資訊/速度轉發、平台 initialize/reset、中斷事件轉發、以 SPI opcode 存取暫存器與資料（暫存器讀 <code>0x00</code>、寫 <code>0x80</code>、MRCMD <code>0x72</code>、MWCMD <code>0x78</code>、<code>REG_REMAP</code> 為 <code>reg &amp; 0x7f</code>）、軟體延遲與 tick 校正、<code>hal_drv_print</code>（vsnprintf + fputc 至 stdout retarget）、<code>hal_null_print</code>。</td></tr>
-        <tr><td><code>dm9051_config.h</code>（87 行）</td><td>所有開關集中在這一檔：<code>PLUG_</code> 前綴功能開關與五項 <code>DM9051_CFG_*</code> 政策開關（皆值式 1/0、<code>#ifndef</code> 保護可專案覆寫）、模式常數、版本字串、<code>dm9051_policy_t</code> 型別與 internal 宣告。應用程式不需要 include。</td></tr>
+        <tr><td><code>dm9051_config.h</code>（90 行）</td><td>所有開關集中在這一檔：<code>PLUG_</code> 前綴功能開關與五項 <code>DM9051_CFG_*</code> 政策開關（皆值式 1/0、<code>#ifndef</code> 保護可專案覆寫）、模式常數、版本字串、<code>dm9051_policy_t</code> 型別與 internal 宣告。應用程式不需要 include。</td></tr>
         <tr><td><code>dm9051_hal.h</code>（45 行）</td><td>core ↔ hal 合約：<code>dm9051.c</code> 呼叫的 <code>hal_*</code> 宣告。</td></tr>
         <tr><td><code>port/dm9051_port.h</code>（31 行）</td><td>hal ↔ port 合約：port 檔必須實作的 <code>hhal_*</code> 宣告（見第 6 節）。</td></tr>
-        <tr><td><code>port/ahb1/hhal_f413_spi1.c</code>（270 行）<br><code>hhal_f413_rst8.c</code>（55 行）<br><code>hhal_f413_int7.c</code>（141 行）</td><td>AT32F413 的 SPI1（PA5/PA6/PA7，CS 預設 PA4）、RST（PB8）、INT（PC7 / EXINT7）實作；接腳皆在檔頭單點選用區塊，見 6.3。</td></tr>
+        <tr><td><code>port/ahb1/hhal_f413_spi1.c</code>（270 行）<br><code>hhal_f413_rst8.c</code>（55 行）<br><code>hhal_f413_int7.c</code>（146 行）</td><td>AT32F413 的 SPI1（PA5/PA6/PA7，CS 預設 PA4）、RST（PB8）、INT（PC7 / EXINT7）實作；接腳皆在檔頭單點選用區塊，見 6.3。</td></tr>
       </tbody>
     </table>
 
@@ -267,6 +267,7 @@
         <tr><td><code>PLUG_GPIO_RESET</code></td><td><span class="tag opt">= 0</span></td><td>設 1 時 <code>probe</code> 經 RST 腳（PB8）硬體 reset：lo 500 µs → hi → 等 250 µs；0 則只做晶片 core reset。</td></tr>
         <tr><td><code>PLUG_ENABLE_INT</code></td><td><span class="tag opt">= 0</span></td><td>設 1 為中斷模式：INT 腳（PC7）事件驅動收封包，<code>dm9051_conf()</code> 回 1；0 為 POLL，<code>dm9051_interrupt_get()</code> 永遠回 1。</td></tr>
         <tr><td><code>PLUG_INT_CLKOUT</code></td><td><span class="tag opt">= 0</span></td><td>設 1 時 CLKOUT 腳輸出時鐘（IPCOCR 設定），<code>dm9051_conf()</code> 回 2；依附 <code>PLUG_ENABLE_INT</code>。</td></tr>
+        <tr><td><code>PLUG_DM9051_LOG</code></td><td><span class="tag opt">= 0</span></td><td>設 1 時驅動 log 經 stdout 輸出。</td></tr>
       </tbody>
     </table>
 
@@ -478,14 +479,14 @@ int main(void)
       <tbody>
         <tr><td><code>probe</code> 回傳 <code>0x0000</code> / <code>0xFFFF</code></td><td>CS 腳位選擇錯誤（F413 預設 PA4 vs 板子接 PA15）、SPI 模式/接腳、RST、電源/時鐘。另：應用專案若因 semihosting 在進 <code>main</code> 前停在 BKPT <code>0xAB</code>，那是應用側問題，不是驅動問題。</td></tr>
         <tr><td><code>init</code> 回傳 NULL</td><td>傳入 MAC 無效（multicast bit 已設或全零），且晶片 PAR 也無效。換一個合法 unicast MAC 傳入。</td></tr>
-        <tr><td>沒有任何 log 輸出</td><td><code>DM9051_LOG</code> 在 <code>dm9051_config.c</code> 是<strong>空 stub</strong>；需自行實作（printf / UART）才看得到驅動 log。<code>hal_drv_print</code> 經 <code>fputc(stdout)</code> 輸出，需 retarget 至 UART。</td></tr>
+        <tr><td>沒有任何 log 輸出</td><td><code>PLUG_DM9051_LOG</code> 預設 0，設 1 後 <code>DM9051_LOG</code> 經 <code>fputc(stdout)</code> 輸出，需 retarget 至 UART。</td></tr>
         <tr><td>Link bit 永遠不設</td><td>檢查網路線/PHY；<code>status</code> 高位元組是 NSR，連結遮罩為 bit14（<code>DM9051_STATUS_LINK_UP_MASK</code>）。</td></tr>
         <tr><td>中斷模式 RX 永遠為 0</td><td><code>PLUG_ENABLE_INT</code> 未設 1（3.1）、IMR 模式、ISR line/腳位，或處理後未呼叫 <code>dm9051_interrupt_reset()</code>。</td></tr>
         <tr><td>Duplicate symbol</td><td>選了兩支 SPI/中斷/reset 檔。</td></tr>
         <tr><td><code>dm9051_info</code> 版本字串異常</td><td>版本字串由 <code>__FILE__</code> 路徑解析，依賴建置路徑含有 <code>_v…</code> 樣式；路徑不符時字串可能不正確，不影響功能。</td></tr>
       </tbody>
     </table>
-    <p><strong>已知限制彙整：</strong><code>dm9051_setup_random</code> 不產生隨機 MAC（請用 <code>dm9051_setup_mac</code>）；<code>DM9051_LOG</code> 為空 stub；<code>phc_ptptime_settime</code> 未提供；<code>hhal_disable_mcu_irq()</code> 已宣告但 F413 INT 檔未實作（目前無呼叫者）。</p>
+    <p><strong>已知限制彙整：</strong><code>dm9051_setup_random</code> 不產生隨機 MAC（請用 <code>dm9051_setup_mac</code>）；<code>DM9051_LOG</code> 預設關閉（<code>PLUG_DM9051_LOG</code>）；<code>phc_ptptime_settime</code> 未提供；</p>
   </section>
 
 </main>

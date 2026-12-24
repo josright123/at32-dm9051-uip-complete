@@ -99,6 +99,11 @@ void hhal_interrupt_enable(void)
 	nvic_irq_enable(DM9051_INT_IRQn, DM9051_INT_PRIORITY, DM9051_INT_SUBPRIORITY);
 }
 
+void hhal_disable_mcu_irq(void)
+{
+	NVIC_DisableIRQ(DM9051_INT_IRQn);
+}
+
 void hhal_interrupt_service_complete(uint32_t exint_line)
 {
 	(void)exint_line; /* EXINT flag is cleared in the IRQ handler. */

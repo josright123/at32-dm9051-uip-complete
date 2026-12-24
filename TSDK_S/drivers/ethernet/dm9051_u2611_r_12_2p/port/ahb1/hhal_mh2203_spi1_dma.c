@@ -43,11 +43,6 @@ static void hhhal_mh2203_spi_speed_print(const SPI_TypeDef *spi_x)
  *******************************************************************************
  */
 
-//#define DM9051_SPI               SPI1
-//#define DM9051_SPI_RX_DMA        DMA1_Channel2
-//#define DM9051_SPI_TX_DMA        DMA1_Channel3
-//#define DM9051_SPI_RX_DMA_FLAG   DMA1_FLAG_TC2
-//#define DM9051_SPI_TX_DMA_FLAG   DMA1_FLAG_TC3
 #define DM9051_SPI_TIMEOUT       1000000u
 #define DM9051A_SPI_DMA_TIMEOUT   1000000u
 
@@ -64,11 +59,8 @@ static uint8_t dummy_tx = 0xFF;
 static uint8_t dummy_rx = 0x00;
 
 static const char *spi_info[] = {
-//#if defined(DMPLUG_INT)		
 //	"MH2203 SPI1_DMA / INT",
-//#else
 //	"MH2203 SPI1_DMA / POL",
-//#endif
 	"MH2203 SPI1_DMA",
 	"sck/mosi/miso/ PB3/PB5/PB4, cs/ PA15, rst PF7",
 	"SPI1_DMA, dummy line", //no used!
@@ -81,11 +73,6 @@ static const struct gpio_t cs = {
 	GPIOA,
 	GPIO_Pin_15
 };
-//#define DM9051_CS_PORT           GPIOA
-//#define DM9051_CS_PIN            GPIO_Pin_15
-
-//.#define DM9051_RST_PORT          GPIOF
-//.#define DM9051_RST_PIN           GPIO_Pin_7
 
 #define DM9051_SCK_PORT          GPIOB
 #define DM9051_SCK_PIN           GPIO_Pin_3
@@ -107,7 +94,6 @@ static const struct gpio_t cs = {
 void hhal_transport_configure_speed(void)
 {
 	dm9051_spi_prescaler = SPI_BaudRatePrescaler_2; //OK
-	//dm9051_spi_prescaler = SPI_BaudRatePrescaler_4;
 }
 
 const char *hhal_transport_info(int index)
@@ -128,13 +114,7 @@ static void hal_init_parameters(void)
 {
 	//cs.port = GPIOA;
 	//cs.pin  = GPIO_Pin_15;
-	//master_spi_x = SPI1;
 }
-
-//.const void *hhal_spi_typedef(void)
-//.{
-//.	return master_spi_x;
-//.}
 
 uint32_t hhal_transport_busclk(void)
 {
@@ -150,17 +130,6 @@ void hhal_transport_print_speed(void)
 {
 	hhhal_mh2203_spi_speed_print(master_spi_x);
 }
-
-//static void reset_dm9051_hardware(void)
-//{
-//	/* Hardware reset pulse for DM9051 via PF7 */
-//	GPIO_SetBits(DM9051_RST_PORT, DM9051_RST_PIN);
-//	HAL_davicom_delay_ms(10);
-//	GPIO_ResetBits(DM9051_RST_PORT, DM9051_RST_PIN);
-//	HAL_davicom_delay_ms(3);
-//	GPIO_SetBits(DM9051_RST_PORT, DM9051_RST_PIN);
-//	HAL_davicom_delay_ms(5);
-//}
 
 static void deselect_dm9051(void)
 {
@@ -202,8 +171,6 @@ void hhal_transport_initialize(void)
 	//.gpio.GPIO_Pin   = DM9051_RST_PIN;
 	//.gpio.GPIO_Mode  = GPIO_Mode_Out_PP;
 	//.gpio.GPIO_Speed = GPIO_Speed_50MHz;
-	//.GPIO_Init(DM9051_RST_PORT, &gpio);
-	//.reset_dm9051_hardware();
 
 	/* --- SPI pins: disable JTAG to release PA15/PB3/PB4 --- */
 	GPIO_PinRemapConfig(GPIO_Remap_SWJ_JTAGDisable, ENABLE);
@@ -215,7 +182,7 @@ void hhal_transport_initialize(void)
 	gpio.GPIO_Mode  = GPIO_Mode_AF_PP;
 	gpio.GPIO_Speed = GPIO_Speed_50MHz;
 	GPIO_Init(DM9051_SCK_PORT, &gpio);
-	
+
 	gpio.GPIO_Pin   = DM9051_MOSI_PIN;
 	gpio.GPIO_Mode  = GPIO_Mode_AF_PP;
 	gpio.GPIO_Speed = GPIO_Speed_50MHz;

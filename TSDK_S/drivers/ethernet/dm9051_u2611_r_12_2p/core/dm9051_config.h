@@ -19,6 +19,9 @@
 #ifndef PLUG_INT_CLKOUT
 #define PLUG_INT_CLKOUT  0   /* CLKOUT pin output; requires PLUG_ENABLE_INT */
 #endif
+#ifndef PLUG_DM9051_LOG
+#define PLUG_DM9051_LOG  0   /* driver log output via stdout */
+#endif
 
 #if PLUG_INT_CLKOUT && !PLUG_ENABLE_INT
 #error "PLUG_INT_CLKOUT requires PLUG_ENABLE_INT"

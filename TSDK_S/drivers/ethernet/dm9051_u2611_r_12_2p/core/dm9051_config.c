@@ -15,6 +15,7 @@
  *******************************************************************************
  */
 #include <stdarg.h>
+#include <stdio.h>
 #include "dm9051_config.h"
 
 /* Policy instance: the single source of board policy.
@@ -71,10 +72,24 @@ int internal_active_interrupt_mode(void)
 }
 
 /* ------------------------------------------------------------------ */
-/* Logging hook: fill in with printf/UART output if logs are wanted.   */
-/* Empty by default, so driver logs produce no output.                 */
+/* Logging hook: PLUG_DM9051_LOG = 1 prints to stdout; 0 is silent.    */
 /* ------------------------------------------------------------------ */
 void DM9051_LOG(const char *format, ...)
 {
+#if PLUG_DM9051_LOG
+	char log_buf[256];
+	va_list args;
+	int len, k;
+
+	va_start(args, format);
+	len = vsnprintf(log_buf, sizeof(log_buf), format, args);
+	va_end(args);
+
+	if (len > (int)sizeof(log_buf) - 1)
+		len = (int)sizeof(log_buf) - 1;
+	for (k = 0; k < len; k++)
+		fputc(log_buf[k], stdout);
+#else
 	(void)format;
+#endif
 }

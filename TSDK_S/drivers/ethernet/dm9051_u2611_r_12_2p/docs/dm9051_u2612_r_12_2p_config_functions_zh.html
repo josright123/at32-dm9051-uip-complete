@@ -20,7 +20,7 @@
 <body>
 <main>
 <h1>DM9051 CONFIG 功能指南（dm9051_config.c）</h1>
-<p class="sub">文件版次 <code>dm9051_u2612_r_12_2p</code>，對應驅動 <code>dm9051_u2611_r_12_2p</code> 的 <code>core/dm9051_config.c</code>（80 行）。本檔是純政策檔：只放預設值與查詢，不含晶片行為邏輯；應用程式不直接呼叫。</p>
+<p class="sub">文件版次 <code>dm9051_u2612_r_12_2p</code>，對應驅動 <code>dm9051_u2611_r_12_2p</code> 的 <code>core/dm9051_config.c</code>（95 行）。本檔是純政策檔：只放預設值與查詢，不含晶片行為邏輯；應用程式不直接呼叫。</p>
 
 <h2>1. 定位：政策與行為分離</h2>
 <figure style="margin:12px 0;text-align:center"><svg xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:760px;height:auto" viewBox="0 0 760 340" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
@@ -51,7 +51,7 @@
 <figcaption style="color:#555;font-size:0.88rem">圖：定位 block diagram（config_block.svg）</figcaption></figure>
 <p>晶片行為（暫存器設定、中斷、IGMP）全在 <code>dm9051.c</code>；本檔只回答「這塊板子要怎麼跑」：<code>dm9051.c</code> 直接讀 <code>dm9051_policy</code> const 物件，模式由 <code>dm9051_config.h</code> 的 <code>PLUG_</code> 前綴開關定義。</p>
 
-<h2>2. dm9051_config.h 的功用（87 行）</h2>
+<h2>2. dm9051_config.h 的功用（90 行）</h2>
 <p><code>dm9051_config.c</code> 是政策的「值」，<code>dm9051_config.h</code> 是政策的「開關與型別」；應用程式不需 include。</p>
 
 <h3>四個開關的關聯</h3>
@@ -121,7 +121,7 @@ int dm9051_is_dm9051a(void)
 <li><code>internal_get_dm9051_release_num()</code>：回傳版次字串（<code>r_12_2p</code>）。</li>
 <li><code>internal_active_interrupt_desc()</code>：中斷模式描述："POL" / "INT" / "INT CLKOUT"。</li>
 <li><code>internal_active_interrupt_mode()</code>：中斷模式值：0 = POLL、1 = 中斷、2 = 中斷 + CLKOUT（<code>dm9051_conf()</code> 回傳值來源）。</li>
-<li><code>DM9051_LOG(fmt, ...)</code>：驅動 log 鉤子，預設空實作不輸出；要看 log 在此填 printf/UART。</li>
+<li><code>DM9051_LOG(fmt, ...)</code>：驅動 log 鉤子，<code>PLUG_DM9051_LOG</code> 設 1 時經 stdout 輸出，預設 0 靜默。</li>
 </ul>
 </div>
 
@@ -129,7 +129,7 @@ int dm9051_is_dm9051a(void)
 <strong>使用提醒</strong>
 <ul>
 <li>中斷/Reset 模式由 <code>dm9051_config.h</code> 的值式 <code>PLUG_</code> 前綴開關定義決定。</li>
-<li><code>DM9051_LOG</code> 為空時驅動完全靜默；除錯時先把它接上 UART。</li>
+<li>除錯時把 <code>PLUG_DM9051_LOG</code> 設 1，並確認 stdout 已 retarget 至 UART。</li>
 </ul>
 </div>
 <footer>DM9051 CONFIG 功能指南 dm9051_u2612_r_12_2p（對應驅動 dm9051_u2611_r_12_2p）・Davicom Semiconductor</footer>

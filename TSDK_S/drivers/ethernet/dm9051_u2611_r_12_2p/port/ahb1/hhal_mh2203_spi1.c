@@ -39,7 +39,7 @@ static void hhhal_mh2203_spi_speed_print(const SPI_TypeDef *spi_x)
  * @date    2026-06-24
  *******************************************************************************
  */
- 
+
 #define DM9051_SPI_TIMEOUT       1000000u
 
 /**
@@ -53,11 +53,8 @@ void dm9_hw_cs_low(void);
 void dm9_hw_cs_high(void);
 
 static const char *spi_info[] = {
-//#if defined(DMPLUG_INT)		
 //	"MH2203 SPI1 / INT",
-//#else
 //	"MH2203 SPI1 / POLL",
-//#endif
 	"MH2203 SPI1",
 	"sck/mosi/miso/ PB3/PB5/PB4, cs/ PA15, rst PF7",
 	"SPI1, dummy line", //no used!
@@ -70,10 +67,8 @@ static const struct gpio_t cs = {
 	GPIOA,
 	GPIO_Pin_15
 };
-//static const struct gpio_t rst = {
 //	GPIOF,
 //	GPIO_Pin_7
-//};
 
 #define DM9051_SCK_PORT          GPIOB
 #define DM9051_SCK_PIN           GPIO_Pin_3
@@ -117,13 +112,7 @@ static void hal_init_parameters(void)
 //	cs.pin   = GPIO_Pin_15;
 //	rst.port = GPIOF;
 //	rst.pin  = GPIO_Pin_7;
-//	master_spi_x = SPI1;
 }
-
-//.const void *hhal_spi_typedef(void)
-//.{
-//.	return master_spi_x;
-//.}
 
 uint32_t hhal_transport_busclk(void)
 {
@@ -139,17 +128,6 @@ void hhal_transport_print_speed(void)
 {
 	hhhal_mh2203_spi_speed_print(master_spi_x);
 }
-
-//static void reset_dm9051_hardware(void)
-//{
-//	/* Hardware reset pulse for DM9051 via PF7 */
-//	GPIO_SetBits(rst.port, rst.pin);
-//	HAL_davicom_delay_ms(10);
-//	GPIO_ResetBits(rst.port, rst.pin);
-//	HAL_davicom_delay_ms(3);
-//	GPIO_SetBits(rst.port, rst.pin);
-//	HAL_davicom_delay_ms(5);
-//}
 
 static void deselect_dm9051(void)
 {
@@ -190,8 +168,6 @@ void hhal_transport_initialize(void)
 	//.gpio.GPIO_Pin   = rst.pin;
 	//.gpio.GPIO_Mode  = GPIO_Mode_Out_PP;
 	//.gpio.GPIO_Speed = GPIO_Speed_50MHz;
-	//.GPIO_Init(rst.port, &gpio);
-	//.reset_dm9051_hardware();
 
 	/* --- SPI pins: disable JTAG to release PA15/PB3/PB4 --- */
 	GPIO_PinRemapConfig(GPIO_Remap_SWJ_JTAGDisable, ENABLE);
