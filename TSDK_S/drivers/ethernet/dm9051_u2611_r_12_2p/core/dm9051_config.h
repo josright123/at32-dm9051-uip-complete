@@ -1,48 +1,44 @@
 #ifndef TSDK_DM9051_CONFIG_H
 #define TSDK_DM9051_CONFIG_H
 
-#define PLUG_DM9051A_REV
-#ifdef PLUG_DM9051A_REV
-#define DMPLUG_DM9051A
+/* ------------------------------------------------------------------ */
+/* Board feature selection: change this block only.                    */
+/* Value switches (1 = on, 0 = off); each may also be overridden      */
+/* from the project preprocessor settings.  Every driver file         */
+/* includes this header, so all of them see the same selection.       */
+/* ------------------------------------------------------------------ */
+#ifndef PLUG_DM9051A_REV
+#define PLUG_DM9051A_REV 1   /* chip is DM9051A (PHC path on) */
+#endif
+#ifndef PLUG_GPIO_RESET
+#define PLUG_GPIO_RESET  0   /* hardware reset via RST pin (PB8) */
+#endif
+#ifndef PLUG_ENABLE_INT
+#define PLUG_ENABLE_INT  0   /* interrupt mode via INT pin (PC7); 0 = polling */
+#endif
+#ifndef PLUG_INT_CLKOUT
+#define PLUG_INT_CLKOUT  0   /* CLKOUT pin output; requires PLUG_ENABLE_INT */
 #endif
 
-//#define PLUG_GPIO_RESET
-#ifdef PLUG_GPIO_RESET
-#define DMPLUG_GPIO_RESET
+#if PLUG_INT_CLKOUT && !PLUG_ENABLE_INT
+#error "PLUG_INT_CLKOUT requires PLUG_ENABLE_INT"
 #endif
 
-//#define PLUG_ENABLE_INT
-//#define PLUG_INT_CLKOUT
-#ifdef PLUG_ENABLE_INT
-#define DMPLUG_INT
-#ifdef PLUG_INT_CLKOUT
-#define INT_CLKOUT
-#endif
-#endif
-
-/* App Layer
- */
-//#ifdef PLUG_SIMULATE_POLL
-//#define DMPLUG_SIMULATE_POLL
+/* App-layer debug switches (reserved; same value-switch style). */
+//#ifndef PLUG_SIMULATE_POLL
+//#define PLUG_SIMULATE_POLL 0
 //#endif
-
-//#define PLUG_TOOLBOX
-//#ifdef PLUG_TOOLBOX
-//#define DMPLUG_TOOLBOX
-//#ifdef PLUG_SHOW_RXPTR
-//#define DMPLUG_BOOT_SHOW_RXPTR
+//#ifndef PLUG_TOOLBOX
+//#define PLUG_TOOLBOX       0
 //#endif
+//#ifndef PLUG_SHOW_RXPTR
+//#define PLUG_SHOW_RXPTR    0   /* requires PLUG_TOOLBOX */
 //#endif
-
-//#ifdef PLUG_SHOW_RXDUMP
-//#define DMPLUG_BOOT_SHOW_RXDUMP
+//#ifndef PLUG_SHOW_RXDUMP
+//#define PLUG_SHOW_RXDUMP   0
 //#endif
-
-//#define PLUG_ETH_DEBUG_MODE
-//#ifdef PLUG_ETH_DEBUG_MODE
-//#define DM_ETH_DEBUG_MODE 1
-//#else
-//#define DM_ETH_DEBUG_MODE 0
+//#ifndef PLUG_ETH_DEBUG_MODE
+//#define PLUG_ETH_DEBUG_MODE 0
 //#endif
 
 #define INPUT_MODE_POLL 0

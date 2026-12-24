@@ -228,7 +228,7 @@ uint32_t uip_phc_generate_random_number(void)
 {
 	uint32_t rand_value;
 
-	if (dm9051_is_dm9051a()) {
+	if (dm9051_is_dm9051a()) {...
 		rand_value = netdev_low_level_random();
 	} else {
 	

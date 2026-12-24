@@ -94,7 +94,7 @@
 //#include "main_control.h"
 //#include "atcommand.h"
 //#include "trans_level.h"
-#include "dm9051_config.h" //"DM9051.h"
+//#include "dm9051_config.h" //"DM9051.h"
 //#include "app_call.h"
 //#include "uip_keepalive.h"
 //#include "dm9051_phc.h"

@@ -171,7 +171,7 @@
     </ul>
     <div class="callout">
       <p class="callout-title">核心已合併為單一 dm9051.c（2026-12-23 第 1～5 期）</p>
-      <p>原 <code>dm9051.c</code> + <code>dm9051_init.c</code> + <code>dm9051_rx.c</code> 已合併為單一 <code>core/dm9051.c</code>（1,352 行，10 章：暫存器表/私有狀態、暫存器/PHY、生命週期、MAC、初始化、PHC/PTP、RX、TX、中斷/IGMP、公開 API），core 私有函式已 <code>static</code> 化（內部前綴 <code>cspi_*</code>）。第 6 期把 config 的晶片行為邏輯（暫存器設定、中斷、IGMP、SPI 速度）全搬入 <code>dm9051.c</code>，<code>dm9051_config.c</code> 只剩 87 行純政策；第 7 期刪除 <code>dm9051_internal.h</code>、<code>dm9051_registers.h</code>、<code>dm9051_phc.h</code>，core 只剩 <code>dm9051.h</code>、<code>dm9051_config.h</code>、<code>dm9051_hal.h</code> 三個 header。HSDK 與 TSDK_S 兩份驅動副本已同步此格局並通過 Rebuild/上板驗證；舊 init/rx 檔案已封存於 <code>core_backup_20261223/</code>，<strong>不要再加入工程編譯</strong>。</p>
+      <p>原 <code>dm9051.c</code> + <code>dm9051_init.c</code> + <code>dm9051_rx.c</code> 已合併為單一 <code>core/dm9051.c</code>（1,375 行，10 章：暫存器表/私有狀態、暫存器/PHY、生命週期、MAC、初始化、PHC/PTP、RX、TX、中斷/IGMP、公開 API），core 私有函式已 <code>static</code> 化（內部前綴 <code>cspi_*</code>）。第 6 期把 config 的晶片行為邏輯（暫存器設定、中斷、IGMP、SPI 速度）全搬入 <code>dm9051.c</code>，<code>dm9051_config.c</code> 只剩 120 行純政策；第 7 期刪除 <code>dm9051_internal.h</code>、<code>dm9051_registers.h</code>、<code>dm9051_phc.h</code>，core 只剩 <code>dm9051.h</code>、<code>dm9051_config.h</code>、<code>dm9051_hal.h</code> 三個 header。HSDK 與 TSDK_S 兩份驅動副本已同步此格局並通過 Rebuild/上板驗證；舊 init/rx 檔案已封存於 <code>core_backup_20261223/</code>，<strong>不要再加入工程編譯</strong>。</p>
     </div>
   </section>
 
@@ -185,7 +185,7 @@
                            v        dm9051.h 公開 API
 +-------------------------------------------------------+
 |  [核心驅動層] dm9051.c（單一 core，10 章）              |
-|               dm9051_config.c（87 行純政策）      |
+|               dm9051_config.c（120 行純政策）      |
 +-------------------------------------------------------+
                            |
                            v        dm9051_hal.h
@@ -209,8 +209,8 @@
       <thead><tr><th>檔案</th><th>職責</th></tr></thead>
       <tbody>
         <tr><td><code>dm9051.h</code></td><td>公開 API 標頭，<strong>應用程式唯一應 include 的驅動標頭</strong>。含 VID/PID 定義：DM9051 <code>0x0A46</code> / <code>0x9051</code>，以及 DM9058、DM9000、DM9006。</td></tr>
-        <tr><td><code>dm9051.c</code>（1,352 行）</td><td>單一 chip core，依 10 章排列：暫存器表/私有狀態、暫存器/PHY 存取（<code>cspi_*</code> static helper）、生命週期/reset、MAC identity、初始化序列（含 soft_default/set_mar/rcr/fcr/recv）、PHC/PTP、RX path、TX path、中斷 API 與 IGMP multicast、公開 API（<code>conf</code>、<code>probe</code>、<code>init</code>、含錯誤復原的 <code>rx</code>、<code>tx</code>、<code>status</code>、SPI 速度等）。</td></tr>
-        <tr><td><code>dm9051_config.c</code>（87 行）</td><td>純政策檔：Instance 預設值（<code>dm9051_def_inf</code>/<code>dm9051_inf</code>）、版本字串、<code>is_dm9051a</code>、中斷模式/描述查詢、<code>DM9051_LOG</code>（目前為空 stub，見<a href="#trouble">第 9 節</a>）。晶片行為邏輯已全數搬入 <code>dm9051.c</code>（第 6 期）。</td></tr>
+        <tr><td><code>dm9051.c</code>（1,375 行）</td><td>單一 chip core，依 10 章排列：暫存器表/私有狀態、暫存器/PHY 存取（<code>cspi_*</code> static helper）、生命週期/reset、MAC identity、初始化序列（含 soft_default/set_mar/rcr/fcr/recv）、PHC/PTP、RX path、TX path、中斷 API 與 IGMP multicast、公開 API（<code>conf</code>、<code>probe</code>、<code>init</code>、含錯誤復原的 <code>rx</code>、<code>tx</code>、<code>status</code>、SPI 速度等）。</td></tr>
+        <tr><td><code>dm9051_config.c</code>（120 行）</td><td>純政策檔：Instance 預設值（<code>const dm9051_inf</code> 物件）、版本字串、<code>is_dm9051a</code>、中斷模式/描述查詢、<code>DM9051_LOG</code>（目前為空 stub，見<a href="#trouble">第 9 節</a>）。晶片行為邏輯已全數搬入 <code>dm9051.c</code>（第 6 期）。</td></tr>
         <tr><td><code>hal.c</code>（447 行）</td><td>HAL 抽象層：transport 資訊/速度轉發、平台 initialize/reset、中斷事件轉發、以 SPI opcode 存取暫存器與資料（暫存器讀 <code>0x00</code>、寫 <code>0x80</code>、MRCMD <code>0x72</code>、MWCMD <code>0x78</code>、<code>REG_REMAP</code> 為 <code>reg &amp; 0x7f</code>）、軟體延遲與 tick 校正、<code>hal_drv_print</code>（vsnprintf + fputc 至 stdout retarget）、<code>hal_null_print</code>。</td></tr>
         <tr><td><code>dm9051.h</code>（公開 API）</td><td>應用程式唯一需 include 的 core header，含 PHC/PTP 宣告：<code>struct ptptime_t { int32 tv_sec, tv_nsec }</code>、<code>phc_ptptime_gettime</code>、<code>phc_start_clock</code>（<code>phc_ptptime_settime</code> 未實作，宣告已移除，見 5.4）。暫存器表已併入 <code>dm9051.c</code> 第 1 章，不再有 <code>dm9051_registers.h</code>。</td></tr>
                 <tr><td><code>dm9051_config.h</code>、<code>dm9051_hal.h</code>、<code>port/dm9051_port.h</code></td><td>使用者政策開關、HAL 合約與 Port 合約標頭。應用程式不需要 include（<code>dm9051_internal.h</code> 已於第 6 期刪除）。</td></tr>
@@ -260,18 +260,14 @@
     <table>
       <thead><tr><th>開關</th><th>目前狀態</th><th>作用</th></tr></thead>
       <tbody>
-        <tr><td><code>PLUG_DM9051A_REV</code></td><td><span class="tag ok">已定義</span></td><td>啟用 <code>DMPLUG_DM9051A</code>：<code>is_dm9051a()</code> 回傳 1，走 PHC 啟用路徑。</td></tr>
-        <tr><td><code>PLUG_GPIO_RESET</code></td><td><span class="tag opt">註解停用</span></td><td><code>DMPLUG_GPIO_RESET</code> 關閉，不以 GPIO 做硬體 reset。</td></tr>
-        <tr><td><code>PLUG_ENABLE_INT</code></td><td><span class="tag opt">註解停用</span></td><td>預設為 polling（輪詢）模式。</td></tr>
-        <tr><td><code>PLUG_INT_CLKOUT</code></td><td><span class="tag opt">註解停用</span></td><td>未啟用 INT/CLKOUT 模式（<code>dm9051_conf</code> 模式 2）。</td></tr>
+        <tr><td><code>PLUG_DM9051A_REV</code></td><td><span class="tag ok">= 1</span></td><td><code>is_dm9051a()</code> 回傳 1，走 PHC 啟用路徑。</td></tr>
+        <tr><td><code>PLUG_GPIO_RESET</code></td><td><span class="tag opt">= 0</span></td><td>不以 GPIO 做硬體 reset。</td></tr>
+        <tr><td><code>PLUG_ENABLE_INT</code></td><td><span class="tag opt">= 0</span></td><td>預設為 polling（輪詢）模式。</td></tr>
+        <tr><td><code>PLUG_INT_CLKOUT</code></td><td><span class="tag opt">= 0</span></td><td>未啟用 INT/CLKOUT 模式（<code>dm9051_conf</code> 模式 2）。</td></tr>
       </tbody>
     </table>
 
-    <div class="callout danger">
-      <p class="callout-title">⚠ PLUG_* / DMPLUG_* 雙重定義不一致（啟用中斷或 GPIO reset 前必讀）</p>
-      <p><code>hal.c</code> 檢查的是 <code>DMPLUG_INT</code> / <code>DMPLUG_GPIO_RESET</code>，但它<strong>沒有 include <code>dm9051_config.h</code></strong>（該 include 目前被註解掉）；而 <code>dm9051_config.c</code> 是透過 <code>dm9051_config.h</code> 看到 <code>PLUG_*</code> 開關。兩邊看到的設定可能不一致。</p>
-      <p>因此，以目前程式碼要啟用中斷或 GPIO reset，必須<strong>同時</strong>做兩件事：(1) 在 <code>dm9051_config.h</code> 取消註解 <code>PLUG_ENABLE_INT</code> / <code>PLUG_GPIO_RESET</code>；(2) 在專案 preprocessor 另外定義 <code>DMPLUG_INT</code> / <code>DMPLUG_GPIO_RESET</code>（或修正 <code>hal.c</code> 使其 include <code>dm9051_config.h</code>）。若只改一邊，中斷/reset 會在 <code>hal.c</code> 側<strong>靜默失效</strong>——編譯不報錯，但功能不動作。改完請確認兩邊一致。</p>
-    </div>
+    <p>開關為值式（1=開、0=關），全驅動檔案都 include <code>dm9051_config.h</code>（含 <code>hal.c</code>），改一個值即全同步；舊版 PLUG→DMPLUG 雙層衍生與一致性陷阱已消除。<code>PLUG_INT_CLKOUT=1</code> 而 <code>PLUG_ENABLE_INT=0</code> 會被 <code>#error</code> 擋下。</p>
 
     <h3>4.2 Instance 預設值 (dm9051_config.c)</h3>
     <table>
@@ -283,7 +279,7 @@
         <tr><td><code>force_flow_control</code></td><td>ON</td><td>啟用 FCR 與 PHY 廣播設定（PHY reg <code>0x04 = 0x05e1</code>）。</td></tr>
         <tr><td><code>force_rcr_all</code></td><td>OFF</td><td>RCR 預設 <code>DIS_LONG | DIS_CRC | RXEN</code>；ON 時再加 <code>RCR_ALL | PRMSC</code>（promiscuous 混雜模式）。</td></tr>
         <tr><td><code>force_stop_if_dm9051_not_found</code></td><td>ON</td><td>找不到晶片時 <code>dm9051_force_stop</code> 會停住（<code>while(1)</code>）。</td></tr>
-        <tr><td><code>tapdev</code></td><td><code>DM9051_REV</code></td><td>會被 <code>DMPLUG_DM9051A</code> 覆寫（目前 <code>PLUG_DM9051A_REV</code> 已定義）。</td></tr>
+        <tr><td><code>tapdev</code></td><td><code>DM9051_REV</code></td><td>會被 <code>PLUG_DM9051A_REV=1</code> 覆寫（目前值）。</td></tr>
       </tbody>
     </table>
   </section>
@@ -451,7 +447,7 @@ int main(void)
       <thead><tr><th>步驟</th><th>檢查項目</th><th>關鍵函式 / 設定參考</th><th>預期結果</th></tr></thead>
       <tbody>
         <tr><td><strong>1</strong></td><td><strong>選檔與 include 路徑</strong></td><td>core 五支必選檔 + 一支傳輸 + 至多一支中斷 + 一支 reset；include 含 <code>core/</code>、<code>port/</code>、BSP</td><td>檔案齊全、無重複選檔（見 3.2）。</td></tr>
-        <tr><td><strong>2</strong></td><td><strong>設定開關一致性</strong></td><td><code>PLUG_*</code>（config.h）與 <code>DMPLUG_*</code>（專案 preprocessor）</td><td>啟用中斷/GPIO reset 時兩邊都已定義（見 4.1 警告）。</td></tr>
+        <tr><td><strong>2</strong></td><td><strong>設定開關</strong></td><td>確認 <code>dm9051_config.h</code> 的 <code>PLUG_*</code> 值符合板子（A 版/中斷/reset）。</td><td>啟用中斷/GPIO reset 時兩邊都已定義（見 4.1 警告）。</td></tr>
         <tr><td><strong>3</strong></td><td><strong>SPI 配置</strong></td><td><code>hhal_transport_initialize()</code>、<code>SPI1_CS_SEL</code></td><td>SPI 速率、模式（CPOL=0/CPHA=0）與腳位和板子相符；F413 CS 預設 PA4 / 選項 PA15 與接線一致。</td></tr>
         <tr><td><strong>4</strong></td><td><strong>建置</strong></td><td>—</td><td>無 duplicate / missing symbol；特別留意 <code>hhal_transport_busclk</code> 命名（7.3）與 5.4 的 API 處置。</td></tr>
         <tr><td><strong>5</strong></td><td><strong>conf 模式</strong></td><td><code>dm9051_conf()</code></td><td>回傳預期模式：0 = POLL、1 = INTERRUPT、2 = INTERRUPT_CLKOUT。</td></tr>
@@ -474,7 +470,7 @@ int main(void)
         <tr><td><code>init</code> 回傳 NULL</td><td>傳入 MAC 無效（multicast bit 已設或全零），且晶片 PAR 也無效。換一個合法 unicast MAC 傳入。</td></tr>
         <tr><td>沒有任何 log 輸出</td><td><code>DM9051_LOG</code> 在 <code>dm9051_config.c</code> 是<strong>空 stub</strong>；需自行實作（printf / UART）才看得到驅動 log。<code>hal_drv_print</code> 使用 printf。</td></tr>
         <tr><td>Link bit 永遠不設</td><td>檢查網路線/PHY；<code>status</code> 高位元組是 NSR，連結遮罩為 bit14（<code>DM9051_STATUS_LINK_UP_MASK</code>）。</td></tr>
-        <tr><td>中斷模式 RX 永遠為 0</td><td><code>PLUG_*</code> / <code>DMPLUG_*</code> 雙重定義不一致（4.1）、IMR 模式、ISR line/腳位，或處理後未呼叫 <code>dm9051_interrupt_reset()</code>。</td></tr>
+        <tr><td>中斷模式 RX 永遠為 0</td><td><code>PLUG_ENABLE_INT</code> 未設 1（4.1）、IMR 模式、ISR line/腳位，或處理後未呼叫 <code>dm9051_interrupt_reset()</code>。</td></tr>
         <tr><td>Duplicate symbol</td><td>選了兩支傳輸/中斷/reset 檔，或 port 檔重複定義 <code>hhal_sw_delay_*</code>（已在 <code>hal.c</code> 實作）。</td></tr>
         <tr><td>Undefined <code>hhal_transport_busclk</code></td><td>port 傳輸檔仍用舊名 <code>hhal_busclk</code>，更名或加 wrapper（7.3）。</td></tr>
         <tr><td>Undefined symbol（舊 API）</td><td>呼叫了第 4 期已移除宣告的 API（5.4），改用現行 API 或自行補實作。</td></tr>

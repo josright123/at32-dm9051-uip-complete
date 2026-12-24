@@ -40,6 +40,29 @@
 #include "dm9051_hal.h"
 #include "dm9051.h"
 
+/* ------------------------------------------------------------------ */
+/* Tuning selection: change this block only.                           */
+/* Each item may also be overridden from the project preprocessor      */
+/* settings; the defaults below match the verified configuration.      */
+/* Board policy (checksum, flow control, ...) lives in                 */
+/* dm9051_config.c; pins live in port/ahb1/hhal_*.c.                   */
+/* ------------------------------------------------------------------ */
+#ifndef DM9051_CFG_RX_BUFSIZE
+#define DM9051_CFG_RX_BUFSIZE       (1514 + 4)  /* max frame + headroom */
+#endif
+#ifndef DM9051_CFG_RX_ERRORS_TO_RESET
+#define DM9051_CFG_RX_ERRORS_TO_RESET 10        /* RX errors before core reset */
+#endif
+#ifndef DM9051_CFG_RXPTR_HINTS_TO_RESET
+#define DM9051_CFG_RXPTR_HINTS_TO_RESET 3       /* RX pointer hints before reset */
+#endif
+#ifndef DM9051_CFG_PHY_TIMEOUT_US
+#define DM9051_CFG_PHY_TIMEOUT_US   500         /* PHY access timeout */
+#endif
+#ifndef DM9051_CFG_TX_TIMEOUT_US
+#define DM9051_CFG_TX_TIMEOUT_US    500         /* TX complete timeout */
+#endif
+
 /* =========================================================================
  * 1. Private state and version helpers
  * ========================================================================= */
@@ -229,9 +252,9 @@ struct dm9051_rx_error {
 	uint16_t value;
 };
 
-#define DRVBUF_POOL_BUFSIZE        (1514 + 4)
+#define DRVBUF_POOL_BUFSIZE        DM9051_CFG_RX_BUFSIZE
 #define TX_CM_HEADLEN              4
-#define TIMES_TO_RST               10
+#define TIMES_TO_RST               DM9051_CFG_RX_ERRORS_TO_RESET
 #define DM9051_PHY                 (0x40)
 #define DM9051_PKT_RDY             (0x01)
 #define DM9051_RX_BREAK(expression, handler) \
@@ -240,15 +263,15 @@ struct dm9051_rx_error {
 			handler; \
 		} \
 	} while (0)
-#define NEQ_TIMES_RXPTR_HINT_TO_RST  3
+#define NEQ_TIMES_RXPTR_HINT_TO_RST  DM9051_CFG_RXPTR_HINTS_TO_RESET
 #define SET_TXPL(l)                cspi_tx_len(l)
 #define PAD_LEN(len)               len
 #define PHY_ADV_REG                (0x04)
 #define BOUND_CONF_BIT             MBNDRY_BYTE
-#define SET_RCR()                  cspi_set_rcr(dm9051_inf->force_rcr_all)
+#define SET_RCR()                  cspi_set_rcr(dm9051_inf.force_rcr_all)
 
 /* User policy instance, defined in dm9051_config.c. */
-extern const struct instance_data *dm9051_inf;
+extern const instance_data_t dm9051_inf;
 
 /* Diagnostics helpers defined in this file (kept external for test code). */
 void tx_pointer_timeout(uint32_t timeout_us);
@@ -397,7 +420,7 @@ static void cspi_phy_write(uint16_t reg, uint16_t value)
   while (hal_read_register(DM9051_EPCR) & 0x1)
   {
     hal_sw_delay_us(1);
-    if (++w >= 500)
+    if (++w >= DM9051_CFG_PHY_TIMEOUT_US)
       break; // Timeout
   }
 
@@ -443,11 +466,11 @@ void dm9051_force_stop(void)
 }
 
 /* run_data.core.dev_found, v.s.
- * dm9051_inf->force_stop_if_dm9051_not_found
+ * dm9051_inf.force_stop_if_dm9051_not_found
  */
 static void check_force_stop(void)
 {
-  if (dm9051_inf->force_stop_if_dm9051_not_found)
+  if (dm9051_inf.force_stop_if_dm9051_not_found)
   {
     while (1)
       ; /* System halt — DM9051 not found */
@@ -604,11 +627,11 @@ static void cspi_soft_default(void)
   hal_write_register(DM9051_PPCR, PPCR_PAUSE_COUNT);
   hal_write_register(DM9051_LMCR, LMCR_MODE1);
   hal_write_register(DM9051_INTR, INTR_ACTIVE_LOW);
-  if (dm9051_inf->tx_checksuming)
+  if (dm9051_inf.tx_checksuming)
 	hal_write_register(DM9051_CSCR, TCSCR_IPCS_ENABLE | TCSCR_UDPCS_ENABLE | TCSCR_TCPCS_ENABLE);
-  if (dm9051_inf->rx_checksuming)
+  if (dm9051_inf.rx_checksuming)
 	hal_write_register(DM9051_RCSSR, RCSSR_RCSEN | RCSSR_DCSE);
-  #if defined(INT_CLKOUT)
+  #if PLUG_INT_CLKOUT
     hal_write_register(DM9051_IPCOCR, IPCOCR_CLKOUT | IPCOCR_DUTY_LEN);
   #endif
 }
@@ -660,7 +683,7 @@ static void cspi_set_rcr(int force_rcr_all)
 
 static void cspi_set_fcr(void)
 {
-  if (dm9051_inf->force_flow_control)
+  if (dm9051_inf.force_flow_control)
   {
     hal_write_register(DM9051_FCR, FCR_DEFAULT);       //_FCR_DEFAULT1
     cspi_phy_write(PHY_ADV_REG, 0x0400 | 0x01e1); // phy_write(04, flow)
@@ -827,7 +850,7 @@ static int cspi_rx_ready(void)
   /* Read and validate RX byte */
   rxbyte = cspi_read_rxb();
 
-  if (dm9051_inf->rx_checksuming)
+  if (dm9051_inf.rx_checksuming)
   {
     DM9051_RX_BREAK(((rxbyte & 0x03) != DM9051_PKT_RDY && rxbyte != 0), // Need a suitable value instead.
                     return env_evaluate_rxb(rxbyte));
@@ -1024,7 +1047,7 @@ static void cspi_tx_write(uint8_t *buf, uint16_t len)
 
 int dm9051_interrupt_get(void)
 {
-#if defined(DMPLUG_INT)
+#if PLUG_ENABLE_INT
   if (hal_interrupt_event_take()) {
     cspi_disable_irq();
     return 1;
@@ -1037,7 +1060,7 @@ int dm9051_interrupt_get(void)
 
 void dm9051_interrupt_reset(void)
 {
-#if defined(DMPLUG_INT)
+#if PLUG_ENABLE_INT
 	uint16_t isrs;
 	cspi_enable_irq(&isrs);
 	hal_interrupt_service_complete();
@@ -1331,7 +1354,7 @@ void dm9051_tx(uint8_t *buf, uint16_t len)
   len = cspi_tx_packet_len(len);
   if (len) {
 	cspi_tx_write(buf, len);
-	tx_compl_timeout(TCR_TXREQ, 500);
+	tx_compl_timeout(TCR_TXREQ, DM9051_CFG_TX_TIMEOUT_US);
   }
 }
 

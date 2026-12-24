@@ -24,7 +24,8 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdarg.h>
-#include "../core/dm9051_hal.h"
+#include "dm9051_config.h"
+#include "dm9051_hal.h"
 #include "../port/dm9051_port.h"
 
 /* ------------------------------------------------------------------ */
@@ -37,19 +38,19 @@ struct intl_hal {
 
 void hal_platform_initialize(void)
 {
-#if defined(DMPLUG_GPIO_RESET)
+#if PLUG_GPIO_RESET
 	hhal_rst_initialize();
 	hhal_rst_hi();
 #endif
 	hhal_transport_initialize();
-#if defined(DMPLUG_INT)
+#if PLUG_ENABLE_INT
 	hal_data.ext_line = hhal_interrupt_initialize();
 #endif
 }
 
 void hal_platform_reset(void)
 {
-#if defined(DMPLUG_GPIO_RESET)
+#if PLUG_GPIO_RESET
 	hhal_rst_lo();
 	hal_sw_delay_us(500);
 	hhal_rst_hi();
@@ -103,7 +104,7 @@ void hal_active_interrupt_info(void)
 
 int hal_interrupt_event_take(void)
 {
-#if defined(DMPLUG_INT)
+#if PLUG_ENABLE_INT
 	return hhal_interrupt_event_take(hal_data.ext_line);
 #else
 	return 1;   /* polling mode: always ready */
@@ -112,21 +113,21 @@ int hal_interrupt_event_take(void)
 
 void hal_interrupt_event_clear(void)
 {
-#if defined(DMPLUG_INT)
+#if PLUG_ENABLE_INT
 	hhal_interrupt_event_clear(hal_data.ext_line);
 #endif
 }
 
 void hal_interrupt_service_complete(void)
 {
-#if defined(DMPLUG_INT)
+#if PLUG_ENABLE_INT
 	hhal_interrupt_service_complete(hal_data.ext_line);
 #endif
 }
 
 void hal_interrupt_enable(void)
 {
-#if defined(DMPLUG_INT)
+#if PLUG_ENABLE_INT
 	hhal_interrupt_enable();
 #endif
 }
@@ -199,11 +200,6 @@ void hal_sw_delay_us(uint32_t nus)
 void hal_sw_delay_ms(uint16_t nms)
 {
 	hhal_sw_delay_ms(nms);
-}
-
-uint32_t hal_sw_tickcount(void)
-{
-	return hhal_sw_tickcount();
 }
 
 /* ------------------------------------------------------------------ */
