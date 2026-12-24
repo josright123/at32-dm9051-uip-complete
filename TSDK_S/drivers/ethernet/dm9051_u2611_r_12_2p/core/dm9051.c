@@ -268,10 +268,10 @@ struct dm9051_rx_error {
 #define PAD_LEN(len)               len
 #define PHY_ADV_REG                (0x04)
 #define BOUND_CONF_BIT             MBNDRY_BYTE
-#define SET_RCR()                  cspi_set_rcr(dm9051_inf.force_rcr_all)
+#define SET_RCR()                  cspi_set_rcr(dm9051_policy.force_rcr_all)
 
 /* User policy instance, defined in dm9051_config.c. */
-extern const instance_data_t dm9051_inf;
+extern const dm9051_policy_t dm9051_policy;
 
 /* Diagnostics helpers defined in this file (kept external for test code). */
 void tx_pointer_timeout(uint32_t timeout_us);
@@ -466,11 +466,11 @@ void dm9051_force_stop(void)
 }
 
 /* run_data.core.dev_found, v.s.
- * dm9051_inf.force_stop_if_dm9051_not_found
+ * dm9051_policy.force_stop_if_dm9051_not_found
  */
 static void check_force_stop(void)
 {
-  if (dm9051_inf.force_stop_if_dm9051_not_found)
+  if (dm9051_policy.force_stop_if_dm9051_not_found)
   {
     while (1)
       ; /* System halt — DM9051 not found */
@@ -627,9 +627,9 @@ static void cspi_soft_default(void)
   hal_write_register(DM9051_PPCR, PPCR_PAUSE_COUNT);
   hal_write_register(DM9051_LMCR, LMCR_MODE1);
   hal_write_register(DM9051_INTR, INTR_ACTIVE_LOW);
-  if (dm9051_inf.tx_checksuming)
+  if (dm9051_policy.tx_checksuming)
 	hal_write_register(DM9051_CSCR, TCSCR_IPCS_ENABLE | TCSCR_UDPCS_ENABLE | TCSCR_TCPCS_ENABLE);
-  if (dm9051_inf.rx_checksuming)
+  if (dm9051_policy.rx_checksuming)
 	hal_write_register(DM9051_RCSSR, RCSSR_RCSEN | RCSSR_DCSE);
   #if PLUG_INT_CLKOUT
     hal_write_register(DM9051_IPCOCR, IPCOCR_CLKOUT | IPCOCR_DUTY_LEN);
@@ -683,7 +683,7 @@ static void cspi_set_rcr(int force_rcr_all)
 
 static void cspi_set_fcr(void)
 {
-  if (dm9051_inf.force_flow_control)
+  if (dm9051_policy.force_flow_control)
   {
     hal_write_register(DM9051_FCR, FCR_DEFAULT);       //_FCR_DEFAULT1
     cspi_phy_write(PHY_ADV_REG, 0x0400 | 0x01e1); // phy_write(04, flow)
@@ -850,7 +850,7 @@ static int cspi_rx_ready(void)
   /* Read and validate RX byte */
   rxbyte = cspi_read_rxb();
 
-  if (dm9051_inf.rx_checksuming)
+  if (dm9051_policy.rx_checksuming)
   {
     DM9051_RX_BREAK(((rxbyte & 0x03) != DM9051_PKT_RDY && rxbyte != 0), // Need a suitable value instead.
                     return env_evaluate_rxb(rxbyte));
@@ -1213,6 +1213,11 @@ uint32_t dm9051_spi_divclk(void)
 void dm9051_spi_speed_print(void)
 {
 	hal_transport_print_speed();
+}
+
+int dm9051_is_dm9051a(void)
+{
+	return PLUG_DM9051A_REV;
 }
 
 char *dm9051_info(void)

@@ -65,19 +65,17 @@
 #define DMS_NETCARD_NOT_YET 0
 #define DMS_NETCARD_FOUND 1
 
-typedef struct instance_data {
+typedef struct dm9051_policy {
 	int tx_checksuming;
 	int rx_checksuming;
 	int force_mode_10m;
 	int force_flow_control;
 	int force_rcr_all;
 	int force_stop_if_dm9051_not_found;
-	unsigned char tapdev;
-} instance_data_t;
+} dm9051_policy_t;
 
 char *internal_get_dm9051_date(void);
 char *internal_get_dm9051_release_num(void);
-int dm9051_is_dm9051a(void);
 const char *internal_active_interrupt_desc(void);
 int internal_active_interrupt_mode(void);
 
