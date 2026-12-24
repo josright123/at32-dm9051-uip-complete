@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM9051 INT 功能指南 dm9051_u2612_r_12_2p</title>
+<style>
+  body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 0; color: #1a1a1a; line-height: 1.65; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 22px 56px; }
+  h1 { font-size: 1.55rem; margin-bottom: 4px; }
+  h2 { font-size: 1.15rem; margin-top: 34px; border-bottom: 2px solid #0b6e4f; padding-bottom: 4px; }
+  h3 { font-size: 1rem; margin-top: 22px; }
+  .sub { color: #555; margin-top: 0; }
+  pre { background: #f4f6f5; border: 1px solid #d8e0dc; border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92rem; }
+  th, td { border: 1px solid #d8e0dc; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef4f1; }
+  .note { background: #fff8e6; border-left: 4px solid #d9a400; padding: 10px 14px; margin: 14px 0; }
+  footer { color: #777; font-size: 0.85rem; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+<h1>DM9051 INT 功能指南（hhal_f413_int7.c）</h1>
+<p class="sub">文件版次 <code>dm9051_u2612_r_12_2p</code>，對應驅動 <code>dm9051_u2611_r_12_2p</code> 的 <code>port/ahb1/hhal_f413_int7.c</code>（141 行）。本檔是終端功能支持層的中斷實作，應用程式不直接呼叫。</p>
+
+<h2>1. 定位：port 合約中的中斷</h2>
+<figure style="margin:12px 0;text-align:center"><svg xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:760px;height:auto" viewBox="0 0 760 340" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b6e4f"/></marker></defs>
+  <rect x="0" y="0" width="100%" style="max-width:760px;height:auto" fill="#ffffff"/>
+  <rect x="120" y="18" width="420" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="330" y="41" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">dm9051.c 主迴圈</text>
+  <text x="330" y="60" text-anchor="middle" font-size="12" fill="#555">dm9051_interrupt_get() / reset()</text>
+  <line x1="330" y1="70" x2="330" y2="108" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="94" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">hal_interrupt_event_take</text>
+  <text x="520" y="94" font-size="13" fill="#333">← core/hal.c 中間抽象層</text>
+  <rect x="120" y="112" width="420" height="52" rx="8" fill="#fff4e0" stroke="#d9a400" stroke-width="2"/>
+  <text x="330" y="135" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">core/hal.c（中間抽象層）</text>
+  <text x="330" y="154" text-anchor="middle" font-size="12" fill="#555">POLL 模式永遠回 1；中斷模式轉交終端層</text>
+  <line x1="330" y1="164" x2="330" y2="202" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="188" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">hhal_interrupt_event_take</text>
+  <text x="520" y="188" font-size="13" fill="#333">← dm9051_port.h 合約</text>
+  <rect x="170" y="206" width="320" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="330" y="229" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">hhal_f413_int7.c（本檔）</text>
+  <text x="330" y="248" text-anchor="middle" font-size="12" fill="#555">事件旗標 dm9051_interrupt_event</text>
+  <line x1="330" y1="258" x2="330" y2="286" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="277" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">EXINT9_5_IRQHandler</text>
+  <text x="520" y="277" font-size="13" fill="#333">← 下降沿觸發</text>
+  <rect x="120" y="290" width="420" height="52" rx="8" fill="#e8eef7" stroke="#3a5a8c" stroke-width="2"/>
+  <text x="330" y="313" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">PC7 — DM9051 INT 腳</text>
+  <text x="330" y="332" text-anchor="middle" font-size="12" fill="#555">EXINT line 7、NVIC EXINT9_5、輸入上拉</text>
+</svg>
+<figcaption style="color:#555;font-size:0.88rem">圖：定位 block diagram（int_block.svg）</figcaption></figure>
+<p><code>dm9051_port.h</code> 對中斷的合約：<code>hhal_interrupt_initialize/enable/event_take/event_clear/service_complete</code> 與 <code>hhal_int_info</code>。本檔以 AT32F413 的 <b>PC7 / EXINT line 7</b> 實作之；POLL 模式不需本檔（hal 層直接回傳事件），工程只能選一支中斷檔。</p>
+
+<h2>2. 接腳與參數</h2>
+<p>程式定義（檔頭選用區塊）：</p>
+<pre><code>/* ------------------------------------------------------------------ */
+/* Board pin selection: change this block only.                        */
+/* INT is active-low from the DM9051; falling-edge triggered.          */
+/* Each item may also be overridden from the project preprocessor      */
+/* settings; the defaults below match the reference board (PC7).       */
+/* ------------------------------------------------------------------ */
+#ifndef DM9051_INT_GPIO_PORT
+#define DM9051_INT_GPIO_PORT    GPIOC                       /* INT port */
+#endif
+#ifndef DM9051_INT_GPIO_PIN
+#define DM9051_INT_GPIO_PIN     GPIO_PINS_7                 /* INT = PC7 */
+#endif
+#ifndef DM9051_INT_GPIO_CLK
+#define DM9051_INT_GPIO_CLK     CRM_GPIOC_PERIPH_CLOCK      /* port clock */
+#endif
+#ifndef DM9051_INT_PIN_NAME
+#define DM9051_INT_PIN_NAME     &quot;PC7&quot;                       /* for logs */
+#endif
+
+#define DM9051_INT_IOMUX_CLK    CRM_IOMUX_PERIPH_CLOCK
+#define DM9051_INT_PORT_SOURCE  GPIO_PORT_SOURCE_GPIOC
+#define DM9051_INT_PIN_SOURCE   GPIO_PINS_SOURCE7
+#define DM9051_INT_EXINT_LINE   EXINT_LINE_7
+#define DM9051_INT_IRQn         EXINT9_5_IRQn
+#define DM9051_INT_PRIORITY     1                           /* NVIC preemption priority */
+#define DM9051_INT_SUBPRIORITY  0</code></pre>
+<p>接腳在檔頭「Board pin selection」區塊單點選用：port、pin、時鐘、名稱四項成套定義，也可在專案 preprocessor 覆寫（<code>#ifndef</code> 保護）；EXINT 線號、NVIC 通道與優先權緊接其後具名定義，換腳位只改這一區。</p>
+<table>
+<tr><th>項目</th><th>設定</th></tr>
+<tr><td>INT 腳位</td><td>PC7（GPIOC + <code>GPIO_PINS_7</code>），輸入、上拉（DM9051 INT 為 active-low）</td></tr>
+<tr><td>EXINT</td><td>line 7、下降沿觸發、IOMUX 映射 GPIOC pin 7</td></tr>
+<tr><td>NVIC</td><td><code>EXINT9_5_IRQn</code>、優先權群組 4、搶佔優先權 1、子優先權 0</td></tr>
+<tr><td>事件傳遞</td><td>IRQ handler 設 <code>dm9051_interrupt_event = 1</code> 並清 EXINT 旗標；主迴圈以 take 取走</td></tr>
+</table>
+
+<h2>3. 功能一覽</h2>
+<table>
+<tr><th>函式</th><th>功用</th><th>呼叫時機</th></tr>
+<tr><td><code>uint32_t hhal_interrupt_initialize(void)</code></td><td>開 IOMUX/GPIOC 時鐘，PC7 設輸入上拉，映射 EXINT7 下降沿，清 pending，回傳線號 7。</td><td><code>hal_platform_initialize()</code>，即 <code>dm9051_conf()</code> 期間</td></tr>
+<tr><td><code>void hhal_interrupt_enable(void)</code></td><td>設定 NVIC 優先權群組並啟用 EXINT9_5 通道。</td><td>conf 後經 hal 呼叫</td></tr>
+<tr><td><code>int hhal_interrupt_event_take(line)</code></td><td>有事件回傳 1 並清除旗標，否則 0；線號不符回 0。</td><td>主迴圈經 <code>dm9051_interrupt_get()</code></td></tr>
+<tr><td><code>void hhal_interrupt_event_clear(line)</code></td><td>清除事件旗標。</td><td>經 hal 呼叫</td></tr>
+<tr><td><code>void hhal_interrupt_service_complete(line)</code></td><td>服務完成通知；EXINT 旗標已在 handler 清除，此處為空操作。</td><td>經 hal 呼叫</td></tr>
+<tr><td><code>char *hhal_int_info(index)</code></td><td>回傳描述字串（"AT32F413 INTERRUPT GPIO, PC7" / "int/ pc7"）。</td><td>診斷顯示</td></tr>
+<tr><td><code>uint32_t hhal_irqline(void)</code></td><td>回傳 EXINT 線號（7）。</td><td>hal 與相容 helper</td></tr>
+<tr><td><code>void EXINT9_5_IRQHandler(void)</code></td><td>中斷服務：設事件旗標、清 EXINT 旗標。不做 SPI 存取，主迴圈再收封包。</td><td>PC7 下降沿</td></tr>
+</table>
+<p>相容 helper <code>hhal_set_interrupt_event()</code>、<code>hhal_interrupt_pending_clear_IRQHandler()</code> 保留給既有呼叫者。</p>
+
+<h2>4. 事件流程</h2>
+<pre><code>DM9051 有封包 → INT 拉低 → PC7 下降沿 → EXINT9_5_IRQHandler 設旗標
+主迴圈: dm9051_interrupt_get() = 1 → 排空 dm9051_rx() → dm9051_interrupt_reset()</code></pre>
+<p>晶片端中斷遮罩（IMR）由 <code>core/dm9051.c</code> 管理：事件取走時遮罩、reset 時放行，避免重複觸發；本檔只管 MCU 端。</p>
+
+<div class="note">
+<strong>啟用條件（兩邊要一致）</strong>
+<ul>
+<li><code>dm9051_config.h</code> <code>PLUG_ENABLE_INT</code> 設 1，且專案 preprocessor 定義 <code>PLUG_ENABLE_INT</code>；只改一邊會靜默失效（編譯不報錯，conf 模式與實際行為不一致）。</li>
+<li>未啟用時走 POLL 模式，本檔可不加入工程；加入也無副作用，但 <code>EXINT9_5_IRQHandler</code> 會占用該向量，若其他功能也用 EXINT5–9 須合併 handler。</li>
+<li><code>dm9051_port.h</code> 宣告的 <code>hhal_disable_mcu_irq()</code> 本檔未實作；目前無呼叫者，若日後使用需補上（NVIC disable）。</li>
+</ul>
+</div>
+<footer>DM9051 INT 功能指南 dm9051_u2612_r_12_2p（對應驅動 dm9051_u2611_r_12_2p）・Davicom Semiconductor</footer>
+</main>
+</body>
+</html>

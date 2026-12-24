@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="760" viewBox="0 0 1840 760" role="img" aria-labelledby="title description">
+  <title id="title">DM9051 驅動三層架構</title>
+  <desc id="description">uIP 應用透過 dm9051.h 呼叫 core；core 經 dm9051_hal.h、HAL 與 dm9051_port.h 呼叫 MCU port。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 12 6 L 0 12 z" fill="#475569"/>
+    </marker>
+    <style>
+      text {
+        font-family: "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+        fill: #172554;
+      }
+      .title { font-size: 38px; font-weight: 700; }
+      .group-title { font-size: 26px; font-weight: 700; }
+      .node-title { font-size: 25px; font-weight: 700; }
+      .node-detail { font-size: 21px; fill: #64748b; }
+      .endpoint { font-size: 25px; font-weight: 700; }
+      .api-label { font-family: "Segoe UI", sans-serif; font-size: 20px; font-weight: 700; fill: #475569; }
+      .summary { font-size: 22px; fill: #64748b; }
+      .frame { fill: #ffffff; stroke-width: 4; }
+      .node { fill: #ffffff; stroke-width: 4; }
+      .arrow { fill: none; stroke: #475569; stroke-width: 5; marker-end: url(#arrow); }
+      .app-fill { fill: #f3f4f6; stroke: #64748b; }
+      .chip-stroke { stroke: #2563eb; }
+      .hal-stroke { stroke: #16a34a; }
+      .port-stroke { stroke: #ea580c; }
+    </style>
+  </defs>
+
+  <rect width="1840" height="760" fill="#ffffff"/>
+  <text class="title" x="70" y="78">DM9051 驅動三層架構</text>
+
+  <rect class="frame chip-stroke" x="285" y="165" width="390" height="470" rx="8"/>
+  <text class="group-title" x="315" y="210">第 1 層｜DM9051 Core</text>
+  <rect class="node chip-stroke" x="330" y="270" width="300" height="132" rx="6"/>
+  <text class="node-title" x="480" y="320" text-anchor="middle">dm9051.c</text>
+  <text class="node-detail" x="480" y="355" text-anchor="middle">網卡流程與復原</text>
+  <text class="node-detail" x="480" y="385" text-anchor="middle">公開介面：dm9051.h</text>
+  <rect class="node chip-stroke" x="330" y="455" width="300" height="145" rx="6"/>
+  <text class="node-title" x="480" y="505" text-anchor="middle">晶片功能模組</text>
+  <text class="node-detail" x="480" y="545" text-anchor="middle">init / rx / config / bus</text>
+  <text class="node-detail" x="480" y="575" text-anchor="middle">私有介面：dm9051_internal.h</text>
+
+  <rect class="frame hal-stroke" x="765" y="255" width="340" height="325" rx="8"/>
+  <text class="group-title" x="795" y="300">第 2 層｜Common HAL</text>
+  <rect class="node hal-stroke" x="805" y="365" width="260" height="145" rx="6"/>
+  <text class="node-title" x="935" y="415" text-anchor="middle">hal.c</text>
+  <text class="node-detail" x="935" y="460" text-anchor="middle">hal_* / bus / platform</text>
+  <text class="node-detail" x="935" y="488" text-anchor="middle">介面：dm9051_hal.h</text>
+
+  <rect class="frame port-stroke" x="1195" y="255" width="370" height="325" rx="8"/>
+  <text class="group-title" x="1225" y="300">第 3 層｜MCU Port</text>
+  <rect class="node port-stroke" x="1250" y="365" width="260" height="145" rx="6"/>
+  <text class="node-title" x="1380" y="415" text-anchor="middle">hhal_xxx.c</text>
+  <text class="node-detail" x="1380" y="460" text-anchor="middle">SPI / CS / RESET / IRQ</text>
+  <text class="node-detail" x="1380" y="488" text-anchor="middle">介面：dm9051_port.h</text>
+
+  <rect class="app-fill" x="45" y="360" width="205" height="72" rx="36"/>
+  <text class="endpoint" x="147" y="406" text-anchor="middle">uIP / 應用</text>
+  <rect class="app-fill" x="1615" y="360" width="190" height="72" rx="36"/>
+  <text class="endpoint" x="1710" y="406" text-anchor="middle">MCU 周邊</text>
+
+  <path class="arrow" d="M 250 396 L 330 335"/>
+  <path class="arrow" d="M 480 402 L 480 455"/>
+  <path class="arrow" d="M 630 525 L 805 440"/>
+  <text class="api-label" x="685" y="487">hal_*</text>
+  <path class="arrow" d="M 1065 440 L 1250 440"/>
+  <text class="api-label" x="1110" y="415">hhal_*</text>
+  <path class="arrow" d="M 1510 440 L 1615 396"/>
+
+  <text class="summary" x="300" y="675">API 呼叫向下：dm9051.h → dm9051_hal.h → dm9051_port.h</text>
+  <text class="summary" x="390" y="720">第一層決定流程，第二層組成交易，第三層控制 MCU；資料沿呼叫鏈返回。</text>
+</svg>

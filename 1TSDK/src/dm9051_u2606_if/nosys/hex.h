@@ -1,0 +1,4 @@
+#ifndef TSDK_DM9051_U2606_NOSYS_HEX_H
+#define TSDK_DM9051_U2606_NOSYS_HEX_H
+
+#endif

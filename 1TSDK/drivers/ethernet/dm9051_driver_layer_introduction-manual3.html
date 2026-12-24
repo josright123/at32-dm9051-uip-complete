@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM9051 驅動：三跳看懂硬體呼叫 - Manual 3</title>
+<style>
+:root { color-scheme: light; }
+body { margin: 0; background: #f8fafc; color: #1e293b; font-family: "Segoe UI", "Microsoft JhengHei", sans-serif; line-height: 1.7; }
+main { max-width: 1120px; margin: 0 auto; padding: 36px 48px 72px; background: #fff; }
+h1, h2, h3, h4 { line-height: 1.3; color: #0f172a; }
+h1 { border-bottom: 2px solid #e2e8f0; padding-bottom: .45em; }
+h2 { margin-top: 2em; border-bottom: 1px solid #e2e8f0; padding-bottom: .3em; }
+table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid #cbd5e1; padding: .5em .7em; text-align: left; vertical-align: top; }
+th { background: #f1f5f9; }
+blockquote { margin-left: 0; padding: .2em 1em; border-left: 4px solid #3b82f6; background: #eff6ff; }
+img { max-width: 100%; height: auto; }
+pre:not(.mermaid) { overflow-x: auto; background: #000; color: #fff; border: 1px solid #444; border-radius: 6px; padding: 16px; }
+pre code { color: inherit; }
+pre.mermaid { padding: 1em; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; font-family: Consolas, monospace; font-size: 14px; }
+code { font-family: Consolas, "Courier New", monospace; }
+@media (max-width: 700px) { main { padding: 20px 16px 48px; } }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+<script>window.addEventListener('DOMContentLoaded', () => { if (window.mermaid) { window.mermaid.initialize({ startOnLoad: true, theme: 'default', themeVariables: { fontSize: '18px' } }); } });</script>
+</head>
+<body><main><h1>DM9051 驅動：三跳看懂硬體呼叫</h1>
+<h2>主軸</h2>
+<pre><code class="language-text">第 1 層                         第 2 層                    第 3 層
+dm9051.c   ──────────────────&gt; hal.c ───────────────────&gt; hhal_xxx.c
+網卡流程與復原                  組成硬體交易                操作 MCU 硬體
+</code></pre>
+<p><code>dm9051.c</code> 與 <code>hal.c</code> 之間還有 <code>dm9051_init.c</code>、<code>dm9051_rx.c</code>、<code>dm9051_config.c</code>、<code>dm9051_bus.c</code> 等晶片功能模組。它們仍屬於第一層，負責 DM9051 專屬流程。</p>
+<blockquote>
+<p><strong>第一層決定做什麼，第二層組成硬體操作，第三層控制 MCU。</strong></p>
+</blockquote>
+<h2>三層總覽</h2>
+<p>靜態 SVG 向量圖，不依賴 Obsidian 的 Mermaid 渲染器；可點圖另開原尺寸。</p>
+<p><img src="./dm9051_driver_layers.svg" alt="DM9051 驅動三層架構"></p>
+<table>
+<thead>
+<tr>
+<th>層</th>
+<th>主要檔案</th>
+<th>工作</th>
+<th>常見 API</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>core/dm9051.c</code> 與晶片模組</td>
+<td>網卡初始化、收發與復原</td>
+<td><code>dm9051_init()</code>、<code>dm9051_rx()</code>、<code>dm9051_tx()</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>port/common/hal.c</code></td>
+<td>組成 bus 與平台操作</td>
+<td><code>hal_read_register()</code>、<code>hal_platform_reset()</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>port/ahb1/hhal_xxx.c</code></td>
+<td>操作 MCU SPI、GPIO、IRQ</td>
+<td><code>hhal_spi_transfer_byte()</code>、<code>hhal_spi_cs_low()</code></td>
+</tr>
+</tbody></table>
+<h2>Header 所有權與依賴方向</h2>
+<table>
+<thead><tr><th>Header</th><th>擁有者／使用者</th><th>界線</th></tr></thead>
+<tbody>
+<tr><td><code>core/dm9051.h</code></td><td>網路 adapter、應用層</td><td>公開 <code>dm9051_*</code> 功能 API；不放 registers、core-private 或 MCU port 宣告。</td></tr>
+<tr><td><code>core/dm9051_internal.h</code></td><td>core 與 in-tree packet helpers</td><td>晶片狀態、register/config 與內部 helper；不可當作 app 或 platform API。</td></tr>
+<tr><td><code>core/dm9051_hal.h</code></td><td>core、共用 HAL；部分 port source 使用共用設定／服務</td><td>core 呼叫的通用 <code>hal_*</code> 介面。</td></tr>
+<tr><td><code>port/dm9051_port.h</code></td><td>共用 HAL、被選用的 MCU port source</td><td>MCU-specific <code>hhal_*</code> 實作契約。</td></tr>
+</tbody></table>
+<p>執行時呼叫由上往下：<code>dm9051_*</code> → <code>hal_*</code> → <code>hhal_*</code>；資料或狀態再沿呼叫鏈返回。上層 app 不應 include <code>dm9051_internal.h</code> 或 <code>dm9051_port.h</code>，core 也不應直接呼叫 <code>hhal_*</code>。<code>dm9051_hal.h</code> 目前仍包含 <code>hal_print()</code>、<code>hal_delay_ms()</code> 等共用服務，TSDK <code>main_control.c</code> 因此有直接使用 HAL header 的例外；尚未有跨 target 一致的 system logging contract，不宜以改 logger 或改 include path 假裝完成分層。</p>
+<p>TSDK 的 <code>dm9051_read_rx_pointers()</code> 已只宣告於 <code>dm9051_internal.h</code>，由 RX／packet helper 使用，不屬於 <code>dm9051.h</code> 的 app API。</p>
+<h2>範例一：初始化如何走完三跳</h2>
+<pre class="mermaid">sequenceDiagram
+    participant APP as uIP / 應用
+    participant D as dm9051.c
+    participant I as 晶片功能模組
+    participant H as hal.c
+    participant P as hhal_xxx.c
+
+    APP-&gt;&gt;D: dm9051_conf()
+    D-&gt;&gt;H: hal_platform_initialize()
+    H-&gt;&gt;P: 初始化 transport / IRQ
+    P--&gt;&gt;H: 平台資源就緒
+    APP-&gt;&gt;D: dm9051_init(mac)
+    D-&gt;&gt;H: hal_platform_reset()
+    H-&gt;&gt;P: RESET 腳位控制
+    D-&gt;&gt;I: 晶片識別與初始化
+    I-&gt;&gt;H: hal_read_register() / hal_write_register()
+    H-&gt;&gt;P: CS + SPI transaction
+    P--&gt;&gt;I: register 資料／寫入完成
+    I--&gt;&gt;APP: 回傳 MAC 或初始化結果
+</pre>
+<h3>這段流程各自做什麼</h3>
+<ol>
+<li><strong><code>dm9051.c</code></strong>：準備平台並編排初始化流程。</li>
+<li><strong>晶片功能模組</strong>：依 DM9051 規格識別晶片、設定 registers。</li>
+<li><strong><code>hal.c</code></strong>：處理 register 操作與 transaction 邊界。</li>
+<li><strong><code>hhal_xxx.c</code></strong>：控制目標 MCU 的 SPI 與腳位。</li>
+</ol>
+<h2>範例二：收包時資料如何往上回來</h2>
+<pre class="mermaid">sequenceDiagram
+    participant NET as uIP adapter
+    participant D as dm9051.c
+    participant R as dm9051_rx.c
+    participant H as hal.c
+    participant P as hhal_xxx.c
+
+    NET-&gt;&gt;D: dm9051_rx(buffer)
+    D-&gt;&gt;R: 檢查 RX 狀態與 header
+    R-&gt;&gt;H: hal_read_register(MRCMDX)
+    H-&gt;&gt;P: CS + SPI command
+    P--&gt;&gt;R: RX 狀態
+    R-&gt;&gt;H: hal_read_data(header/frame)
+    H-&gt;&gt;P: burst read
+    P--&gt;&gt;R: frame bytes
+    R--&gt;&gt;D: frame 長度或錯誤狀態
+    D--&gt;&gt;NET: frame 長度或 0
+</pre>
+<h3>RX 錯誤的責任歸屬</h3>
+<ul>
+<li><code>dm9051.c</code> 決定是否 reset 或恢復中斷。</li>
+<li><code>dm9051_rx.c</code> 檢查 RX 狀態與長度，回報錯誤原因和值。</li>
+<li><code>hal.c</code> 執行 bus／platform 操作，不決定復原政策。</li>
+</ul>
+<p>目前不同 RX 錯誤仍走相同的 recovery 流程；後續可依錯誤原因採取不同處置。</p>
+<h2>註: 送包仍遵守三跳模式</h2>
+<pre><code class="language-text">uIP → dm9051_tx() → 晶片 TX 流程
+    → hal_write_register() / hal_write_data()
+    → hhal_spi_* 傳輸
+</code></pre>
+<h2>註: PHY access 也遵守三跳模式</h2>
+<p>晶片層依 DM9051 規格操作 <code>EPAR</code>、<code>EPCR</code>、<code>EPDR</code> 等 registers，再透過 <code>hal_bus_*</code> 和 MCU SPI port 完成交易。PHY 的 MDC/MDIO 訊號由 DM9051 控制器處理，MCU 端傳送的是 SPI transaction。</p>
+<h2>三層 APIs 解析</h2>
+<p>驅動程式 APIs 分散在 dm9051.c、dm9051_init.c、dm9051_rx.c 等代碼中。</p>
+<h3>第 1 層：DM9051 驅動 APIs</h3>
+<p>上層網路介面與應用透過 <code>dm9051_*</code> 使用網卡功能。</p>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>責任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>dm9051_conf()</code>、<code>dm9051_init(mac)</code></td>
+<td>準備平台並初始化晶片；回傳採用的 MAC。</td>
+</tr>
+<tr>
+<td><code>dm9051_rx(buf)</code>、<code>dm9051_tx(buf, len)</code></td>
+<td>接收或傳送 Ethernet frame。</td>
+</tr>
+<tr>
+<td><code>dm9051_get_mac(mac)</code>、<code>dm9051_set_mac(mac)</code></td>
+<td>讀取或設定 MAC 位址。</td>
+</tr>
+<tr>
+<td><code>dm9051_interrupt_get()</code>、<code>dm9051_interrupt_reset()</code></td>
+<td>取得中斷事件並完成中斷服務。</td>
+</tr>
+<tr>
+<td><code>dm9051_rx_rdy_reg()</code>、<code>dm9051_status()</code></td>
+<td>查詢 RX 就緒狀態與晶片狀態。</td>
+</tr>
+<tr>
+<td><code>dm9051_tier1_reset()</code></td>
+<td>提供驅動復原入口。</td>
+</tr>
+<tr>
+<td><code>dm9051_info()</code></td>
+<td>提供驅動資訊。</td>
+</tr>
+<tr>
+<td><code>dm9051_spi_speed_conf()</code>、<code>dm9051_spi_speed_print()</code></td>
+<td>設定或輸出 SPI 速度資訊。</td>
+</tr>
+</tbody></table>
+<h3>實例：讀取 PID 與可供 ping 的兩個 <code>main()</code></h3>
+<p>以下對照兩個測試專案：</p>
+<table>
+<thead>
+<tr>
+<th>測試專案</th>
+<th>使用的 <code>main()</code></th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F413 <code>test_dm9051</code> (<code>SPI_UIP_F413</code>)</td>
+<td><code>app/services/main_test.c</code></td>
+<td>初始化平台並讀取 PID；通過後輸出測試完成訊息，不初始化 MAC 或 uIP。</td>
+</tr>
+<tr>
+<td>F413 <code>test_dm9051_addping</code> (<code>SPI_UIP_F413</code>)</td>
+<td><code>app/services/main_test_addping1.c</code></td>
+<td>讀取 PID、初始化 MAC；設定靜態 IP 後輪詢收發 Ethernet 封包，讓 uIP 處理 IP/ARP。</td>
+</tr>
+</tbody></table>
+<p>Keil 專案的來源選擇也不同：<code>f413_uip/test_dm9051.uvprojx</code> 將
+<code>main_test.c</code> 設為 <code>IncludeInBuild=1</code>；<code>f413_uip/test_dm9051_addping.uvprojx</code>
+則停用 <code>main_test.c</code>，並納入 <code>main_test_addping1.c</code>。兩者 target 都是
+<code>SPI_UIP_F413</code>；ping 專案另外定義 <code>TEST_DM9051_PING</code>。</p>
+<h4>流程對照</h4>
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>PID 測試</th>
+<th>uIP / ping 測試</th>
+<th>是否為 <code>dm9051_*</code> API</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU 與 UART 準備</td>
+<td>設定系統時鐘、delay、debug UART、AT UART</td>
+<td>相同</td>
+<td>否；是 board/HAL 初始化</td>
+</tr>
+<tr>
+<td>平台與傳輸初始化</td>
+<td><strong><big><code>dm9051_conf()</code></big></strong></td>
+<td><strong><big><code>dm9051_conf()</code></big></strong></td>
+<td>是</td>
+</tr>
+<tr>
+<td>晶片識別</td>
+<td><strong><big><code>dm9051_probe()</code></big></strong>，將回傳值交給 <code>probe_log(pid)</code></td>
+<td>相同</td>
+<td>是</td>
+</tr>
+<tr>
+<td>MAC 初始化</td>
+<td>不呼叫</td>
+<td><strong><big><code>dm9051_init(NULL)</code></big></strong>；若無 MAC，以 <strong><big><code>dm9051_setup_random(randmac)</code></big></strong> 備援</td>
+<td>僅 ping 測試</td>
+</tr>
+<tr>
+<td>網路堆疊</td>
+<td>無</td>
+<td>設定 IP、netmask、gateway，初始化 uIP/ARP</td>
+<td>否；是 uIP API</td>
+</tr>
+<tr>
+<td>收發</td>
+<td>不呼叫</td>
+<td><strong><big><code>dm9051_rx()</code></big></strong> 收包，uIP/ARP 處理後以 <strong><big><code>dm9051_tx()</code></big></strong> 回送</td>
+<td>是</td>
+</tr>
+<tr>
+<td>結束方式</td>
+<td>印出測試完成訊息後等待</td>
+<td>持續輪詢</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h4>PID 測試的 <code>main()</code></h4>
+<p>程式碼以 C 語法色彩呈現；DM9051 驅動 API 以粗體藍色標出。</p>
+<pre style="background:#000;color:#fff;font-family:Consolas,'Courier New',monospace;font-size:15px;line-height:1.55;padding:16px;overflow-x:auto;border:1px solid #444;border-radius:6px;"><code><span style="color:#ff7b72;">int</span> <span style="color:#d2a8ff;font-weight:700;">main</span>(<span style="color:#ff7b72;">void</span>)
+{
+	<span style="color:#f2cc60;">uint16_t</span> pid;
+
+	<span style="color:#79c0ff;">hal_system_clock_config</span>();
+	<span style="color:#79c0ff;">hal_mcu_delay_init</span>();
+	<span style="color:#79c0ff;">usart_debug_udp_print_setup</span>();
+	<span style="color:#79c0ff;">hal_mcu_delay_ms</span>(<span style="color:#ffa657;">30</span>);
+	<span style="color:#79c0ff;">usart_at_command_trans_setup</span>();
+	<span style="color:#79c0ff;">hal_mcu_delay_ms</span>(<span style="color:#ffa657;">30</span>);
+
+	<strong style="color:#5ee7ff;font-weight:800;">dm9051_conf()</strong>;
+	<span style="color:#79c0ff;">conf_log</span>();
+	pid = <strong style="color:#5ee7ff;font-weight:800;">dm9051_probe()</strong>;
+	<span style="color:#79c0ff;">probe_log</span>(pid);
+	<span style="color:#79c0ff;">printf</span>(<span style="color:#7ee787;">"EOT - End of Test\r\n"</span>);
+	<span style="color:#ff7b72;">while</span> (<span style="color:#ffa657;">1</span>);
+}</code></pre><p>PID 專案直接呼叫的 DM9051 API 只有
+<strong><code>dm9051_conf()</code></strong> 與
+<strong><code>dm9051_probe()</code></strong>。<code>conf_log()</code> 與 <code>probe_log()</code>
+是記錄輔助函式；<code>dm9051_probe()</code> 回傳晶片識別值，<code>probe_log()</code> 在 PID
+不是 <code>0x9051</code> 時停住。通過檢查後輸出完成訊息，不進入 MAC 初始化或收包流程。</p>
+<h4>uIP / ping 測試的 <code>main()</code></h4>
+<pre style="background:#000;color:#fff;font-family:Consolas,'Courier New',monospace;font-size:15px;line-height:1.55;padding:16px;overflow-x:auto;border:1px solid #444;border-radius:6px;"><code><span style="color:#ff7b72;">int</span> <span style="color:#d2a8ff;font-weight:700;">main</span>(<span style="color:#ff7b72;">void</span>)
+{
+	<span style="color:#f2cc60;">uint16_t</span> pid;
+	<span style="color:#ff7b72;">const</span> <span style="color:#f2cc60;">uint8_t</span> *mac;
+	<span style="color:#f2cc60;">uip_ipaddr_t</span> ip, mask, gateway;
+
+	<span style="color:#79c0ff;">hal_system_clock_config</span>();
+	<span style="color:#79c0ff;">hal_mcu_delay_init</span>();
+	<span style="color:#79c0ff;">usart_debug_udp_print_setup</span>();
+	<span style="color:#79c0ff;">hal_mcu_delay_ms</span>(<span style="color:#ffa657;">30</span>);
+	<span style="color:#79c0ff;">usart_at_command_trans_setup</span>();
+	<span style="color:#79c0ff;">hal_mcu_delay_ms</span>(<span style="color:#ffa657;">30</span>);
+
+	<strong style="color:#5ee7ff;font-weight:800;">dm9051_conf()</strong>;
+	<span style="color:#79c0ff;">conf_log</span>();
+	pid = <strong style="color:#5ee7ff;font-weight:800;">dm9051_probe()</strong>;
+	<span style="color:#79c0ff;">probe_log</span>(pid);
+
+	mac = <strong style="color:#5ee7ff;font-weight:800;">dm9051_init(NULL)</strong>;
+	<span style="color:#ff7b72;">if</span> (!mac) {
+		<span style="color:#f2cc60;">uint8_t</span> randmac[<span style="color:#ffa657;">6</span>];
+		<span style="color:#79c0ff;">random_addr</span>(randmac);
+		mac = <strong style="color:#5ee7ff;font-weight:800;">dm9051_setup_random(randmac)</strong>;
+	}
+	<span style="color:#79c0ff;">mac_log</span>(mac);
+
+	<span style="color:#79c0ff;">uip_ipaddr</span>(&amp;ip, <span style="color:#ffa657;">192</span>, <span style="color:#ffa657;">168</span>, <span style="color:#ffa657;">6</span>, <span style="color:#ffa657;">100</span>);
+	<span style="color:#79c0ff;">uip_ipaddr</span>(&amp;mask, <span style="color:#ffa657;">255</span>, <span style="color:#ffa657;">255</span>, <span style="color:#ffa657;">255</span>, <span style="color:#ffa657;">0</span>);
+	<span style="color:#79c0ff;">uip_ipaddr</span>(&amp;gateway, <span style="color:#ffa657;">192</span>, <span style="color:#ffa657;">168</span>, <span style="color:#ffa657;">6</span>, <span style="color:#ffa657;">254</span>);
+
+	<span style="color:#79c0ff;">uip_init</span>();
+	<span style="color:#79c0ff;">uip_arp_init</span>();
+	<span style="color:#79c0ff;">memcpy</span>(uip_ethaddr.addr, mac, <span style="color:#79c0ff;">sizeof</span>(uip_ethaddr.addr));
+	<span style="color:#79c0ff;">uip_sethostaddr</span>(ip);
+	<span style="color:#79c0ff;">uip_setnetmask</span>(mask);
+	<span style="color:#79c0ff;">uip_setdraddr</span>(gateway);
+	<span style="color:#79c0ff;">ip_log</span>(ip);
+
+	<span style="color:#ff7b72;">while</span> (<span style="color:#ffa657;">1</span>) {
+		uip_len = <strong style="color:#5ee7ff;font-weight:800;">dm9051_rx(uip_buf)</strong>;
+		<span style="color:#ff7b72;">if</span> (uip_len == <span style="color:#ffa657;">0</span>) {
+			<span style="color:#ff7b72;">continue</span>;
+		}
+
+		<span style="color:#ff7b72;">if</span> (BUF-&gt;type == <span style="color:#79c0ff;">htons</span>(<span style="color:#d2a8ff;">UIP_ETHTYPE_IP</span>)) {
+			<span style="color:#79c0ff;">uip_arp_ipin</span>();
+			<span style="color:#79c0ff;">uip_input</span>();
+			<span style="color:#ff7b72;">if</span> (uip_len &gt; <span style="color:#ffa657;">0</span>) {
+				<span style="color:#79c0ff;">uip_arp_out</span>();
+				<strong style="color:#5ee7ff;font-weight:800;">dm9051_tx(uip_buf, uip_len)</strong>;
+			}
+		} <span style="color:#ff7b72;">else if</span> (BUF-&gt;type == <span style="color:#79c0ff;">htons</span>(<span style="color:#d2a8ff;">UIP_ETHTYPE_ARP</span>)) {
+			<span style="color:#79c0ff;">uip_arp_arpin</span>();
+			<span style="color:#ff7b72;">if</span> (uip_len &gt; <span style="color:#ffa657;">0</span>) {
+				<strong style="color:#5ee7ff;font-weight:800;">dm9051_tx(uip_buf, uip_len)</strong>;
+			}
+		}
+	}
+}</code></pre><p>相較於 PID 測試，ping 專案額外呼叫 <strong><code>dm9051_init()</code></strong>，必要時以
+<strong><code>dm9051_setup_random()</code></strong> 設定備援 MAC，並透過 <strong><code>dm9051_rx()</code></strong> /
+<strong><code>dm9051_tx()</code></strong> 收送封包。IP 封包交給 <code>uip_input()</code> 處理，ARP 封包交給
+<code>uip_arp_arpin()</code> 處理；必要時 uIP 產生的回覆再由 <strong><code>dm9051_tx()</code></strong> 送出。
+因此 ping 回應是「DM9051 收發封包 + uIP 處理 IP/ICMP」共同完成，並沒有
+<strong><code>dm9051_ping()</code></strong> 這類驅動 API。測試端需使用同網段設定，例如
+<code>192.168.6.100/24</code>，才能依此範例連線測試。
+<code>uip_ipaddr_t</code> 是 uIP 的位址陣列，程式用 <code>uip_ipaddr()</code> 寫入各個 octet，
+而不是用 <code>=</code> 指派陣列。</p>
+<h4>實際執行 Log 與 Ping 驗證畫面</h4>
+<p>PID 測試專案的 UART 輸出：</p>
+<pre><code class="language-text">+$
++$ [DRIVER AT32F413] SPI CLK: PCLK2_Frequency 100 MHz / 4 = SPI 25.000 MHz
++$
+
+DM9051 found: 9051
+EOT - End of Test
+</code></pre>
+<p>PID 測試只呼叫 <code>dm9051_conf()</code> 與 <code>dm9051_probe()</code>，不呼叫 MAC 初始化，
+因此不會輸出 <code>[DM9051] MAC</code>。</p>
+<p>uIP / ping 測試專案的 UART 輸出範例：</p>
+<pre><code class="language-text">+$
++$ [DRIVER AT32F413] SPI CLK: PCLK2_Frequency 100 MHz / 4 = SPI 25.000 MHz
++$
+
+DM9051 found: 9051
+[DM9051] MAC 00:60:6E:E2:7D:FB
+[PING] IP 192.168.6.100
+</code></pre>
+<p>MAC 內容依晶片讀取到的位址而定；若晶片未提供可用 MAC，程式才呼叫
+<code>random_addr()</code> 產生備援位址（目前固定為 <code>00:60:6E:25:26:27</code>），再交給
+<code>dm9051_setup_random()</code> 設定。</p>
+<p>從電腦執行 <code>PING 192.168.6.100 -t</code> 的畫面如下；連續收到回覆，顯示
+DM9051 封包收發與 uIP ping 回覆流程正常。</p>
+<p><img src="./dm9051_ping_success_192.168.6.100.png" alt="Windows 命令提示字元持續收到 192.168.6.100 的 ping 回覆"></p>
+<h4>從公開 API 導讀到 <code>dm9051.c</code> 與晶片模組</h4>
+<table>
+<thead>
+<tr>
+<th><code>main()</code> 呼叫</th>
+<th><code>dm9051.c</code> 的工作</th>
+<th>下一步可追的驅動實作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>dm9051_conf()</code></td>
+<td>查詢 transport 資訊並初始化平台／中斷環境</td>
+<td><code>hal_platform_initialize()</code> 等 HAL API</td>
+</tr>
+<tr>
+<td><code>dm9051_probe()</code></td>
+<td>reset 晶片並讀取 chip ID</td>
+<td><code>dm9051_cspi_get_chipid()</code> → <code>dm9051_bus.c</code> 的 PID register read → <code>hal_read_register()</code></td>
+</tr>
+<tr>
+<td><code>dm9051_init(NULL)</code></td>
+<td>ping 專案進入 <code>init_setup()</code>，reset 核心、讀取／採用晶片 MAC 並啟動晶片</td>
+<td><code>dm9051_init.c</code> 的 <code>dm9051_cspi_macaddr_process()</code>；PID 專案不呼叫</td>
+</tr>
+<tr>
+<td><code>dm9051_setup_random(randmac)</code></td>
+<td>晶片 MAC 初始化失敗時，以應用提供的備援 MAC 執行 <code>init_setup_mac()</code></td>
+<td>ping 專案先呼叫 <code>random_addr()</code> 產生備援位址，再由 <code>dm9051_init.c</code> 設定 MAC 並啟動接收</td>
+</tr>
+<tr>
+<td><code>dm9051_rx(uip_buf)</code></td>
+<td>檢查 RX 狀態、讀取封包，遇錯誤則執行 recovery</td>
+<td><code>dm9051_rx.c</code> 的 <code>dm9051_cspi_rx_ready()</code>、<code>dm9051_cspi_rx_head()</code>、<code>dm9051_cspi_rx_read()</code></td>
+</tr>
+<tr>
+<td><code>dm9051_tx(uip_buf, uip_len)</code></td>
+<td>檢查／設定 TX 長度、寫入封包並等待傳送完成</td>
+<td><code>dm9051_rx.c</code> 的 <code>dm9051_cspi_tx_packet_len()</code>、<code>dm9051_cspi_tx_write()</code></td>
+</tr>
+</tbody></table>
+<p>以上「下一步」是驅動內部呼叫，應用 <code>main()</code> 不直接呼叫這些
+<code>dm9051_cspi_*</code> helper。晶片模組再透過 <code>hal_*</code> 將 register 或資料操作交給
+HAL，最後由 MCU port 執行 SPI 與腳位控制；這也對應本手冊的三層分工。</p>
+<p>F413/uIP 這次刻意排除 driver 的 linker 測試，列出 15 個未解析符號。依 caller 分類如下：</p>
+<table>
+<thead>
+<tr>
+<th>呼叫端</th>
+<th>呼叫的 driver API</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>trans_strings.o</code></td>
+<td><code>dm9051_get_mac()</code></td>
+</tr>
+<tr>
+<td><code>net_port_uip_runtime.o</code></td>
+<td><code>dm9051_interrupt_get()</code>、<code>dm9051_interrupt_reset()</code>、<code>dm9051_rx()</code>、<code>dm9051_rx_rdy_reg()</code>、<code>dm9051_tier1_reset()</code>、<code>dm9051_tx()</code></td>
+</tr>
+<tr>
+<td><code>at_base_cmd.o</code></td>
+<td><code>dm9051_set_mac()</code></td>
+</tr>
+<tr>
+<td><code>link.o</code></td>
+<td><code>dm9051_status()</code></td>
+</tr>
+<tr>
+<td><code>eth_packet_core.o</code></td>
+<td><code>dm9051_conf()</code>、<code>dm9051_info()</code>、<code>dm9051_init()</code>、<code>dm9051_spi_speed_conf()</code>、<code>dm9051_spi_speed_print()</code></td>
+</tr>
+<tr>
+<td><code>dm9051_rx.o</code></td>
+<td><code>dm9051_read_rx_pointers()</code>，屬於晶片驅動內部 helper，不是應用層呼叫；封包輔助模組也會使用</td>
+</tr>
+</tbody></table>
+<p>因此，這份 linker 清單涵蓋了該 F413/uIP 組態中觀察到的上層 driver 呼叫；15 個符號中有 14 個屬於網路／應用整合介面，1 個是驅動內部依賴。它不等於整個 SDK 所有 target 的 API 清單。</p>
+<p>其他公開宣告也有不同使用範圍：<code>dm9051_igmp_ctrl()</code>、<code>dm9051_read_regs_info()</code> 只由未選取的 legacy <code>lwip_port.c</code> copies 引用；TSDK/SSDK/SDK 共 22 個 Keil projects 均未編入這些 copies。<code>ethernetif_v51.c</code> 是另一份未選取的 alternate adapter。F413 LWIP test projects 使用 <code>app/services/main_test_addping1_lw1_dhcpc_web.c</code> 的 app-owned netif glue，直接呼叫公開 DM9051 API，不依賴這些 adapters。<code>dm9051_phy_write()</code> 只在啟用 <code>DMPLUG_SOFT_MDIX</code> 時由 <code>net_state_machine.c</code> 呼叫，目前該選項未啟用。</p>
+<h3>第 2 層：通用 HAL APIs</h3>
+<p><code>hal.c</code> 把晶片操作整理為 bus、platform、interrupt 與 transport 介面。hal.c 轉接 reset、transport 與 interrupt 服務；它是共用 HAL 的實作樞紐。</p>
+<table>
+<thead>
+<tr>
+<th>API 群</th>
+<th>代表 API</th>
+<th>責任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bus register</td>
+<td><code>hal_read_register()</code>、<code>hal_write_register()</code></td>
+<td>讀寫 DM9051 register。</td>
+</tr>
+<tr>
+<td>Bus data</td>
+<td><code>hal_read_data()</code>、<code>hal_write_data()</code></td>
+<td>讀寫 RX/TX buffer。</td>
+</tr>
+<tr>
+<td>Platform</td>
+<td><code>hal_platform_initialize()</code>、<code>hal_platform_reset()</code></td>
+<td>初始化平台資源並執行 reset。</td>
+</tr>
+<tr>
+<td>Interrupt</td>
+<td><code>hal_interrupt_enable()</code>、<code>hal_interrupt_event_take()</code>、<code>hal_interrupt_event_clear()</code>、<code>hal_interrupt_service_complete()</code></td>
+<td>啟用、取得、清除中斷事件並完成服務。</td>
+</tr>
+<tr>
+<td>Transport</td>
+<td><code>hal_transport_configure_speed()</code>、<code>hal_transport_info()</code>、<code>hal_transport_print_speed()</code></td>
+<td>設定速度或取得 transport 資訊。</td>
+</tr>
+</tbody></table>
+<p>HAL層透過這些 API 操作硬體，不需知道 MCU 的 SPI peripheral 或 GPIO 腳位。</p>
+<h3>第 3 層：MCU-specific APIs</h3>
+<p>移植需要切換的目標MCU週邊控制代碼，名稱明確帶有 hhal_，避免和通用 hal_* 混淆。</p>
+<table>
+<thead>
+<tr>
+<th>API 群</th>
+<th>代表 API</th>
+<th>MCU 工作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SPI CS</td>
+<td><code>hhal_spi_cs_low()</code>、<code>hhal_spi_cs_high()</code></td>
+<td>控制 DM9051 的 CS 腳位。</td>
+</tr>
+<tr>
+<td>SPI 傳輸</td>
+<td><code>hhal_spi_transfer_byte()</code>、<code>hhal_spi_transfer_buffer()</code></td>
+<td>傳送或接收 SPI 資料。</td>
+</tr>
+<tr>
+<td>Transport</td>
+<td><code>hhal_transport_initialize()</code>、<code>hhal_transport_configure_speed()</code>、<code>hhal_transport_info()</code>、<code>hhal_transport_print_speed()</code></td>
+<td>初始化、設定及回報 MCU transport。</td>
+</tr>
+<tr>
+<td>RESET / IRQ</td>
+<td><code>hhal_rst_initialize()</code>、<code>hhal_rst_lo()</code>、<code>hhal_rst_hi()</code>、<code>hhal_interrupt_initialize()</code>、<code>hhal_interrupt_enable()</code>、<code>hhal_interrupt_event_clear()</code>、<code>hhal_interrupt_event_take()</code>、<code>hhal_interrupt_service_complete()</code></td>
+<td>控制 reset 腳位與 MCU 中斷資源；IRQ handler 名稱由各 MCU 平台決定。</td>
+</tr>
+</tbody></table>
+<p>對 SPI、transport 設定／資訊的實作，因此出現 hhal_spi_* 與 hhal_transport_* 前綴。 這三個介面邊界都是真正的連結依賴。
+正常組態需要每一層都提供對應實作。</p>
+<h3>hhal_xxx.c 檔案群</h3>
+<pre><code class="language-text">SPI實作
+`hhal_f403a_spi1.c`
+`hhal_f413_spi1.c`
+`hhal_mh2203_spi1.c`
+`hhal_mh2203_spi1_dma.c`
+`hhal_mh2203_bitbang.c`
+</code></pre>
+<pre><code class="language-text">GPIO實作
+`hhal_mcu_rst_none.c`
+`hhal_f413_rst8.c`
+`hhal_mh2203_rst7.c`
+</code></pre>
+<pre><code class="language-text">INT實作 (選配)
+`hhal_f403a_int7.c`
+`hhal_f413_int7.c`
+`hhal_mh2203_int6.c
+</code></pre>
+<h2>結尾：三層的分工界線</h2>
+<pre><code class="language-text">dm9051.c   ：決定網卡流程與晶片操作
+hal.c      ：提供通用硬體操作介面
+hhal_xxx.c ：執行 MCU 的 SPI、CS、RESET、IRQ 動作
+</code></pre>
+<p>調整網卡流程看第一層，調整硬體 transaction 看第二層，移植 MCU 周邊看第三層。
+若要更換 MCU 或 SPI 號，主要替換第 3 層；若要調整初始化、RX recovery 的政策，則由第 1 層編排。這就是分層帶來的可維護性。</p>
+<h2>備註</h2>
+<ul>
+<li>本節的完整性結論限於 F413/uIP 目前 source list 與提供的刻意排除 linker 測試；其他 target、LWIP 組態或啟用條件不同時，需重新盤點。刻意排除 source 的結果不是正常組態建置或硬體驗證的證明。</li>
+</ul>
+</main></body>
+</html>

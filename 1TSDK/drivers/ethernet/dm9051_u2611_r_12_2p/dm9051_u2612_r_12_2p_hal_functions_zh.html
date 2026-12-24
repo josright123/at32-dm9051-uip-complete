@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM9051 HAL 功能指南 dm9051_u2612_r_12_2p</title>
+<style>
+  body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 0; color: #1a1a1a; line-height: 1.65; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 22px 56px; }
+  h1 { font-size: 1.55rem; margin-bottom: 4px; }
+  h2 { font-size: 1.15rem; margin-top: 34px; border-bottom: 2px solid #0b6e4f; padding-bottom: 4px; }
+  h3 { font-size: 1rem; margin-top: 22px; }
+  .sub { color: #555; margin-top: 0; }
+  pre { background: #f4f6f5; border: 1px solid #d8e0dc; border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92rem; }
+  th, td { border: 1px solid #d8e0dc; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef4f1; }
+  .note { background: #fff8e6; border-left: 4px solid #d9a400; padding: 10px 14px; margin: 14px 0; }
+  footer { color: #777; font-size: 0.85rem; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+<h1>DM9051 HAL 功能指南（hal.c）</h1>
+<p class="sub">文件版次 <code>dm9051_u2612_r_12_2p</code>，對應驅動 <code>dm9051_u2611_r_12_2p</code> 的 <code>core/hal.c</code>（353 行）。應用程式不需要直接呼叫本檔函式；本指南供移植與維護驅動時查閱。</p>
+
+<h2>1. 定位：兩層結構</h2>
+<figure style="margin:12px 0;text-align:center"><svg xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:760px;height:auto" viewBox="0 0 760 430" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0b6e4f"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="100%" style="max-width:760px;height:auto" fill="#ffffff"/>
+
+  <!-- dm9051.c -->
+  <rect x="170" y="18" width="320" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="330" y="41" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">dm9051.c（晶片核心）</text>
+  <text x="330" y="60" text-anchor="middle" font-size="12" fill="#555">暫存器 / MAC / RX / TX / 中斷 / IGMP</text>
+
+  <!-- arrow hal_* -->
+  <line x1="330" y1="70" x2="330" y2="108" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="93" font-size="14" font-family="Consolas,monospace" fill="#0b6e4f">hal_*</text>
+  <text x="505" y="88" font-size="13" fill="#333">← 中間抽象層（hal.c 前半）</text>
+  <text x="505" y="106" font-size="13" fill="#555">與 MCU 無關的統一介面</text>
+
+  <!-- core/hal.c -->
+  <rect x="170" y="112" width="320" height="52" rx="8" fill="#fff4e0" stroke="#d9a400" stroke-width="2"/>
+  <text x="330" y="135" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">core/hal.c（橋）</text>
+  <text x="330" y="154" text-anchor="middle" font-size="12" fill="#555">SPI opcode / 平台 / 中斷 / 延遲轉交</text>
+
+  <!-- arrow hhal_* -->
+  <line x1="330" y1="164" x2="330" y2="202" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="187" font-size="14" font-family="Consolas,monospace" fill="#0b6e4f">hhal_*</text>
+  <text x="505" y="182" font-size="13" fill="#333">← 終端功能支持層</text>
+  <text x="505" y="200" font-size="13" fill="#555">hal.c 實作軟體 tick/延遲；其餘由 port/ 依 MCU 實作</text>
+
+  <!-- terminal layer split -->
+  <rect x="60" y="206" width="250" height="62" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="185" y="231" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a1a">hal.c 實作（與 MCU 無關）</text>
+  <text x="185" y="252" text-anchor="middle" font-size="12" fill="#555">hhal_sw_tickcount / delay 校正</text>
+
+  <rect x="350" y="206" width="350" height="62" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="525" y="231" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a1a">port/ahb1/hhal_*.c（依 MCU 選一組）</text>
+  <text x="525" y="252" text-anchor="middle" font-size="12" fill="#555">AT32F413 / F403A / MH2203：SPI、INT、RST</text>
+
+  <!-- arrows to hardware -->
+  <line x1="185" y1="268" x2="185" y2="306" stroke="#0b6e4f" stroke-width="2" stroke-dasharray="5,4"/>
+  <line x1="525" y1="268" x2="525" y2="306" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- hardware -->
+  <rect x="170" y="310" width="320" height="52" rx="8" fill="#e8eef7" stroke="#3a5a8c" stroke-width="2"/>
+  <text x="330" y="333" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">MCU 硬體</text>
+  <text x="330" y="352" text-anchor="middle" font-size="12" fill="#555">SPI1（PA5/PA6/PA7）・GPIO CS/RST・EXTI INT</text>
+
+  <text x="330" y="398" text-anchor="middle" font-size="13" fill="#555">換 MCU 只換 port/ 選檔，dm9051.c 與 hal.c 不動</text>
+</svg>
+<figcaption style="color:#555;font-size:0.88rem">圖：hal.c 兩層結構（hal_solution.svg）</figcaption></figure>
+<p><code>hal.c</code> 是橋：上層 <code>dm9051.c</code> 只認 <code>hal_*</code>（宣告在 <code>dm9051_hal.h</code>），下層差異全被 <code>hhal_*</code> 吸收（宣告在 <code>port/dm9051_port.h</code>）。換 MCU 只換 <code>port/</code> 選檔，<code>hal.c</code> 與 <code>dm9051.c</code> 不動。</p>
+
+<h2>2. 中間抽象層（hal_*，供 dm9051.c 呼叫）</h2>
+
+<h3>2.1 平台生命週期</h3>
+<table>
+<tr><th>函式</th><th>功用</th></tr>
+<tr><td><code>hal_platform_initialize()</code></td><td>依序初始化：GPIO reset（若 <code>PLUG_GPIO_RESET</code>）→ SPI 傳輸 → 中斷（若 <code>PLUG_ENABLE_INT</code>，EXINT 線號存入 <code>hal_interrupt_line</code>）。由 <code>dm9051_conf()</code> 呼叫。</td></tr>
+<tr><td><code>hal_platform_reset()</code></td><td>硬體 reset 脈衝：RST 拉低 500 µs → 拉高 → 等 250 µs。未啟用 GPIO reset 時為空操作。由 <code>dm9051_probe()</code> 呼叫。</td></tr>
+</table>
+
+<h3>2.2 傳輸資訊與速度</h3>
+<table>
+<tr><th>函式</th><th>功用</th></tr>
+<tr><td><code>hal_transport_info(index)</code></td><td>查詢傳輸描述字串：INSTANCE / PINS / TYPE / LABEL，未知 index 回 INSTANCE。轉交 port 實作。</td></tr>
+<tr><td><code>hal_transport_configure_speed()</code></td><td>套用 SPI 除頻設定（<code>dm9051_spi_speed_conf()</code> 的下層）。</td></tr>
+<tr><td><code>hal_transport_busclk()</code> / <code>hal_transport_divclk()</code></td><td>回傳 SPI 匯流排時鐘與除頻值，供速度計算與顯示。</td></tr>
+<tr><td><code>hal_transport_print_speed()</code></td><td>列印目前 SPI 速度資訊。</td></tr>
+</table>
+
+<h3>2.3 中斷服務</h3>
+<table>
+<tr><th>函式</th><th>功用</th></tr>
+<tr><td><code>hal_interrupt_event_take()</code></td><td>取中斷事件：中斷模式回傳事件狀態；POLL 模式永遠回傳 1，讓上層主迴圈兩模式共用。</td></tr>
+<tr><td><code>hal_interrupt_event_clear()</code></td><td>清除 EXTI 事件旗標。</td></tr>
+<tr><td><code>hal_interrupt_service_complete()</code></td><td>中斷服務完成通知（重新放行）。</td></tr>
+<tr><td><code>hal_interrupt_enable()</code></td><td>啟用 MCU 端中斷線。</td></tr>
+<tr><td><code>hal_active_interrupt_info()</code></td><td>保留介面，目前為空實作。</td></tr>
+</table>
+<p><code>PLUG_ENABLE_INT=0</code> 時，以上除 <code>event_take</code> 外皆為空操作，POLL 模式零成本。</p>
+
+<h3>2.4 暫存器與資料存取（SPI opcode 層）</h3>
+<p>這是 <code>hal.c</code> 唯一真正「懂 DM9051 協定」的部分：暫存器位址遮罩 <code>reg &amp; 0x7f</code>，讀 opcode <code>0x00</code>、寫 opcode <code>0x80</code>，SRAM 突發讀 <code>MRCMD 0x72</code>、突發寫 <code>MWCMD 0x78</code>，全程以 CS 包覆。</p>
+<table>
+<tr><th>函式</th><th>功用</th></tr>
+<tr><td><code>hal_read_register(reg)</code></td><td>讀一個晶片暫存器，回傳值。</td></tr>
+<tr><td><code>hal_write_register(reg, val)</code></td><td>寫一個晶片暫存器。</td></tr>
+<tr><td><code>hal_read_data(buf, len)</code></td><td>突發讀晶片 SRAM（RX 封包），位址自動遞增。</td></tr>
+<tr><td><code>hal_write_data(buf, len)</code></td><td>突發寫晶片 SRAM（TX 封包），位址自動遞增。</td></tr>
+</table>
+
+<h3>2.5 延遲服務（轉交終端層）</h3>
+<table>
+<tr><th>函式</th><th>功用</th></tr>
+<tr><td><code>hal_sw_delay_init()</code></td><td>軟體延遲初始化（含校正），由 <code>dm9051_probe()</code> 呼叫。</td></tr>
+<tr><td><code>hal_sw_delay_us(nus)</code> / <code>hal_sw_delay_ms(nms)</code></td><td>忙等待延遲，轉交 <code>hhal_sw_delay_*</code>。</td></tr>
+</table>
+
+<h2>3. 終端功能支持層（hhal_*）</h2>
+<p>終端層分兩半：<strong>本檔實作</strong>的是與 MCU 無關的軟體 tick/延遲校正；<strong>port/ 實作</strong>的是碰硬體的部分，<code>hal.c</code> 只呼叫不定義。</p>
+
+<h3>3.1 本檔實作：軟體 tick 與延遲校正</h3>
+<p>驅動不依賴 SysTick：<code>hhal_sw_tickcount()</code> 每次呼叫把累加器加上 <code>DRIVER_INCREASE_MODE_CARDI_RATIO</code>，累滿 <code>hal_tick_divisor</code> 就讓毫秒 tick（<code>hal_ticks</code>）加一。校正就是調 cardinality，讓固定次數的呼叫恰好跨約 1 tick，延遲因此在任何主頻下都準。</p>
+<table>
+<tr><th>函式</th><th>功用</th></tr>
+<tr><td><code>hhal_sw_tickcount()</code></td><td>推進並回傳毫秒 tick。所有延遲的時間基準。</td></tr>
+<tr><td><code>hhal_sw_delay_us(nus)</code> / <code>hhal_sw_delay_ms(nms)</code></td><td>以 tick 差忙等待；µs 版向上取整到 ms 粒度。</td></tr>
+<tr><td><code>hhal_sw_delay_preset()</code></td><td>快速校正：重複取樣直到 cardinality 收斂。</td></tr>
+<tr><td><code>hhal_sw_delay_setup()</code></td><td>正式校正並列印 power-on 資訊（start/end HALTicks、接受的 cardinality）。</td></tr>
+<tr><td><code>hhal_sw_delay_init()</code></td><td>preset → 等 300 ms → setup。啟動耗時主要在此，屬正常。</td></tr>
+</table>
+
+<h3>3.2 本檔實作：列印服務</h3>
+<table>
+<tr><th>函式</th><th>功用</th></tr>
+<tr><td><code>hal_drv_print(fmt, ...)</code></td><td>驅動除錯列印：<code>vsnprintf</code> 到 256 bytes 緩衝後逐字 <code>fputc(stdout)</code>，由 retarget 送 UART。</td></tr>
+<tr><td><code>hal_null_print(fmt, ...)</code></td><td>空列印：校正過程的診斷訊息走這裡，預設不輸出；改成轉交 <code>hal_drv_print</code> 即可看校正細節。</td></tr>
+</table>
+
+<h3>3.3 port/ 實作：硬體終端（hal.c 呼叫的對象）</h3>
+<table>
+<tr><th>群組</th><th>函式</th><th>說明</th></tr>
+<tr><td>SPI 傳輸</td><td><code>hhal_transport_initialize/info/configure_speed/busclk/divclk/print_speed</code>、<code>hhal_spi_cs_low/high</code>、<code>hhal_spi_transfer_byte/buffer</code></td><td>每顆 MCU 一支（如 <code>hhal_f413_spi1.c</code>），工程只能選一支。</td></tr>
+<tr><td>中斷</td><td><code>hhal_interrupt_initialize/event_take/event_clear/service_complete/enable</code></td><td>如 F413 的 <code>hhal_f413_int7.c</code>（PC7/EXINT7）。</td></tr>
+<tr><td>Reset</td><td><code>hhal_rst_initialize/hi/lo</code></td><td>如 <code>hhal_f413_rst8.c</code>（PB8）；無 GPIO reset 用 <code>hhal_mcu_rst_none.c</code>。</td></tr>
+</table>
+
+<div class="note">
+<strong>移植提醒</strong>
+<ul>
+<li>啟用中斷或 GPIO reset 只改 <code>dm9051_config.h</code> 的 <code>PLUG_*</code> 開關即可，hal.c 已 include config.h，全驅動一致。</li>
+<li><code>hal_tick_divisor</code> 是 external 符號（tick 校準除數），外部診斷程式可讀；<code>hal_interrupt_line</code> 已改 static。</li>
+<li>新 MCU 移植只需在 <code>port/</code> 實作 3.3 的 <code>hhal_*</code>，<code>hal.c</code> 不需修改。</li>
+</ul>
+</div>
+
+<footer>DM9051 HAL 功能指南 dm9051_u2612_r_12_2p（對應驅動 dm9051_u2611_r_12_2p）・Davicom Semiconductor</footer>
+</main>
+</body>
+</html>

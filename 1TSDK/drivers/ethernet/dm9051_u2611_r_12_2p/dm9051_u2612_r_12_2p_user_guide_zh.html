@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM9051 使用者指南 dm9051_u2612_r_12_2p</title>
+<style>
+  body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 0; color: #1a1a1a; line-height: 1.65; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 22px 56px; }
+  h1 { font-size: 1.55rem; margin-bottom: 4px; }
+  h2 { font-size: 1.15rem; margin-top: 34px; border-bottom: 2px solid #0b6e4f; padding-bottom: 4px; }
+  .sub { color: #555; margin-top: 0; }
+  pre { background: #f4f6f5; border: 1px solid #d8e0dc; border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92rem; }
+  th, td { border: 1px solid #d8e0dc; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef4f1; }
+  .note { background: #fff8e6; border-left: 4px solid #d9a400; padding: 10px 14px; margin: 14px 0; }
+  footer { color: #777; font-size: 0.85rem; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+<h1>DM9051 使用者指南</h1>
+<p class="sub">文件版次 <code>dm9051_u2612_r_12_2p</code>，對應驅動 <code>dm9051_u2611_r_12_2p</code>。本指南只介紹 <code>main()</code> 會用到的 API；完整說明見程式指南 <code>dm9051_u2612_r_12_2p_programming_guide_zh.html</code>。</p>
+
+<h2>1. 源檔結構</h2>
+<pre><code>core/
+├─ dm9051.c          1,380 行（晶片核心，10 章；暫存器表在第 1 章）
+├─ dm9051_config.c     80 行（純政策：預設值與 DM9051_LOG）
+├─ hal.c               354 行（傳輸抽象：SPI opcode、延遲校正）
+├─ dm9051.h             72 行（公開 API，含 PHC 宣告）← 應用程式只 include 這支
+├─ dm9051_config.h      87 行（使用者政策開關 PLUG_*）
+└─ dm9051_hal.h         60 行（core ↔ hal 合約）</code></pre>
+<p>編譯固定加入 <code>core/dm9051.c</code>、<code>core/dm9051_config.c</code>、<code>core/hal.c</code>，再依 MCU 從 <code>port/</code> 選一組傳輸（SPI）實作。Include 路徑需含 <code>core/</code> 與 <code>port/</code>。</p>
+
+<h2>2. main() 用到的 API</h2>
+<table>
+<tr><th>API</th><th>用途</th><th>回傳 / 注意</th></tr>
+<tr><td><code>void dm9051_spi_speed_conf(void)</code></td><td>調整 SPI 除頻（選用）</td><td>須在 <code>dm9051_conf()</code> 之前呼叫</td></tr>
+<tr><td><code>int dm9051_conf(void)</code></td><td>初始化平台傳輸/中斷/reset</td><td>0 = POLL、1 = INTERRUPT、2 = INTERRUPT_CLKOUT</td></tr>
+<tr><td><code>uint16_t dm9051_probe(void)</code></td><td>軟體延遲校正 + reset + 讀晶片 ID</td><td>正常應為 <code>0x9051</code>；含約 300 ms 校正，不要在迴圈反覆呼叫</td></tr>
+<tr><td><code>void dm9051_force_stop(void)</code></td><td>probe 失敗時依設定停住</td><td>也可改走自己的錯誤處理</td></tr>
+<tr><td><code>const uint8_t *dm9051_init(const uint8_t *adr)</code></td><td>完整初始化並啟動接收</td><td>回傳最終 MAC；傳入值有效用傳入值，否則用晶片 PAR/eFuse，皆無效回傳 <code>NULL</code> 且不啟動接收。MAC 不可為 multicast 或全零</td></tr>
+<tr><td><code>int dm9051_interrupt_get(void)</code></td><td>主迴圈收包閘門</td><td>POLL 模式永遠回傳 1；中斷模式每事件回傳 1 一次，兩模式共用同一主迴圈</td></tr>
+<tr><td><code>uint16_t dm9051_rx(uint8_t *buf)</code></td><td>收一個封包</td><td>回傳長度；0 = 無封包，或錯誤已自動復原。緩衝區至少 1518 bytes</td></tr>
+<tr><td><code>void dm9051_interrupt_reset(void)</code></td><td>收完後清除中斷事件</td><td>中斷模式必須呼叫；POLL 模式呼叫無妨</td></tr>
+<tr><td><code>void dm9051_tx(uint8_t *buf, uint16_t len)</code></td><td>送一個封包（通常由協定棧呼叫）</td><td>等待傳送完成，無狀態回傳</td></tr>
+<tr><td><code>uint16_t dm9051_status(void)</code></td><td>查連結狀態</td><td><code>dm9051_status() &amp; DM9051_STATUS_LINK_UP_MASK</code>（bit14）為真即 link up</td></tr>
+</table>
+
+<h2>3. main() 範例</h2>
+<pre><code>#include "dm9051.h"
+
+static uint8_t rx_buf[1518];
+static const uint8_t my_mac[6] = { 0x00, 0x60, 0x6E, 0x11, 0x22, 0x33 };
+
+int main(void)
+{
+    int mode;
+    uint16_t pid, len;
+    const uint8_t *mac;
+
+    dm9051_spi_speed_conf();          /* 1. (選用) SPI 除頻，須在 conf 前 */
+    mode = dm9051_conf();             /* 2. 設定：0=POLL, 1=INT, 2=INT_CLKOUT */
+
+    pid = dm9051_probe();             /* 3. 探測晶片 */
+    if (pid != 0x9051)
+        dm9051_force_stop();
+
+    mac = dm9051_init(my_mac);        /* 4. 初始化，啟動接收 */
+    if (mac == NULL)
+        while (1) { }                 /* MAC 無效 */
+
+    while (1) {                       /* 5. 主迴圈 */
+        if (dm9051_interrupt_get()) {
+            while ((len = dm9051_rx(rx_buf)) &gt; 0)
+                stack_input(rx_buf, len);   /* 交給協定棧 (uIP/lwIP) */
+            dm9051_interrupt_reset();
+        }
+        stack_periodic();             /* 協定棧定時工作，TX 經 dm9051_tx() */
+
+        /* 需要時查連結：
+           if (dm9051_status() &amp; DM9051_STATUS_LINK_UP_MASK) { link up } */
+    }
+}</code></pre>
+
+<div class="note">
+<strong>三個常見問題</strong>
+<ul>
+<li><code>probe</code> 不是 <code>0x9051</code>：先查 SPI 接線與 CS 腳位設定是否與板子一致。</li>
+<li><code>init</code> 回傳 <code>NULL</code>：傳入 MAC 無效（multicast/全零）且晶片 PAR 也無有效 MAC。</li>
+<li>沒有驅動 log：<code>DM9051_LOG</code> 在 <code>dm9051_config.c</code> 是空 stub，要看 log 請自行填 printf/UART。</li>
+</ul>
+</div>
+
+<footer>DM9051 使用者指南 dm9051_u2612_r_12_2p（對應驅動 dm9051_u2611_r_12_2p）・Davicom Semiconductor</footer>
+</main>
+</body>
+</html>

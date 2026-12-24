@@ -1,0 +1,60 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" style="padding:0px;">
+<head>
+	<title></title>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<link rel="stylesheet" type="text/css" href="style2.css" />
+</head>
+
+<style>
+	html { overflow-x:hidden; }
+</style>	
+
+<script type="text/javascript" language="JavaScript">
+function CheckRestart(myForm)
+{
+	var answer = confirm("Are you sure to do this?");
+	if(answer == false)
+	{
+		document.defaultform.restore.value = 0;
+		document.defaultform.rst.value = 0;
+		alert("Operate have been cancelled.");
+	}
+	else
+	{
+		document.defaultform.restore.value = 1;
+		document.defaultform.rst.value = 1;
+		top.location = "/index.shtml";
+	}
+}
+	
+</script>
+
+<body >
+	<form method="get" name="defaultform">
+		<div class="top_content" style="height:auto">		
+			<div class="top">
+				<p>Administration</p>
+			</div>
+			
+			<table width="100%" border="0" cellpadding="2" cellspacing="2">
+				<tbody>
+					<tr>
+						<td width="50%" bgcolor="#FFFFFF" class="gr">Restore Setup </td>
+						<td>
+							<button class="button" type="submit" name="restore" value="restore" onClick="return CheckRestart(document.defaultform);">Restore&nbsp;&nbsp;Setup</button>
+						</td>	
+					</tr>
+
+					<tr>
+						<td width="50%" bgcolor="#FFFFFF" class="gr">Restart Module </td>
+						<td>
+							<button class="button" type="submit" name="rst" value="rst" onClick="return CheckRestart(document.defaultform);">Restart&nbsp;Module</button>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</form>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b6e4f"/></marker></defs>
+  <rect x="0" y="0" width="760" height="340" fill="#ffffff"/>
+  <rect x="120" y="18" width="420" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="330" y="41" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">dm9051.c（晶片核心）</text>
+  <text x="330" y="60" text-anchor="middle" font-size="12" fill="#555">暫存器 / MAC / RX / TX</text>
+  <line x1="330" y1="70" x2="330" y2="108" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="94" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">hal_read/write_*</text>
+  <text x="520" y="94" font-size="13" fill="#333">← core/hal.c，SPI opcode 層</text>
+  <rect x="120" y="112" width="420" height="52" rx="8" fill="#fff4e0" stroke="#d9a400" stroke-width="2"/>
+  <text x="330" y="135" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">core/hal.c（中間抽象層）</text>
+  <text x="330" y="154" text-anchor="middle" font-size="12" fill="#555">hal_read/write_register、hal_read/write_data</text>
+  <line x1="330" y1="164" x2="330" y2="202" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="188" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">hhal_spi_cs_* / transfer_*</text>
+  <text x="520" y="188" font-size="13" fill="#333">← dm9051_port.h 合約</text>
+  <rect x="170" y="206" width="320" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="330" y="229" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">hhal_f413_spi1.c（本檔）</text>
+  <text x="330" y="248" text-anchor="middle" font-size="12" fill="#555">終端功能支持層：硬體 SPI1 實作</text>
+  <line x1="330" y1="258" x2="330" y2="286" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="342" y="277" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f"></text>
+  <text x="520" y="277" font-size="13" fill="#333"></text>
+  <rect x="120" y="290" width="420" height="52" rx="8" fill="#e8eef7" stroke="#3a5a8c" stroke-width="2"/>
+  <text x="330" y="313" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">AT32F413 SPI1</text>
+  <text x="330" y="332" text-anchor="middle" font-size="12" fill="#555">SCK=PA5、MISO=PA6、MOSI=PA7、CS=PA4 或 PA15</text>
+</svg>

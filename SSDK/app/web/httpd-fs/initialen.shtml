@@ -1,0 +1,36 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" style="padding:0px;">
+<head>
+	<title></title>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<link rel="stylesheet" type="text/css" href="style2.css" />
+	<meta http-equiv="refresh" content="3">
+</head>
+
+<style>
+	html { overflow-x:hidden; }
+</style>
+
+<body>
+	<form method="get" name="cur_status">
+
+		<div class="top_content" style="width：auto; height:auto">
+			<div class="top">
+			<p>current status</p>
+			</div>
+			
+				<table width="100%" border="0" bordercolor="#CCCCCC">
+					<td height="18" width="30%" class="gr"><div align="right"> Module Name：</div></td>
+						<td width="70%"><div align="left"><b>
+							</select>   STM32 UART to Ethernet IoT Module   
+						</td>
+					</tr>
+					</tr>
+				%! current-stats	 
+				</table>
+			</div>
+		</div>
+	</form>
+</body>
+
+</html>
