@@ -84,7 +84,7 @@
 <h3>2.1 平台生命週期</h3>
 <table>
 <tr><th>函式</th><th>功用</th></tr>
-<tr><td><code>hal_platform_initialize()</code></td><td>依序初始化：GPIO reset（若 <code>DMPLUG_GPIO_RESET</code>）→ SPI 傳輸 → 中斷（若 <code>DMPLUG_INT</code>，EXINT 線號存入 <code>hal_interrupt_line</code>）。由 <code>dm9051_conf()</code> 呼叫。</td></tr>
+<tr><td><code>hal_platform_initialize()</code></td><td>依序初始化：GPIO reset（若 <code>PLUG_GPIO_RESET</code>）→ SPI 傳輸 → 中斷（若 <code>PLUG_ENABLE_INT</code>，EXINT 線號存入 <code>hal_interrupt_line</code>）。由 <code>dm9051_conf()</code> 呼叫。</td></tr>
 <tr><td><code>hal_platform_reset()</code></td><td>硬體 reset 脈衝：RST 拉低 500 µs → 拉高 → 等 250 µs。未啟用 GPIO reset 時為空操作。由 <code>dm9051_probe()</code> 呼叫。</td></tr>
 </table>
 
@@ -106,7 +106,7 @@
 <tr><td><code>hal_interrupt_enable()</code></td><td>啟用 MCU 端中斷線。</td></tr>
 <tr><td><code>hal_active_interrupt_info()</code></td><td>保留介面，目前為空實作。</td></tr>
 </table>
-<p>未定義 <code>DMPLUG_INT</code> 時，以上除 <code>event_take</code> 外皆為空操作，POLL 模式零成本。</p>
+<p><code>PLUG_ENABLE_INT=0</code> 時，以上除 <code>event_take</code> 外皆為空操作，POLL 模式零成本。</p>
 
 <h3>2.4 暫存器與資料存取（SPI opcode 層）</h3>
 <p>這是 <code>hal.c</code> 唯一真正「懂 DM9051 協定」的部分：暫存器位址遮罩 <code>reg &amp; 0x7f</code>，讀 opcode <code>0x00</code>、寫 opcode <code>0x80</code>，SRAM 突發讀 <code>MRCMD 0x72</code>、突發寫 <code>MWCMD 0x78</code>，全程以 CS 包覆。</p>

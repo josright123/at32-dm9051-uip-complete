@@ -39,7 +39,7 @@
   <text x="330" y="135" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">hal_platform_reset()</text>
   <text x="330" y="154" text-anchor="middle" font-size="12" fill="#555">core/hal.c 中間抽象層</text>
   <line x1="330" y1="164" x2="330" y2="202" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
-  <text x="342" y="188" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">DMPLUG_GPIO_RESET</text>
+  <text x="342" y="188" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">PLUG_GPIO_RESET</text>
   <text x="520" y="188" font-size="13" fill="#333">← 啟用時才走 GPIO reset</text>
   <rect x="120" y="206" width="420" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
   <text x="330" y="229" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">hhal_f413_rst8.c（本檔）</text>
@@ -115,7 +115,7 @@ probe:  hhal_rst_lo() ── 500 µs ── hhal_rst_hi() ── 250 µs ── 
 <div class="note">
 <strong>啟用條件（兩邊要一致）</strong>
 <ul>
-<li><code>dm9051_config.h</code> 取消註解 <code>PLUG_GPIO_RESET</code>，且專案 preprocessor 定義 <code>DMPLUG_GPIO_RESET</code>；只改一邊，reset 會靜默失效（編譯不報錯）。</li>
+<li><code>dm9051_config.h</code> <code>PLUG_GPIO_RESET</code> 設 1，且專案 preprocessor 定義 <code>PLUG_GPIO_RESET</code>；只改一邊，reset 會靜默失效（編譯不報錯）。</li>
 <li>未啟用時本檔函式不會被呼叫，可不加入工程；加入也無副作用，但與 <code>hhal_mcu_rst_none.c</code> 同時加入會重複定義。</li>
 <li>換 reset 腳位時，GPIOB 時鐘（<code>CRM_GPIOB_PERIPH_CLOCK</code>）要跟著換到對應 port。</li>
 </ul>

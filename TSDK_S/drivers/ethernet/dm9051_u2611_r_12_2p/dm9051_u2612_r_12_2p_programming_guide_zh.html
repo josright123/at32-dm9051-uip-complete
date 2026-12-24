@@ -133,18 +133,16 @@
       <div><dt>文件版次 (Guide Version)</dt><dd><code>dm9051_u2612_r_12_2p</code></dd></div>
       <div><dt>對應驅動 (Driver Version)</dt><dd><code>dm9051_u2611_r_12_2p</code></dd></div>
       <div><dt>同步日期 (Sync Date)</dt><dd>2026-12-23</dd></div>
-      <div><dt>前版文件 (Previous Guide)</dt><dd><code>dm9051_u2603_r_12_1p</code></dd></div>
     </dl>
   </div>
 </header>
 
 <main>
-  <p>本指南旨在協助開發人員將 <strong>DM9051 乙太網路控制器</strong>驅動程式順利整合至各類 MCU 應用程式中。本版已依目前驅動 <code>dm9051_u2611_r_12_2p</code>（<code>core/</code> + <code>port/ahb1/</code> 結構）全面同步：文件版次為 <code>u2612</code>、驅動版次為 <code>u2611_r_12_2p</code>，兩者分開標示，<strong>驅動本身並未更名</strong>。驅動內 <code>dm9051_config.h</code> 的版本字串為 <code>dm9051_support_date = "dm9051_u2611"</code>、<code>dm9051_release_num = "r_12_2p"</code>；<code>dm9051.c</code> 檔頭標示 V1.6.1、2025-02-27、Joseph CHANG、Davicom。</p>
+  <p>本指南旨在協助開發人員將 <strong>DM9051 乙太網路控制器</strong>驅動程式順利整合至各類 MCU 應用程式中。對應驅動 <code>dm9051_u2611_r_12_2p</code>（<code>core/</code> + <code>port/ahb1/</code> 結構）。驅動內 <code>dm9051_config.h</code> 的版本字串為 <code>DM9051_SUPPORT_DATE = "dm9051_u2611"</code>、<code>DM9051_RELEASE_NUM = "r_12_2p"</code>；<code>dm9051.c</code> 檔頭標示 V1.6.1、2025-02-27、Joseph CHANG、Davicom。</p>
 
   <nav class="toc" aria-label="目錄">
     <h2>目錄 (Contents)</h2>
     <ol>
-      <li><a href="#sync">本版同步摘要</a></li>
       <li><a href="#arch">架構概述</a></li>
       <li><a href="#files">檔案結構與選檔</a></li>
       <li><a href="#config">設定 (Configuration)</a></li>
@@ -153,30 +151,11 @@
       <li><a href="#port">HAL / Port 移植合約</a></li>
       <li><a href="#checklist">整合檢查清單</a></li>
       <li><a href="#trouble">疑難排解與已知限制</a></li>
-      <li><a href="#appendix">附錄：舊 → 新名稱對照</a></li>
     </ol>
   </nav>
 
-  <section id="sync">
-    <h2>1. 本版同步摘要 (What Changed)</h2>
-    <p>相較前版 <code>dm9051_u2603_r_12_1p</code>，目前驅動的主要差異如下。舊名稱的完整對照見<a href="#appendix">附錄</a>。</p>
-    <ul>
-      <li><strong><code>dm_ticks.c</code> 已移除。</strong>軟體延遲與 tick 校正改由 <code>core/hal.c</code> 提供（<code>hal_sw_delay_init</code> / <code>hal_sw_delay_us</code> / <code>hal_sw_delay_ms</code>，校正邏輯在 <code>hal.c</code> 內以 <code>hhal_sw_tickcount</code> 計數）。</li>
-      <li><strong><code>dm9051_link_update</code> 已移除。</strong>連結狀態改以 <code>dm9051_status()</code> 配合遮罩 <code>DM9051_STATUS_LINK_UP_MASK</code>（<code>1 &lt;&lt; 14</code>）判斷；接收就緒可查 <code>dm9051_rx_rdy_reg()</code>。</li>
-      <li><strong>HAL 函式更名：</strong><code>hal_read_reg</code> / <code>hal_write_reg</code> → <code>hal_read_register</code> / <code>hal_write_register</code>；<code>hal_read_mem</code> / <code>hal_write_mem</code> → <code>hal_read_data</code> / <code>hal_write_data</code>。</li>
-      <li><strong>Port 函式改為 <code>hhal_*</code> 前綴：</strong><code>hal_spi_initialize</code> → <code>hhal_transport_initialize</code>；<code>hal_stdpin_lo</code> / <code>hal_stdpin_hi</code> → <code>hhal_spi_cs_low</code> / <code>hhal_spi_cs_high</code>；<code>hal_transfer_spi_byte</code> / <code>hal_transfer_spi_buffer</code> → <code>hhal_spi_transfer_byte</code> / <code>hhal_spi_transfer_buffer</code>；<code>hal_int_initialize</code> → <code>hhal_interrupt_initialize</code>；<code>hal_enable_mcu_irq</code> → <code>hhal_interrupt_enable</code>。ISR 名稱依平台為 <code>EXINT9_5_IRQHandler</code>（AT32）/ <code>EXTI9_5_IRQHandler</code>（MH2203）。</li>
-      <li><strong>新增設定層與標頭檔：</strong><code>dm9051_config.c</code> / <code>dm9051_config.h</code>、公開標頭 <code>dm9051.h</code>（含 PHC 宣告）、<code>dm9051_hal.h</code>、<code>port/dm9051_port.h</code>。core 只剩 3 個 header（第 7 期縮減；暫存器表併入 <code>dm9051.c</code>）。</li>
-      <li><strong>AT32F403A 中斷檔已提供：</strong><code>hhal_f403a_int7.c</code>（前版註記「尚未提供」，本版已具備）。</li>
-      <li><strong>新增 Port 檔案：</strong>bitbang 傳輸（AT32F413、MH2203）、MH2203 SPI1 DMA（<code>hhal_mh2203_spi1_dma.c</code>）、GPIO reset 檔 <code>hhal_f413_rst8.c</code>（PB8）、<code>hhal_mh2203_rst7.c</code>，以及不使用 GPIO reset 時的 <code>hhal_mcu_rst_none.c</code>。</li>
-    </ul>
-    <div class="callout">
-      <p class="callout-title">核心已合併為單一 dm9051.c（2026-12-23 第 1～5 期）</p>
-      <p>原 <code>dm9051.c</code> + <code>dm9051_init.c</code> + <code>dm9051_rx.c</code> 已合併為單一 <code>core/dm9051.c</code>（1,380 行，10 章：暫存器表/私有狀態、暫存器/PHY、生命週期、MAC、初始化、PHC/PTP、RX、TX、中斷/IGMP、公開 API），core 私有函式已 <code>static</code> 化（內部前綴 <code>cspi_*</code>）。第 6 期把 config 的晶片行為邏輯（暫存器設定、中斷、IGMP、SPI 速度）全搬入 <code>dm9051.c</code>，<code>dm9051_config.c</code> 只剩 80 行純政策；第 7 期刪除 <code>dm9051_internal.h</code>、<code>dm9051_registers.h</code>、<code>dm9051_phc.h</code>，core 只剩 <code>dm9051.h</code>、<code>dm9051_config.h</code>、<code>dm9051_hal.h</code> 三個 header。HSDK 與 TSDK_S 兩份驅動副本已同步此格局並通過 Rebuild/上板驗證；舊 init/rx 檔案已封存於 <code>core_backup_20261223/</code>，<strong>不要再加入工程編譯</strong>。</p>
-    </div>
-  </section>
-
   <section id="arch">
-    <h2>2. 架構概述 (Architecture Overview)</h2>
+    <h2>1. 架構概述 (Architecture Overview)</h2>
     <p>驅動程式整體分層架構如下：</p>
 <pre><code>+-------------------------------------------------------+
 |  應用層 (Application)  uIP / lwIP / 自行實作協定棧     |
@@ -202,9 +181,9 @@
   </section>
 
   <section id="files">
-    <h2>3. 檔案結構與選檔 (Core Files &amp; File Selection)</h2>
+    <h2>2. 檔案結構與選檔 (Core Files &amp; File Selection)</h2>
 
-    <h3>3.1 核心檔案說明 (Core Files)</h3>
+    <h3>2.1 核心檔案說明 (Core Files)</h3>
     <table>
       <thead><tr><th>檔案</th><th>職責</th></tr></thead>
       <tbody>
@@ -217,7 +196,7 @@
       </tbody>
     </table>
 
-    <h3>3.2 選檔矩陣 (File Selection)</h3>
+    <h3>2.2 選檔矩陣 (File Selection)</h3>
     <p><strong>永遠編譯：</strong><code>core/dm9051.c</code>、<code>core/dm9051_config.c</code>、<code>core/hal.c</code>（舊 <code>dm9051_init.c</code> / <code>dm9051_rx.c</code> 已併入 <code>dm9051.c</code>，勿再加入）。Include 路徑需包含 <code>core/</code>、<code>port/</code> 與 MCU BSP 標頭路徑。</p>
     <p>另外依平台<strong>恰選一支</strong>傳輸檔、<strong>至多一支</strong>中斷檔、<strong>恰選一支</strong> reset 檔（或 <code>rst_none</code>）：</p>
     <table>
@@ -248,15 +227,15 @@
       <ul>
         <li>同時加入兩支傳輸/中斷/reset 檔會造成 <strong>duplicate symbol</strong> 連結錯誤。</li>
         <li>部分 port 檔會 include 套件外的 BSP/外部標頭（<code>at32f413.h</code>、<code>at32f403a_407_board.h</code>、<code>mh22xx.h</code>、<code>hhhal_*_spi_speed_print.h</code>、<code>hhal_mh2203_bitbang_macro.h</code>、<code>developer_conf.h</code>），專案 include 路徑必須能提供這些檔案。</li>
-        <li>非 AT32F413 SPI1 的傳輸檔有 <code>hhal_busclk</code> 命名不一致問題，連結前需處理，見 7.3。</li>
+        <li>非 AT32F413 SPI1 的傳輸檔有 <code>hhal_busclk</code> 命名不一致問題，連結前需處理，見 6.3。</li>
       </ul>
     </div>
   </section>
 
   <section id="config">
-    <h2>4. 設定 (Configuration)</h2>
+    <h2>3. 設定 (Configuration)</h2>
 
-    <h3>4.1 PLUG 開關 (dm9051_config.h)</h3>
+    <h3>3.1 PLUG 開關 (dm9051_config.h)</h3>
     <table>
       <thead><tr><th>開關</th><th>目前狀態</th><th>作用</th></tr></thead>
       <tbody>
@@ -267,9 +246,9 @@
       </tbody>
     </table>
 
-    <p>開關為值式（1=開、0=關），全驅動檔案都 include <code>dm9051_config.h</code>（含 <code>hal.c</code>），改一個值即全同步；舊版 PLUG→DMPLUG 雙層衍生與一致性陷阱已消除。<code>PLUG_INT_CLKOUT=1</code> 而 <code>PLUG_ENABLE_INT=0</code> 會被 <code>#error</code> 擋下。</p>
+    <p>開關為值式（1=開、0=關），全驅動檔案都 include <code>dm9051_config.h</code>（含 <code>hal.c</code>），改一個值即全同步。<code>PLUG_INT_CLKOUT=1</code> 而 <code>PLUG_ENABLE_INT=0</code> 會被 <code>#error</code> 擋下。</p>
 
-    <h3>4.2 Instance 預設值 (dm9051_config.c)</h3>
+    <h3>3.2 Instance 預設值 (dm9051_config.c)</h3>
     <table>
       <thead><tr><th>欄位</th><th>預設</th><th>說明</th></tr></thead>
       <tbody>
@@ -283,10 +262,10 @@
   </section>
 
   <section id="api">
-    <h2>5. 公開 API (Public API, dm9051.h)</h2>
+    <h2>4. 公開 API (Public API, dm9051.h)</h2>
     <p>以下為 <code>dm9051.h</code> 公開 API 的語意說明。應用程式只應呼叫這一層。</p>
 
-    <h3>5.1 資訊與 SPI 速度 (Info &amp; Speed)</h3>
+    <h3>4.1 資訊與 SPI 速度 (Info &amp; Speed)</h3>
     <table>
       <thead><tr><th>函式</th><th>說明</th></tr></thead>
       <tbody>
@@ -298,7 +277,7 @@
       </tbody>
     </table>
 
-    <h3>5.2 生命週期 (Lifecycle)</h3>
+    <h3>4.2 生命週期 (Lifecycle)</h3>
     <table>
       <thead><tr><th>函式</th><th>回傳 / 語意</th></tr></thead>
       <tbody>
@@ -311,7 +290,7 @@
       </tbody>
     </table>
 
-    <h3>5.3 資料收送與狀態 (I/O, MAC, Link, Interrupt)</h3>
+    <h3>4.3 資料收送與狀態 (I/O, MAC, Link, Interrupt)</h3>
     <table>
       <thead><tr><th>函式</th><th>回傳 / 語意</th></tr></thead>
       <tbody>
@@ -328,19 +307,15 @@
       </tbody>
     </table>
 
-    <h3>5.4 未實作 API 的處置 (Formerly Declared, Now Removed/Implemented)</h3>
-    <div class="callout">
-      <p class="callout-title">第 4 期清理結果</p>
-      <ul>
-        <li><code>dm9051_phy_write</code>：<strong>已實作</strong>（wrapper 到內部 <code>dm9051_cspi_phy_write</code>），可正常呼叫。</li>
-        <li><code>dm9051_read_regs_info</code>、<code>dm9006_asked_current_duration</code>、<code>dm9006_capture_poll</code>：宣告已自 <code>dm9051.h</code> 移除。</li>
-        <li><code>phc_ptptime_settime</code>：仍未實作，宣告已移除（PHC 宣告現位於 <code>dm9051.h</code>）；<code>phc_ptptime_gettime</code> 有實作。</li>
-      </ul>
-    </div>
+    <h3>4.4 PHC 與 PHY</h3>
+    <ul>
+      <li><code>dm9051_phy_write</code> 可正常呼叫。</li>
+      <li><code>phc_ptptime_gettime</code> 有實作；<code>phc_ptptime_settime</code> 未提供。</li>
+    </ul>
   </section>
 
   <section id="startup">
-    <h2>6. 啟動流程與範例 (Startup Flow &amp; Example)</h2>
+    <h2>5. 啟動流程與範例 (Startup Flow &amp; Example)</h2>
     <p>標準啟動順序：<code>dm9051_spi_speed_conf()</code>（選用）→ <code>dm9051_conf()</code> → <code>dm9051_probe()</code>（確認 <code>0x9051</code>）→ <code>dm9051_init(mac)</code>（確認回傳非 NULL）→ 主迴圈收送。Polling 與中斷模式可共用同一主迴圈：polling 時 <code>dm9051_interrupt_get()</code> 永遠回傳 1，中斷時每個事件回傳 1 一次。</p>
 <pre><code><span class="cm">/* 應用程式範例：stack_input() / stack_periodic() 為協定棧（uIP/lwIP）側的函式 */</span>
 #include "dm9051.h"
@@ -395,13 +370,13 @@ int main(void)
   </section>
 
   <section id="port">
-    <h2>7. HAL / Port 移植合約 (HAL &amp; Port Contract)</h2>
+    <h2>6. HAL / Port 移植合約 (HAL &amp; Port Contract)</h2>
     <p>為了使驅動程式在您的 MCU 平台上運作，port 層必須依 <code>port/dm9051_port.h</code> 實作 <code>hhal_*</code> 函式；<code>hal_*</code> 函式已由 <code>core/hal.c</code> 提供，<strong>應用程式與 port 都不需要實作 <code>hal_*</code></strong>。</p>
 
-    <h3>7.1 hal.c 已提供 (Provided by hal.c)</h3>
+    <h3>6.1 hal.c 已提供 (Provided by hal.c)</h3>
     <p><code>hal_platform_initialize</code> / <code>hal_platform_reset</code>、<code>hal_read_register</code> / <code>hal_write_register</code>、<code>hal_read_data</code> / <code>hal_write_data</code>、<code>hal_transport_info</code> / <code>hal_transport_configure_speed</code> / <code>hal_transport_busclk</code> / <code>hal_transport_divclk</code> / <code>hal_transport_print_speed</code>、<code>hal_active_interrupt_info</code>（空實作）、<code>hal_interrupt_event_take</code> / <code>hal_interrupt_event_clear</code> / <code>hal_interrupt_service_complete</code> / <code>hal_interrupt_enable</code>、<code>hal_sw_delay_init</code> / <code>hal_sw_delay_us</code> / <code>hal_sw_delay_ms</code>、<code>hal_sw_tickcount</code>。</p>
 
-    <h3>7.2 Port 必須實作 (hhal_* Contract)</h3>
+    <h3>6.2 Port 必須實作 (hhal_* Contract)</h3>
     <table>
       <thead><tr><th>類別</th><th>函式</th><th>說明</th></tr></thead>
       <tbody>
@@ -418,7 +393,7 @@ int main(void)
       <p><code>hhal_sw_delay_init</code> / <code>preset</code> / <code>setup</code> / <code>us</code> / <code>ms</code> 與 <code>hhal_sw_tickcount</code> 雖宣告於 <code>dm9051_port.h</code>，但實際<strong>實作在 <code>hal.c</code></strong>，port 檔不可再定義，否則 duplicate symbol。另外 <code>hhal_hw_delay_*</code> 只有宣告、套件內無實作，目前 <code>hal.c</code> 路徑也未使用。</p>
     </div>
 
-    <h3>7.3 AT32F413 SPI1 細節與已知命名不一致</h3>
+    <h3>6.3 AT32F413 SPI1 細節與已知命名不一致</h3>
     <ul>
       <li><strong>接腳：</strong>SCK = PA5、MISO = PA6、MOSI = PA7；CS 由巨集 <code>SPI1_CS_SEL</code> 選擇，<strong>預設 PA4，另有 PA15 選項</strong>。上板前請確認巨集選擇與實際接線一致——板子若接 PA15 而程式用預設 PA4，<code>probe</code> 會讀不到晶片。</li>
       <li><strong>SPI 參數：</strong>CPOL = 0、CPHA = 0（1EDGE）、MSB first、8-bit；除頻預設 <code>SPI_MCLK_DIV_4</code>（依註解，APB2 100 MHz → 25 MHz）。</li>
@@ -439,7 +414,7 @@ int main(void)
   </section>
 
   <section id="checklist">
-    <h2>8. 整合檢查清單 (Integration Checklist)</h2>
+    <h2>7. 整合檢查清單 (Integration Checklist)</h2>
     <p>完成移植後，請照以下順序進行檢查與驗證，每一步都有可核對的預期值：</p>
     <table>
       <thead><tr><th>步驟</th><th>檢查項目</th><th>關鍵函式 / 設定參考</th><th>預期結果</th></tr></thead>
@@ -460,7 +435,7 @@ int main(void)
   </section>
 
   <section id="trouble">
-    <h2>9. 疑難排解與已知限制 (Troubleshooting &amp; Known Limits)</h2>
+    <h2>8. 疑難排解與已知限制 (Troubleshooting &amp; Known Limits)</h2>
     <table>
       <thead><tr><th>症狀</th><th>可能原因與處理</th></tr></thead>
       <tbody>
@@ -468,41 +443,19 @@ int main(void)
         <tr><td><code>init</code> 回傳 NULL</td><td>傳入 MAC 無效（multicast bit 已設或全零），且晶片 PAR 也無效。換一個合法 unicast MAC 傳入。</td></tr>
         <tr><td>沒有任何 log 輸出</td><td><code>DM9051_LOG</code> 在 <code>dm9051_config.c</code> 是<strong>空 stub</strong>；需自行實作（printf / UART）才看得到驅動 log。<code>hal_drv_print</code> 使用 printf。</td></tr>
         <tr><td>Link bit 永遠不設</td><td>檢查網路線/PHY；<code>status</code> 高位元組是 NSR，連結遮罩為 bit14（<code>DM9051_STATUS_LINK_UP_MASK</code>）。</td></tr>
-        <tr><td>中斷模式 RX 永遠為 0</td><td><code>PLUG_ENABLE_INT</code> 未設 1（4.1）、IMR 模式、ISR line/腳位，或處理後未呼叫 <code>dm9051_interrupt_reset()</code>。</td></tr>
+        <tr><td>中斷模式 RX 永遠為 0</td><td><code>PLUG_ENABLE_INT</code> 未設 1（3.1）、IMR 模式、ISR line/腳位，或處理後未呼叫 <code>dm9051_interrupt_reset()</code>。</td></tr>
         <tr><td>Duplicate symbol</td><td>選了兩支傳輸/中斷/reset 檔，或 port 檔重複定義 <code>hhal_sw_delay_*</code>（已在 <code>hal.c</code> 實作）。</td></tr>
-        <tr><td>Undefined <code>hhal_transport_busclk</code></td><td>port 傳輸檔仍用舊名 <code>hhal_busclk</code>，更名或加 wrapper（7.3）。</td></tr>
-        <tr><td>Undefined symbol（舊 API）</td><td>呼叫了第 4 期已移除宣告的 API（5.4），改用現行 API 或自行補實作。</td></tr>
+        <tr><td>Undefined <code>hhal_transport_busclk</code></td><td>port 傳輸檔用 <code>hhal_busclk</code> 名稱，更名或加 wrapper（6.3）。</td></tr>
         <tr><td><code>dm9051_info</code> 版本字串異常</td><td>版本字串由 <code>__FILE__</code> 路徑解析，依賴建置路徑含有 <code>_v…</code> 樣式；路徑不符時字串可能不正確，不影響功能。</td></tr>
       </tbody>
     </table>
-    <p><strong>已知限制彙整：</strong><code>dm9051_setup_random</code> 為 deprecated alias、不產生隨機 MAC（請用 <code>dm9051_setup_mac</code>）；<code>force_mode_10m</code> 欄位目前無作用；<code>DM9051_LOG</code> 為空 stub；<code>phc_ptptime_settime</code> 未實作（宣告已移除）；非 F413 SPI1 傳輸檔有 busclk 命名不一致；<code>PLUG_*</code>/<code>DMPLUG_*</code> 需雙邊定義；core 已合併為單一 <code>dm9051.c</code>（HSDK/TSDK_S 同步，待上板驗證）。</p>
+    <p><strong>已知限制彙整：</strong><code>dm9051_setup_random</code> 不產生隨機 MAC（請用 <code>dm9051_setup_mac</code>）；<code>DM9051_LOG</code> 為空 stub；<code>phc_ptptime_settime</code> 未提供；非 F413 SPI1 傳輸檔有 busclk 命名不一致。</p>
   </section>
 
-  <section id="appendix">
-    <h2>附錄：舊 → 新名稱對照 (Old → New Mapping)</h2>
-    <p>由前版 <code>dm9051_u2603_r_12_1p</code> 遷移時，依下表更新呼叫與選檔：</p>
-    <table>
-      <thead><tr><th>舊（u2603_r_12_1p）</th><th>新（u2611_r_12_2p 驅動）</th></tr></thead>
-      <tbody>
-        <tr><td><code>dm_ticks.c</code></td><td>已移除；軟體延遲/tick 校正在 <code>core/hal.c</code>（<code>hal_sw_delay_*</code>）</td></tr>
-        <tr><td><code>dm9051_link_update</code></td><td>已移除；用 <code>dm9051_status()</code> + <code>DM9051_STATUS_LINK_UP_MASK</code>、<code>dm9051_rx_rdy_reg()</code></td></tr>
-        <tr><td><code>hal_read_reg</code> / <code>hal_write_reg</code></td><td><code>hal_read_register</code> / <code>hal_write_register</code></td></tr>
-        <tr><td><code>hal_read_mem</code> / <code>hal_write_mem</code></td><td><code>hal_read_data</code> / <code>hal_write_data</code></td></tr>
-        <tr><td><code>hal_spi_initialize</code></td><td><code>hhal_transport_initialize</code></td></tr>
-        <tr><td><code>hal_stdpin_lo</code> / <code>hal_stdpin_hi</code></td><td><code>hhal_spi_cs_low</code> / <code>hhal_spi_cs_high</code></td></tr>
-        <tr><td><code>hal_transfer_spi_byte</code> / <code>hal_transfer_spi_buffer</code></td><td><code>hhal_spi_transfer_byte</code> / <code>hhal_spi_transfer_buffer</code></td></tr>
-        <tr><td><code>hal_int_initialize</code></td><td><code>hhal_interrupt_initialize</code></td></tr>
-        <tr><td><code>hal_enable_mcu_irq</code></td><td><code>hhal_interrupt_enable</code></td></tr>
-        <tr><td><code>EXTI9_5_IRQHandler</code>（一律）</td><td>AT32：<code>EXINT9_5_IRQHandler</code>；MH2203：<code>EXTI9_5_IRQHandler</code></td></tr>
-        <tr><td><code>hhal_f403a_int7.c</code>「尚未提供」</td><td>已提供</td></tr>
-        <tr><td>（無）</td><td>新增 <code>dm9051_config.c/.h</code>、<code>dm9051.h</code>（init/rx 與暫存器表已併入 <code>dm9051.c</code>）、<code>dm9051_hal.h</code>、<code>port/dm9051_port.h</code>、bitbang / DMA / rst port 檔</td></tr>
-      </tbody>
-    </table>
-  </section>
 </main>
 
 <footer>
-  <p>DM9051 驅動程式開發與整合指南 · 文件版次 <code>dm9051_u2612_r_12_2p</code> · 對應驅動 <code>dm9051_u2611_r_12_2p</code> · 同步日期 2026-12-23。前版文件 <code>dm9051_u2603_r_12_1p</code> 中與現行驅動不符的內容（<code>dm_ticks.c</code>、<code>dm9051_link_update</code>、舊 HAL/Port 名稱等）已於本版更新，詳見附錄對照表。</p>
+  <p>DM9051 驅動程式開發與整合指南 · 文件版次 <code>dm9051_u2612_r_12_2p</code> · 對應驅動 <code>dm9051_u2611_r_12_2p</code></p>
 </footer>
 
 </body>

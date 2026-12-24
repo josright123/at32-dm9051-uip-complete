@@ -13,9 +13,6 @@
   .sub { color: #555; margin-top: 0; }
   pre { background: #f4f6f5; border: 1px solid #d8e0dc; border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
   code { font-family: Consolas, "Courier New", monospace; }
-  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92rem; }
-  th, td { border: 1px solid #d8e0dc; padding: 7px 10px; text-align: left; vertical-align: top; }
-  th { background: #eef4f1; }
   .note { background: #fff8e6; border-left: 4px solid #d9a400; padding: 10px 14px; margin: 14px 0; }
   footer { color: #777; font-size: 0.85rem; margin-top: 40px; }
 </style>
@@ -34,16 +31,16 @@
   <text x="330" y="60" text-anchor="middle" font-size="12" fill="#555">init / RX / TX / 中斷讀取政策</text>
   <line x1="330" y1="70" x2="330" y2="108" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
   <text x="342" y="94" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">dm9051_policy →</text>
-  <text x="520" y="94" font-size="13" fill="#333">← 政策實例指標</text>
+  <text x="520" y="94" font-size="13" fill="#333">← const 政策物件</text>
   <rect x="120" y="112" width="420" height="52" rx="8" fill="#fff4e0" stroke="#d9a400" stroke-width="2"/>
   <text x="330" y="135" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">core/dm9051_config.c（本檔）</text>
   <text x="330" y="154" text-anchor="middle" font-size="12" fill="#555">純政策：預設值、版本、模式查詢、LOG</text>
   <line x1="330" y1="164" x2="330" y2="202" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
-  <text x="342" y="188" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">PLUG_* 開關</text>
+  <text x="342" y="188" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">PLUG_ 前綴開關</text>
   <text x="520" y="188" font-size="13" fill="#333">← dm9051_config.h</text>
   <rect x="170" y="206" width="320" height="52" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
   <text x="330" y="229" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a1a1a">dm9051_config.h</text>
-  <text x="330" y="248" text-anchor="middle" font-size="12" fill="#555">使用者政策開關與 instance 型別</text>
+  <text x="330" y="248" text-anchor="middle" font-size="12" fill="#555">使用者政策開關與 dm9051_policy_t 型別</text>
   <line x1="330" y1="258" x2="330" y2="286" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
   <text x="342" y="277" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f"></text>
   <text x="520" y="277" font-size="13" fill="#333"></text>
@@ -52,31 +49,23 @@
   <text x="330" y="332" text-anchor="middle" font-size="12" fill="#555">checksum / flow control / RCR / 中斷模式</text>
 </svg>
 <figcaption style="color:#555;font-size:0.88rem">圖：定位 block diagram（config_block.svg）</figcaption></figure>
-<p>晶片行為（暫存器設定、中斷、IGMP）全在 <code>dm9051.c</code>；本檔只回答「這塊板子要怎麼跑」：<code>dm9051.c</code> 經 <code>dm9051_policy</code> 指標讀政策實例，模式開關在 <code>dm9051_config.h</code> 的 <code>PLUG_*</code>。換板子改政策，不動核心。</p>
+<p>晶片行為（暫存器設定、中斷、IGMP）全在 <code>dm9051.c</code>；本檔只回答「這塊板子要怎麼跑」：<code>dm9051.c</code> 直接讀 <code>dm9051_policy</code> const 物件，模式由 <code>dm9051_config.h</code> 的 <code>PLUG_</code> 前綴開關定義。</p>
 
 <h2>2. dm9051_config.h 的功用（87 行）</h2>
-<p><code>dm9051_config.c</code> 是政策的「值」，<code>dm9051_config.h</code> 是政策的「開關與型別」：由 <code>dm9051.c</code> 與 <code>dm9051_config.c</code> include，應用程式不需 include。四個部分：</p>
-<table>
-<tr><th>部分</th><th>內容</th><th>目前狀態</th></tr>
-<tr><td>PLUG_* 值式開關</td><td>檔頭「Board feature selection」單點選用，1=開、0=關，<code>#ifndef</code> 保護可專案覆寫；全驅動 include 本檔，看到同一份選用</td><td><code>PLUG_DM9051A_REV=1</code>；GPIO_RESET、ENABLE_INT、INT_CLKOUT 皆 0（POLL 模式）</td></tr>
-<tr><td>模式與版本常數</td><td><code>INPUT_MODE_*</code>（0/1/2）、版本字串 <code>dm9051_u2611</code> / <code>r_12_2p</code>、found/not-found 字串</td><td>—</td></tr>
-<tr><td>政策值常數</td><td>checksum/flow/RCR/force-stop 的 ON/OFF 具名值，供 config.c 選用區塊引用</td><td>—</td></tr>
-<tr><td>instance 型別與宣告</td><td><code>dm9051_policy_t</code> 七欄位；版本/模式查詢與 <code>DM9051_LOG</code> 宣告</td><td>—</td></tr>
-</table>
-<p>App Layer 的 PLUG（SIMULATE_POLL、TOOLBOX、SHOW_RXPTR、SHOW_RXDUMP、ETH_DEBUG_MODE）同為值式開關、目前全 0，是預留給應用層除錯功能的開關骨架。</p>
+<p><code>dm9051_config.c</code> 是政策的「值」，<code>dm9051_config.h</code> 是政策的「開關與型別」；應用程式不需 include。</p>
 
 <h3>四個開關的關聯</h3>
-<p>單層值式開關（舊版 PLUG→DMPLUG 雙層衍生已消除）：使用者改值，驅動各檔以 <code>#if PLUG_*</code> 直接檢查：</p>
-<table>
-<tr><th>開關（預設）</th><th>誰檢查</th><th>設 1 的效果</th></tr>
-<tr><td><code>PLUG_DM9051A_REV</code>（1）</td><td>dm9051.c 公開 API <code>dm9051_is_dm9051a()</code> 直接回此值</td><td>A 版，PHC 路徑開啟（見下）</td></tr>
-<tr><td><code>PLUG_GPIO_RESET</code>（0）</td><td>hal.c <code>hal_platform_initialize/reset</code></td><td>probe 時經 RST 腳（PB8）硬體 reset：lo 500µs → hi → 等 250µs；0 則只做晶片 core reset</td></tr>
-<tr><td><code>PLUG_ENABLE_INT</code>（0）</td><td>dm9051.c 中斷 API、config.c 模式查詢、hal.c 平台初始化</td><td>中斷模式：INT 腳（PC7）事件驅動收封包，<code>conf</code> 回 1；0 為 POLL，<code>interrupt_get</code> 永遠回 1</td></tr>
-<tr><td><code>PLUG_INT_CLKOUT</code>（0）</td><td>dm9051.c <code>cspi_soft_default</code>、config.c 模式查詢</td><td>DM9051 CLKOUT 腳輸出時鐘（IPCOCR 設定），<code>conf</code> 回 2；依附 ENABLE_INT，單開會被 <code>#error</code> 擋下</td></tr>
-</table>
-<p>hal.c 已 include 本檔，舊版「只開 PLUG、hal.c 看不到 DMPLUG」的一致性陷阱已根除：改一個值，全驅動同步。</p>
-
-<h3>解析：PLUG_DM9051A_REV 單軌設計</h3>
+<div class="note">
+<strong>使用提醒</strong>
+<ul>
+<li>以 <code>PLUG_</code> 前綴開關選擇各個功能選項。</li>
+<li><code>PLUG_DM9051A_REV</code>（預設 1）：dm9051.c 公開 API <code>dm9051_is_dm9051a()</code> 直接回此值；設 1 為 A 版，PHC 路徑開啟（見下）。</li>
+<li><code>PLUG_GPIO_RESET</code>（預設 0）：hal.c <code>hal_platform_initialize/reset</code> 檢查；設 1 時 probe 經 RST 腳（PB8）硬體 reset：lo 500µs → hi → 等 250µs；0 則只做晶片 core reset。</li>
+<li><code>PLUG_ENABLE_INT</code>（預設 0）：dm9051.c 中斷 API、config.c 模式查詢、hal.c 平台初始化檢查；設 1 為中斷模式，INT 腳（PC7）事件驅動收封包，<code>conf</code> 回 1；0 為 POLL，<code>interrupt_get</code> 永遠回 1。</li>
+<li><code>PLUG_INT_CLKOUT</code>（預設 0）：dm9051.c <code>cspi_soft_default</code>、config.c 模式查詢檢查；設 1 時 DM9051 CLKOUT 腳輸出時鐘（IPCOCR 設定），<code>conf</code> 回 2；依附 ENABLE_INT，單開會被 <code>#error</code> 擋下。</li>
+</ul>
+</div>
+<h3>晶片版本選擇：PLUG_DM9051A_REV</h3>
 <pre><code>/* dm9051_config.h（唯一真相） */
 #define PLUG_DM9051A_REV 1        /* 值式開關：本板是 DM9051A */
 
@@ -85,15 +74,17 @@ int dm9051_is_dm9051a(void)
 {
     return PLUG_DM9051A_REV;      /* 編譯期常數，呼叫端 if 會被摺疊 */
 }</code></pre>
-<p>晶片版本是板子焊上去就固定的事實，沒有執行期才知道的情境，因此只留編譯期開關一軌：舊版執行期欄位 <code>.tapdev</code> 與裁決函式已刪除，不再有「兩處要一起改、改一處沒效」的陷阱。切換版本只改這一個值（或由專案 preprocessor 覆寫 <code>-DPLUG_DM9051A_REV=0</code>）。</p>
-<table>
-<tr><th>情況</th><th>dm9051_is_dm9051a()</th><th>效果</th></tr>
-<tr><td><code>PLUG_DM9051A_REV=1</code>（目前）</td><td>恆為 1</td><td>PHC 時鐘啟動等 A 版路徑開啟</td></tr>
-<tr><td><code>PLUG_DM9051A_REV=0</code></td><td>恆為 0</td><td>非 A 版，PHC 路徑關閉</td></tr>
-</table>
+<p>晶片版本選擇只改這一個值（或由專案 preprocessor 覆寫 <code>-DPLUG_DM9051A_REV=0</code>）。</p>
+<div class="note">
+<strong>使用提醒</strong>
+<ul>
+<li><code>PLUG_DM9051A_REV=1</code>（目前）：<code>dm9051_is_dm9051a()</code> 恆為 1，PHC 時鐘啟動等 A 版路徑開啟。</li>
+<li><code>PLUG_DM9051A_REV=0</code>：<code>dm9051_is_dm9051a()</code> 恆為 0，非 A 版，PHC 路徑關閉。</li>
+</ul>
+</div>
 
 <h2>3. 政策選用與參數</h2>
-<p>程式定義（dm9051_config.h，與 PLUG_* 並列）：</p>
+<p>程式定義（dm9051_config.h，與 <code>PLUG_</code> 前綴開關並列）：</p>
 <pre><code>#ifndef DM9051_CFG_TX_CHECKSUM
 #define DM9051_CFG_TX_CHECKSUM          1   /* TX checksum offload */
 #endif
@@ -109,33 +100,36 @@ int dm9051_is_dm9051a(void)
 #ifndef DM9051_CFG_FORCE_STOP_NOT_FOUND
 #define DM9051_CFG_FORCE_STOP_NOT_FOUND 1   /* stop if chip not found */
 #endif</code></pre>
-<p>政策開關與 PLUG_* 同在 config.h、同為值式（1 開 0 關）、<code>#ifndef</code> 保護可在專案 preprocessor 覆寫；config.c 的 <code>dm9051_policy</code> 以指定初始化把選項填入實例。舊版 12 個 *_ON/*_OFF 值常數與無人讀取的 force_mode_10m 假開關已刪除。</p>
-<table>
-<tr><th>政策欄位</th><th>預設</th><th>意義</th></tr>
-<tr><td><code>tx_checksuming</code></td><td>ON</td><td>TX 硬體 checksum offload</td></tr>
-<tr><td><code>rx_checksuming</code></td><td>OFF</td><td>RX 硬體 checksum offload</td></tr>
-<tr><td><code>force_flow_control</code></td><td>ON</td><td>強制開啟 flow control（FCR）</td></tr>
-<tr><td><code>force_rcr_all</code></td><td>OFF</td><td>強制 RCR promiscuous（收所有封包）</td></tr>
-<tr><td><code>force_stop_if_dm9051_not_found</code></td><td>ON</td><td>probe 找不到晶片時停機</td></tr>
-</table>
+<div class="note">
+<strong>使用提醒</strong>
+<ul>
+<li>政策開關與 <code>PLUG_</code> 前綴開關同在 config.h、同為值式（1 開 0 關）、<code>#ifndef</code> 保護可在專案 preprocessor 覆寫；config.c 的 <code>dm9051_policy</code> 以指定初始化填入各欄位。</li>
+<li><code>tx_checksuming</code>（預設 ON）：TX 硬體 checksum offload。</li>
+<li><code>rx_checksuming</code>（預設 OFF）：RX 硬體 checksum offload。</li>
+<li><code>force_flow_control</code>（預設 ON）：強制開啟 flow control（FCR）。</li>
+<li><code>force_rcr_all</code>（預設 OFF）：強制 RCR promiscuous（收所有封包）。</li>
+<li><code>force_stop_if_dm9051_not_found</code>（預設 ON）：probe 找不到晶片時停機。</li>
+</ul>
+</div>
 
 <h2>4. 功能一覽</h2>
-<table>
-<tr><th>符號</th><th>功用</th></tr>
-<tr><td><code>dm9051_policy</code></td><td>政策實例指標，<code>dm9051.c</code> 讀取所有欄位的入口。</td></tr>
-<tr><td><code>internal_get_dm9051_date()</code></td><td>回傳版本日期字串（<code>dm9051_u2611</code>，定義於 config.h）。</td></tr>
-<tr><td><code>internal_get_dm9051_release_num()</code></td><td>回傳版次字串（<code>r_12_2p</code>）。</td></tr>
-<tr><td><code>internal_active_interrupt_desc()</code></td><td>中斷模式描述："POL" / "INT" / "INT CLKOUT"。</td></tr>
-<tr><td><code>internal_active_interrupt_mode()</code></td><td>中斷模式值：0 = POLL、1 = 中斷、2 = 中斷 + CLKOUT（<code>dm9051_conf()</code> 回傳值來源）。</td></tr>
-<tr><td><code>DM9051_LOG(fmt, ...)</code></td><td>驅動 log 鉤子，預設空實作不輸出；要看 log 在此填 printf/UART。</td></tr>
-</table>
+<div class="note">
+<strong>使用提醒</strong>
+<ul>
+<li><code>dm9051_policy</code>：const 政策物件，<code>dm9051.c</code> 讀取所有欄位的入口。</li>
+<li><code>internal_get_dm9051_date()</code>：回傳版本日期字串（<code>dm9051_u2611</code>，定義於 config.h）。</li>
+<li><code>internal_get_dm9051_release_num()</code>：回傳版次字串（<code>r_12_2p</code>）。</li>
+<li><code>internal_active_interrupt_desc()</code>：中斷模式描述："POL" / "INT" / "INT CLKOUT"。</li>
+<li><code>internal_active_interrupt_mode()</code>：中斷模式值：0 = POLL、1 = 中斷、2 = 中斷 + CLKOUT（<code>dm9051_conf()</code> 回傳值來源）。</li>
+<li><code>DM9051_LOG(fmt, ...)</code>：驅動 log 鉤子，預設空實作不輸出；要看 log 在此填 printf/UART。</li>
+</ul>
+</div>
 
 <div class="note">
 <strong>使用提醒</strong>
 <ul>
-<li>中斷/Reset 模式由 <code>dm9051_config.h</code> 的值式 <code>PLUG_*</code> 開關決定，全驅動 include 同一檔、改值即同步。</li>
-<li>改政策優先改檔頭選用區塊或專案 preprocessor，不要改 <code>dm9051_policy</code> 的欄位對應。</li>
-<li><code>DM9051_LOG</code> 為空時驅動完全靜默；除錯時先把它接上 UART，再看 probe/init log。</li>
+<li>中斷/Reset 模式由 <code>dm9051_config.h</code> 的值式 <code>PLUG_</code> 前綴開關定義決定。</li>
+<li><code>DM9051_LOG</code> 為空時驅動完全靜默；除錯時先把它接上 UART。</li>
 </ul>
 </div>
 <footer>DM9051 CONFIG 功能指南 dm9051_u2612_r_12_2p（對應驅動 dm9051_u2611_r_12_2p）・Davicom Semiconductor</footer>
