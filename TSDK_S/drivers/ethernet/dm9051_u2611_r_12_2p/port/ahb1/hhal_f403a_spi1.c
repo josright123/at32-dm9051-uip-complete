@@ -1,8 +1,6 @@
-#include "at32f403a_407_board.h"
-#include "at32f403a_407_clock.h"
+#include "at32f403a_407.h"
 #include "../../core/dm9051_hal.h"
 #include "../dm9051_port.h"
-#include "developer_conf.h"
 #include "../../core/dm9051.h"
 #include "../../core/opt/ahb1_header/hhhal_f403a_spi_speed_print.h"
  

@@ -1,5 +1,4 @@
-#include "at32f413_board.h"
-#include "at32f413_clock.h"
+#include "at32f413.h"
 #include "../../core/opt/ahb1_header/hhhal_f413_spi_speed_print.h"
 
 /* AT32F413 GPIOA ODT/IDT register addresses. */

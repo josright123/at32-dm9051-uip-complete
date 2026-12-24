@@ -32,13 +32,13 @@
 ├─ dm9051.h             72 行（公開 API，含 PHC 宣告）← 應用程式只 include 這支
 ├─ dm9051_config.h      87 行（使用者政策開關 PLUG_*）
 └─ dm9051_hal.h         60 行（core ↔ hal 合約）</code></pre>
-<p>編譯固定加入 <code>core/dm9051.c</code>、<code>core/dm9051_config.c</code>、<code>core/hal.c</code>，再依 MCU 從 <code>port/</code> 選一組傳輸（SPI）實作。Include 路徑需含 <code>core/</code> 與 <code>port/</code>。</p>
+<p>編譯固定加入 <code>core/dm9051.c</code>、<code>core/dm9051_config.c</code>、<code>core/hal.c</code>，再依 MCU 從 <code>port/</code> 選一支 SPI 實作（套件內標頭走相對路徑，只需 BSP include 路徑）。</p>
 
 <h2>2. main() 用到的 API</h2>
 <table>
 <tr><th>API</th><th>用途</th><th>回傳 / 注意</th></tr>
 <tr><td><code>void dm9051_spi_speed_conf(void)</code></td><td>調整 SPI 除頻（選用）</td><td>須在 <code>dm9051_conf()</code> 之前呼叫</td></tr>
-<tr><td><code>int dm9051_conf(void)</code></td><td>初始化平台傳輸/中斷/reset</td><td>0 = POLL、1 = INTERRUPT、2 = INTERRUPT_CLKOUT</td></tr>
+<tr><td><code>int dm9051_conf(void)</code></td><td>初始化平台 SPI/中斷/reset</td><td>0 = POLL、1 = INTERRUPT、2 = INTERRUPT_CLKOUT</td></tr>
 <tr><td><code>uint16_t dm9051_probe(void)</code></td><td>軟體延遲校正 + reset + 讀晶片 ID</td><td>正常應為 <code>0x9051</code>；含約 300 ms 校正，不要在迴圈反覆呼叫</td></tr>
 <tr><td><code>void dm9051_force_stop(void)</code></td><td>probe 失敗時依設定停住</td><td>也可改走自己的錯誤處理</td></tr>
 <tr><td><code>const uint8_t *dm9051_init(const uint8_t *adr)</code></td><td>完整初始化並啟動接收</td><td>回傳最終 MAC；傳入值有效用傳入值，否則用晶片 PAR/eFuse，皆無效回傳 <code>NULL</code> 且不啟動接收。MAC 不可為 multicast 或全零</td></tr>

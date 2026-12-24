@@ -18,8 +18,7 @@
  *	    - hhal_interrupt_initialize() - davicom_halintrruptinit() : interrupt configuration
  *******************************************************************************
  */
-#include "at32f403a_407_board.h"    /* MCU board support package */
-#include "at32f403a_407_clock.h"    /* MCU clock configuration */
+#include "at32f403a_407.h"
 #include <stdio.h>
 #include "../../core/dm9051_config.h"
 #include "../../core/dm9051_hal.h"

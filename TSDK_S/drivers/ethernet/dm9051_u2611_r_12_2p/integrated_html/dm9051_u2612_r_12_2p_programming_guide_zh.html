@@ -157,27 +157,48 @@
   <section id="arch">
     <h2>1. 架構概述 (Architecture Overview)</h2>
     <p>驅動程式整體分層架構如下：</p>
-<pre><code>+-------------------------------------------------------+
-|  應用層 (Application)  uIP / lwIP / 自行實作協定棧     |
-+-------------------------------------------------------+
-                           |
-                           v        dm9051.h 公開 API
-+-------------------------------------------------------+
-|  [核心驅動層] dm9051.c（1,380 行，10 章）               |
-|               dm9051_config.c（80 行純政策）      |
-+-------------------------------------------------------+
-                           |
-                           v        dm9051_hal.h
-+-------------------------------------------------------+
-|  [HAL 抽象層] hal.c（348 行）                          |
-+-------------------------------------------------------+
-                           |
-                           v        port/dm9051_port.h
-+-------------------------------------------------------+
-|  [平台實作層] port/ahb1/hhal_*.c                      |
-|  MCU SPI / bitbang / DMA、CS、RST、外部中斷 (EXTI)    |
-+-------------------------------------------------------+</code></pre>
-    <p>分層原則一句話：<strong>core 隨晶片走、config 隨使用者政策走、hal 隨傳輸方式走、port 隨 MCU 走。</strong>應用程式只需要 include <code>dm9051.h</code>，不應直接呼叫 <code>hal_*</code> 或 <code>hhal_*</code> 函式；移植新 MCU 時只需要實作 port 層的 <code>hhal_*</code> 合約（見<a href="#port">第 6 節</a>）。應用層只調用 <code>dm9051.c</code> 的公開函式；<code>dm9051_config.c</code> 只放供 <code>dm9051.c</code> 使用的 internal 功能。</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0b6e4f"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="430" fill="#ffffff"/>
+
+  <!-- 應用層 -->
+  <rect x="170" y="14" width="420" height="56" rx="8" fill="#e8eef7" stroke="#2f5aa6" stroke-width="2"/>
+  <text x="380" y="38" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">應用層 (Application)</text>
+  <text x="380" y="58" text-anchor="middle" font-size="13" fill="#555">uIP / lwIP / 自行實作協定棧</text>
+
+  <line x1="380" y1="70" x2="380" y2="104" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="392" y="92" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">dm9051.h 公開 API</text>
+
+  <!-- 核心驅動層 -->
+  <rect x="170" y="108" width="420" height="72" rx="8" fill="#eef4f1" stroke="#0b6e4f" stroke-width="2"/>
+  <text x="380" y="134" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">核心驅動層</text>
+  <text x="380" y="155" text-anchor="middle" font-size="13" font-family="Consolas,monospace" fill="#333">dm9051.c（1,380 行，10 章）</text>
+  <text x="380" y="173" text-anchor="middle" font-size="13" font-family="Consolas,monospace" fill="#555">dm9051_config.c（80 行純政策）</text>
+
+  <line x1="380" y1="180" x2="380" y2="214" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="392" y="202" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">dm9051_hal.h</text>
+
+  <!-- HAL 抽象層 -->
+  <rect x="170" y="218" width="420" height="56" rx="8" fill="#fff4e0" stroke="#d9a400" stroke-width="2"/>
+  <text x="380" y="242" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">HAL 抽象層</text>
+  <text x="380" y="262" text-anchor="middle" font-size="13" font-family="Consolas,monospace" fill="#555">hal.c（348 行）</text>
+
+  <line x1="380" y1="274" x2="380" y2="308" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="392" y="296" font-size="13" font-family="Consolas,monospace" fill="#0b6e4f">port/dm9051_port.h</text>
+
+  <!-- 平台實作層 -->
+  <rect x="170" y="312" width="420" height="72" rx="8" fill="#e8eef7" stroke="#2f5aa6" stroke-width="2"/>
+  <text x="380" y="338" text-anchor="middle" font-size="17" font-weight="bold" fill="#1a1a1a">平台實作層</text>
+  <text x="380" y="359" text-anchor="middle" font-size="13" font-family="Consolas,monospace" fill="#333">port/ahb1/hhal_*.c</text>
+  <text x="380" y="377" text-anchor="middle" font-size="13" fill="#555">MCU SPI / bitbang / DMA、CS、RST、外部中斷 (EXTI)</text>
+
+  <text x="380" y="414" text-anchor="middle" font-size="12" fill="#555">core 隨晶片走、config 隨使用者政策走、hal 隨 SPI 方式走、port 隨 MCU 走</text>
+</svg>
+    <p>分層原則一句話：<strong>core 隨晶片走、config 隨使用者政策走、hal 隨 SPI 方式走、port 隨 MCU 走。</strong>應用程式只需要 include <code>dm9051.h</code>，不應直接呼叫 <code>hal_*</code> 或 <code>hhal_*</code> 函式；移植新 MCU 時只需要實作 port 層的 <code>hhal_*</code> 合約（見<a href="#port">第 6 節</a>）。應用層只調用 <code>dm9051.c</code> 的公開函式；<code>dm9051_config.c</code> 只放供 <code>dm9051.c</code> 使用的 internal 功能。</p>
   </section>
 
   <section id="files">
@@ -194,15 +215,15 @@
         <tr><td><code>dm9051_config.h</code>（87 行）</td><td>所有開關集中在這一檔：<code>PLUG_</code> 前綴功能開關與五項 <code>DM9051_CFG_*</code> 政策開關（皆值式 1/0、<code>#ifndef</code> 保護可專案覆寫）、模式常數、版本字串、<code>dm9051_policy_t</code> 型別與 internal 宣告。應用程式不需要 include。</td></tr>
         <tr><td><code>dm9051_hal.h</code>（45 行）</td><td>core ↔ hal 合約：<code>dm9051.c</code> 呼叫的 <code>hal_*</code> 宣告。</td></tr>
         <tr><td><code>port/dm9051_port.h</code>（31 行）</td><td>hal ↔ port 合約：port 檔必須實作的 <code>hhal_*</code> 宣告（見第 6 節）。</td></tr>
-        <tr><td><code>port/ahb1/hhal_f413_spi1.c</code>（270 行）<br><code>hhal_f413_rst8.c</code>（55 行）<br><code>hhal_f413_int7.c</code>（141 行）</td><td>AT32F413 的 SPI1 傳輸（PA5/PA6/PA7，CS 預設 PA4）、RST（PB8）、INT（PC7 / EXINT7）實作；接腳皆在檔頭單點選用區塊，見 6.3。</td></tr>
+        <tr><td><code>port/ahb1/hhal_f413_spi1.c</code>（270 行）<br><code>hhal_f413_rst8.c</code>（55 行）<br><code>hhal_f413_int7.c</code>（141 行）</td><td>AT32F413 的 SPI1（PA5/PA6/PA7，CS 預設 PA4）、RST（PB8）、INT（PC7 / EXINT7）實作；接腳皆在檔頭單點選用區塊，見 6.3。</td></tr>
       </tbody>
     </table>
 
     <h3>2.2 選檔矩陣 (File Selection)</h3>
     <p><strong>永遠編譯：</strong><code>core/dm9051.c</code>、<code>core/dm9051_config.c</code>、<code>core/hal.c</code>。Include 路徑需包含 <code>core/</code>、<code>port/</code> 與 MCU BSP 標頭路徑。</p>
-    <p>另外依平台<strong>恰選一支</strong>傳輸檔、<strong>至多一支</strong>中斷檔、<strong>恰選一支</strong> reset 檔（或 <code>rst_none</code>）：</p>
+    <p>另外依平台<strong>恰選一支</strong>SPI 檔、<strong>至多一支</strong>中斷檔、<strong>恰選一支</strong> reset 檔（或 <code>rst_none</code>）：</p>
     <table>
-      <thead><tr><th>平台</th><th>傳輸 (Transport，三選一/二選一)</th><th>中斷 (Interrupt，選用)</th><th>Reset</th></tr></thead>
+      <thead><tr><th>平台</th><th>SPI（三選一/二選一）</th><th>中斷 (Interrupt，選用)</th><th>Reset</th></tr></thead>
       <tbody>
         <tr>
           <td><strong>AT32F413</strong></td>
@@ -227,8 +248,8 @@
     <div class="callout warn">
       <p class="callout-title">選檔注意事項</p>
       <ul>
-        <li>傳輸、中斷、reset <strong>每類恰選一支</strong>（中斷可不選）；同類選兩支會 duplicate symbol。</li>
-        <li>套件內標頭（<code>dm9051*.h</code>、速度列印與 bitbang macro）以相對路徑 include，不需設定 include 路徑；只需專案提供所選 MCU 的 BSP 標頭：F413 <code>at32f413.h</code>（bitbang 另需 <code>at32f413_board.h</code> / <code>at32f413_clock.h</code>）、F403A <code>at32f403a_407_board.h</code> / <code>at32f403a_407_clock.h</code> / <code>developer_conf.h</code>、MH2203 <code>mh22xx.h</code>。</li>
+        <li>SPI、中斷、reset <strong>每類恰選一支</strong>（中斷可不選）；同類選兩支會 duplicate symbol。</li>
+        <li>套件內表頭檔只需專案所提供及專案所選 MCU 的 BSP 表頭檔：F413 <code>at32f413.h</code>、F403A <code>at32f403a_407.h</code>、MH2203 <code>mh22xx.h</code>。</li>
       </ul>
     </div>
   </section>
@@ -397,7 +418,7 @@ int main(void)
     <table>
       <thead><tr><th>類別</th><th>函式</th><th>說明</th></tr></thead>
       <tbody>
-        <tr><td>傳輸</td><td><code>hhal_transport_info(int)</code>、<code>hhal_transport_configure_speed</code>、<code>hhal_transport_busclk</code>、<code>hhal_transport_divclk</code>、<code>hhal_transport_print_speed</code>、<code>hhal_transport_initialize</code></td><td>初始化 MCU 的 SPI 介面與相關 GPIO，並回報速度資訊。</td></tr>
+        <tr><td>SPI</td><td><code>hhal_transport_info(int)</code>、<code>hhal_transport_configure_speed</code>、<code>hhal_transport_busclk</code>、<code>hhal_transport_divclk</code>、<code>hhal_transport_print_speed</code>、<code>hhal_transport_initialize</code></td><td>初始化 MCU 的 SPI 介面與相關 GPIO，並回報速度資訊。</td></tr>
         <tr><td>SPI 存取</td><td><code>hhal_spi_cs_low</code> / <code>hhal_spi_cs_high</code></td><td>拉低 / 拉高 CS（片選）腳位電位。</td></tr>
         <tr><td>SPI 存取</td><td><code>hhal_spi_transfer_byte</code></td><td>透過 SPI 傳送/接收單一位元組。</td></tr>
         <tr><td>SPI 存取</td><td><code>hhal_spi_transfer_buffer(rx, tx, len)</code></td><td>透過 SPI 批次傳送/接收資料緩衝區。依 <code>hal.c</code> 的使用方式：<code>rx = NULL</code> 表示只寫、<code>tx = NULL</code> 表示只讀。</td></tr>
@@ -434,7 +455,7 @@ int main(void)
     <table>
       <thead><tr><th>步驟</th><th>檢查項目</th><th>關鍵函式 / 設定參考</th><th>預期結果</th></tr></thead>
       <tbody>
-        <tr><td><strong>1</strong></td><td><strong>選檔與 include 路徑</strong></td><td>core 三支必選 <code>.c</code> + 一支傳輸 + 至多一支中斷 + 一支 reset；include 含所選 MCU 的 BSP（套件內標頭走相對路徑）</td><td>檔案齊全、無重複選檔（見 2.2）。</td></tr>
+        <tr><td><strong>1</strong></td><td><strong>選檔與 include 路徑</strong></td><td>core 三支必選 <code>.c</code> + 一支 SPI + 至多一支中斷 + 一支 reset；include 含所選 MCU 的 BSP（套件內標頭走相對路徑）</td><td>檔案齊全、無重複選檔（見 2.2）。</td></tr>
         <tr><td><strong>2</strong></td><td><strong>設定開關</strong></td><td>確認 <code>dm9051_config.h</code> 的 <code>PLUG_</code> 前綴開關與 <code>DM9051_CFG_*</code> 政策開關符合板子（A 版/中斷/reset/checksum 等）。</td><td>只改開關值或專案 preprocessor 覆寫即可（見 3.1、3.2）。</td></tr>
         <tr><td><strong>3</strong></td><td><strong>SPI 配置</strong></td><td><code>hhal_transport_initialize()</code>、<code>DM9051_SPI1_CS_SEL</code></td><td>SPI 速率、模式（CPOL=0/CPHA=0）與腳位和板子相符；F413 CS 預設 PA4 / 選項 PA15 與接線一致。</td></tr>
         <tr><td><strong>4</strong></td><td><strong>建置</strong></td><td>—</td><td>無 duplicate / missing symbol。</td></tr>
@@ -459,11 +480,11 @@ int main(void)
         <tr><td>沒有任何 log 輸出</td><td><code>DM9051_LOG</code> 在 <code>dm9051_config.c</code> 是<strong>空 stub</strong>；需自行實作（printf / UART）才看得到驅動 log。<code>hal_drv_print</code> 經 <code>fputc(stdout)</code> 輸出，需 retarget 至 UART。</td></tr>
         <tr><td>Link bit 永遠不設</td><td>檢查網路線/PHY；<code>status</code> 高位元組是 NSR，連結遮罩為 bit14（<code>DM9051_STATUS_LINK_UP_MASK</code>）。</td></tr>
         <tr><td>中斷模式 RX 永遠為 0</td><td><code>PLUG_ENABLE_INT</code> 未設 1（3.1）、IMR 模式、ISR line/腳位，或處理後未呼叫 <code>dm9051_interrupt_reset()</code>。</td></tr>
-        <tr><td>Duplicate symbol</td><td>選了兩支傳輸/中斷/reset 檔。</td></tr>
+        <tr><td>Duplicate symbol</td><td>選了兩支 SPI/中斷/reset 檔。</td></tr>
         <tr><td><code>dm9051_info</code> 版本字串異常</td><td>版本字串由 <code>__FILE__</code> 路徑解析，依賴建置路徑含有 <code>_v…</code> 樣式；路徑不符時字串可能不正確，不影響功能。</td></tr>
       </tbody>
     </table>
-    <p><strong>已知限制彙整：</strong><code>dm9051_setup_random</code> 不產生隨機 MAC（請用 <code>dm9051_setup_mac</code>）；<code>DM9051_LOG</code> 為空 stub；<code>phc_ptptime_settime</code> 未提供；<code>hhal_disable_mcu_irq()</code> 已宣告但 F413 INT 檔未實作（目前無呼叫者）；非 F413 SPI1 傳輸檔有 busclk 命名不一致。</p>
+    <p><strong>已知限制彙整：</strong><code>dm9051_setup_random</code> 不產生隨機 MAC（請用 <code>dm9051_setup_mac</code>）；<code>DM9051_LOG</code> 為空 stub；<code>phc_ptptime_settime</code> 未提供；<code>hhal_disable_mcu_irq()</code> 已宣告但 F413 INT 檔未實作（目前無呼叫者）。</p>
   </section>
 
 </main>
