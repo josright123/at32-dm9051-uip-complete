@@ -340,6 +340,8 @@ void hal_drv_print(const char *format, ...)
 
 	for (k = 0; k < txlen; k++)
 		fputc(at_tmpstr[k], stdout);
+	//or
+	//hal_uart_at_trans_write(at_tmpstr, txlen);
 }
 
 void hal_null_print(const char *format, ...)

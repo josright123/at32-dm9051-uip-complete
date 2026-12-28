@@ -89,6 +89,8 @@ void DM9051_LOG(const char *format, ...)
 		len = (int)sizeof(log_buf) - 1;
 	for (k = 0; k < len; k++)
 		fputc(log_buf[k], stdout);
+	//or
+	//hal_uart_at_trans_write(at_tmpstr, txlen);
 #else
 	(void)format;
 #endif
